@@ -62,6 +62,8 @@ interface OverviewStats {
   friendBonus: number;
   /** Seconds of growth progressed per real second from active Plant Growth Boost pets. */
   growthRate: number;
+  eggs: number;
+  eggsGrowing: number;
 }
 
 const FILTER_KEY = 'gardenCompanion.overviewSpecies.v1';
@@ -92,7 +94,7 @@ const GRANTERS: Record<string, { mutation: string; chance: number }> = {
   DawnlitGranter: { mutation: 'Dawnlit', chance: 4 },
   AmberlitGranter: { mutation: 'Ambershine', chance: 2 },
 };
-const ALARM_TARGETS = [...new Set(Object.values(GRANTERS).map(rule => rule.mutation)), 'Max Size'];
+const ALARM_TARGETS = [...new Set(Object.values(GRANTERS).map(rule => rule.mutation)), 'Max Size', 'Plants Grown', 'Eggs Grown'];
 
 interface MutationConfig {
   wet: boolean;
@@ -273,7 +275,7 @@ function calculateStats(
   ignorePreserved: boolean,
   mutationConfig: MutationConfig,
 ): OverviewStats {
-  const result: OverviewStats = { plants: 0, crops: 0, mature: 0, value: 0, projectedValue: 0, doubleHarvestMult: 1, cropRefundMult: 1, mutations: new Map(), species: [], nextMatureAt: null, allMatureAt: null, targetProgress: {}, granterEtas: [], unmutated: 0, notMaxSize: 0, allCrops: 0, friendBonus: 1, growthRate: 0 };
+  const result: OverviewStats = { plants: 0, crops: 0, mature: 0, value: 0, projectedValue: 0, doubleHarvestMult: 1, cropRefundMult: 1, mutations: new Map(), species: [], nextMatureAt: null, allMatureAt: null, targetProgress: {}, granterEtas: [], unmutated: 0, notMaxSize: 0, allCrops: 0, friendBonus: 1, growthRate: 0, eggs: 0, eggsGrowing: 0 };
   const bySpecies = new Map<string, SpeciesStats>();
   const tiles = runtime.slot?.data?.garden?.tileObjects ?? {};
   const friendMultiplier = friendBonusMultiplier(runtime.game);
@@ -308,6 +310,11 @@ function calculateStats(
   }
 
   for (const tile of Object.values(tiles)) {
+    if (tile.objectType === 'egg') {
+      result.eggs++;
+      if (Number(tile.maturedAt || tile.endTime || 0) > now) result.eggsGrowing++;
+      continue;
+    }
     if (tile.objectType !== 'plant' || !tile.species || !Array.isArray(tile.slots)) continue;
     for (const slot of tile.slots as PlantSlot[]) {
       if (slot.preserved) continue;
@@ -569,7 +576,13 @@ export function initGardenOverview(): void {
 
   function notifyCompletedMutation(name: string): void {
     if (!view.alarm) return;
-    page.__gardenCompanionShowAlarm?.({
+    const grown = name === 'Plants Grown' ? 'crops' : name === 'Eggs Grown' ? 'eggs' : null;
+    page.__gardenCompanionShowAlarm?.(grown ? {
+      owner: 'overview',
+      label: 'GARDEN ALARM | GROWTH',
+      title: `All ${grown} grown`,
+      detail: grown === 'eggs' ? 'Every egg in your garden is ready to hatch' : 'Every tracked crop has finished growing',
+    } : {
       owner: 'overview',
       label: name === 'Max Size' ? 'GARDEN ALARM | MAX SIZE' : 'GARDEN ALARM | MUTATION GRANTER',
       title: `${displayName(name)} target complete`,
@@ -579,6 +592,13 @@ export function initGardenOverview(): void {
 
   function checkCompletions(stats: OverviewStats): void {
     const notified = new Set<string>();
+    // Growth fires as the last one finishes. An empty count is unknown rather than done - the garden
+    // is often briefly empty while a room loads - so it forgets the last count instead of firing.
+    for (const [target, total, growing] of [['Plants Grown', stats.crops, stats.crops - stats.mature], ['Eggs Grown', stats.eggs, stats.eggsGrowing]] as const) {
+      if (!alarmTargets.has(target) || total === 0) { previousMissing.delete(target); continue; }
+      if ((previousMissing.get(target) ?? 0) > 0 && growing === 0) notifyCompletedMutation(target);
+      previousMissing.set(target, growing);
+    }
     for (const row of stats.granterEtas) {
       const target = row.mutation === 'Bee Size' ? 'Max Size' : row.mutation;
       if (!alarmTargets.has(target)) {
@@ -743,7 +763,7 @@ export function initGardenOverview(): void {
     }
     if (configMode === 'alarms') {
       const buttons = ALARM_TARGETS.map(target => `<button class="go-pill ${alarmTargets.has(target) ? 'on' : ''}" data-alarm-target="${escapeHtml(target)}"><i>${alarmTargets.has(target) ? '&#10003;' : ''}</i><span>${escapeHtml(displayName(target))}</span></button>`).join('');
-      return `<section class="go-section"><div class="go-section-title"><span>Completion alarms</span><span data-alarm-count>${alarmTargets.size}/${ALARM_TARGETS.length} selected</span></div><p class="go-muted">Choose which granter targets may trigger the Garden alarm.</p><div class="go-tools"><button data-alarm-all>All</button><button data-alarm-none>None</button></div><div class="go-pill-section"><div>${buttons}</div></div></section>`;
+      return `<section class="go-section"><div class="go-section-title"><span>Completion alarms</span><span data-alarm-count>${alarmTargets.size}/${ALARM_TARGETS.length} selected</span></div><p class="go-muted">Choose which granter targets and growth finishes may trigger the Garden alarm.</p><div class="go-tools"><button data-alarm-all>All</button><button data-alarm-none>None</button></div><div class="go-pill-section"><div>${buttons}</div></div></section>`;
     }
     if (configMode === 'focus') {
       const scopes = [['tracked', 'Tracked plants'], ['all', 'All plants'], ...species.map(name => [name, displayName(name)])];
@@ -881,7 +901,13 @@ export function initGardenOverview(): void {
     // just to find out whether it holds anything.
     const collapsible = (key: string, label: string, total: number, open: boolean) =>
       `<div class="go-section-title go-collapsible" data-collapse="${key}" title="${open ? 'Hide' : 'Show'} ${escapeHtml(label.toLowerCase())}"><span>${escapeHtml(label)}<small>${total}</small></span><u class="go-chevron">${open ? CHEVRON_UP : CHEVRON_DOWN}</u></div>`;
-    return `<section class="go-section go-growth"><div class="go-section-title"><span>Growth</span></div>${growth}</section>${etaRows ? `<section class="go-section go-estimates"><div class="go-section-head"><div class="go-section-title"><span>Mutation Estimates</span></div><div class="go-section-actions"><button data-alarm-config title="Configure completion alarms">${GEAR_ICON}</button><button data-alarm data-active="${view.alarm}" title="${view.alarm ? 'Disable' : 'Enable'} completion alarm">${view.alarm ? BELL_ICON : BELL_OFF_ICON}</button></div></div>${etaRows}</section>` : ''}<section class="go-section">${collapsible('mutations', 'Mutations', rows.filter(([, , value]) => value > 0).length, view.mutationsOpen)}<div data-section="mutations" ${view.mutationsOpen ? '' : 'hidden'}>${mutationRows || '<p class="go-muted">No selected mutations are present.</p>'}</div></section><section class="go-section">${collapsible('plants', 'Plants', plantList.filter(row => !row.child).length, view.plantsOpen)}<div class="go-plants" data-section="plants" ${view.plantsOpen ? '' : 'hidden'}>${plantRows ? `<div class="go-plant-row go-plant-units"><span></span><b>Tiles</b><b>Crops</b></div>${plantRows}` : '<p class="go-muted">No tracked plants found.</p>'}</div></section><div class="go-footer"><span>Est. value ${bonus ? `<small>+${bonus}% bonus</small>` : ''}</span><b title="Estimated value including expected DoubleHarvest and ProduceRefund yield from your top pets">${compactNumber(stats.projectedValue || stats.value)}</b></div>`;
+    // The alarm controls sit with the estimates, or on Growth when no granter pet gives any estimates,
+    // since the growth alarms need them too.
+    const alarmActions = `<div class="go-section-actions"><button data-alarm-config title="Configure completion alarms">${GEAR_ICON}</button><button data-alarm data-active="${view.alarm}" title="${view.alarm ? 'Disable' : 'Enable'} completion alarm">${view.alarm ? BELL_ICON : BELL_OFF_ICON}</button></div>`;
+    const sectionHead = (label: string, actions: boolean) => actions
+      ? `<div class="go-section-head"><div class="go-section-title"><span>${label}</span></div>${alarmActions}</div>`
+      : `<div class="go-section-title"><span>${label}</span></div>`;
+    return `<section class="go-section go-growth">${sectionHead('Growth', !etaRows)}${growth}</section>${etaRows ? `<section class="go-section go-estimates">${sectionHead('Mutation Estimates', true)}${etaRows}</section>` : ''}<section class="go-section">${collapsible('mutations', 'Mutations', rows.filter(([, , value]) => value > 0).length, view.mutationsOpen)}<div data-section="mutations" ${view.mutationsOpen ? '' : 'hidden'}>${mutationRows || '<p class="go-muted">No selected mutations are present.</p>'}</div></section><section class="go-section">${collapsible('plants', 'Plants', plantList.filter(row => !row.child).length, view.plantsOpen)}<div class="go-plants" data-section="plants" ${view.plantsOpen ? '' : 'hidden'}>${plantRows ? `<div class="go-plant-row go-plant-units"><span></span><b>Tiles</b><b>Crops</b></div>${plantRows}` : '<p class="go-muted">No tracked plants found.</p>'}</div></section><div class="go-footer"><span>Est. value ${bonus ? `<small>+${bonus}% bonus</small>` : ''}</span><b title="Estimated value including expected DoubleHarvest and ProduceRefund yield from your top pets">${compactNumber(stats.projectedValue || stats.value)}</b></div>`;
   }
 
   function installDrag(card: HTMLElement, header: HTMLElement, save: ((left: number, top: number) => void) | null = null): void {

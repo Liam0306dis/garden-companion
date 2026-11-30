@@ -1,3 +1,6 @@
+1.0.16
+- Overview alarms for when all plants or all eggs finish growing
+
 1.0.15
 - Shop alarms for the Dawn, Thunder, Rain and Amber potions can be set before those shops open
 
