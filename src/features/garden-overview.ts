@@ -569,6 +569,7 @@ export function initGardenOverview(): void {
   let keyboardDriven = false;
   let lastSignature = '';
   const previousMissing = new Map<string, number>();
+  const previousGrowth = new Map<string, { growing: number; total: number }>();
 
   function stopCompletionAlarm(): void {
     page.__gardenCompanionStopAlarm?.('overview');
@@ -593,11 +594,13 @@ export function initGardenOverview(): void {
   function checkCompletions(stats: OverviewStats): void {
     const notified = new Set<string>();
     // Growth fires as the last one finishes. An empty count is unknown rather than done - the garden
-    // is often briefly empty while a room loads - so it forgets the last count instead of firing.
+    // is often briefly empty while a room loads - so it forgets the last count instead of firing. A
+    // total that shrank means the last growing one was removed or untracked rather than grown.
     for (const [target, total, growing] of [['Plants Grown', stats.crops, stats.crops - stats.mature], ['Eggs Grown', stats.eggs, stats.eggsGrowing]] as const) {
-      if (!alarmTargets.has(target) || total === 0) { previousMissing.delete(target); continue; }
-      if ((previousMissing.get(target) ?? 0) > 0 && growing === 0) notifyCompletedMutation(target);
-      previousMissing.set(target, growing);
+      const previous = previousGrowth.get(target);
+      if (!alarmTargets.has(target) || total === 0) { previousGrowth.delete(target); continue; }
+      if (previous && previous.growing > 0 && growing === 0 && total >= previous.total) notifyCompletedMutation(target);
+      previousGrowth.set(target, { growing, total });
     }
     for (const row of stats.granterEtas) {
       const target = row.mutation === 'Bee Size' ? 'Max Size' : row.mutation;

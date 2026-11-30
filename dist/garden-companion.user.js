@@ -15006,6 +15006,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
     let keyboardDriven = false;
     let lastSignature3 = "";
     const previousMissing = /* @__PURE__ */ new Map();
+    const previousGrowth = /* @__PURE__ */ new Map();
     function stopCompletionAlarm() {
       page.__gardenCompanionStopAlarm?.("overview");
     }
@@ -15027,12 +15028,13 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
     function checkCompletions(stats) {
       const notified = /* @__PURE__ */ new Set();
       for (const [target, total, growing] of [["Plants Grown", stats.crops, stats.crops - stats.mature], ["Eggs Grown", stats.eggs, stats.eggsGrowing]]) {
+        const previous = previousGrowth.get(target);
         if (!alarmTargets.has(target) || total === 0) {
-          previousMissing.delete(target);
+          previousGrowth.delete(target);
           continue;
         }
-        if ((previousMissing.get(target) ?? 0) > 0 && growing === 0) notifyCompletedMutation(target);
-        previousMissing.set(target, growing);
+        if (previous && previous.growing > 0 && growing === 0 && total >= previous.total) notifyCompletedMutation(target);
+        previousGrowth.set(target, { growing, total });
       }
       for (const row of stats.granterEtas) {
         const target = row.mutation === "Bee Size" ? "Max Size" : row.mutation;
