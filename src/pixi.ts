@@ -61,10 +61,10 @@ let engineAtom: JotaiAtom | null = null;
 let lastEngineSearch = 0;
 
 /**
- * The init hooks only see an app created after they were installed. When another script holds up
- * injection (AriesMod is large, and runs first), the game can start its renderer before then and the
- * capture stays empty for the whole session. The game keeps its engine in quinoaDevEngineAtom once
- * the renderer is up - set in every build, despite the name - so the app is taken from there instead.
+ * The init hooks only see an app created after they were installed. Alongside AriesMod the capture
+ * was reported empty for a whole session, most likely because the game started its renderer before
+ * this script was injected. The game keeps its engine in quinoaDevEngineAtom once the renderer is up
+ * (set in live builds too, despite the name), so the app is taken from there instead.
  */
 function adoptEngineApp(capture: PixiCapture): void {
   if (capture.renderer && liveNode((capture.app as Record<string, any> | null)?.stage ?? capture.screenStage)) return;
