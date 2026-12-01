@@ -5426,7 +5426,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
     if (!gameRoot) return true;
     const host = pageLevelHost(element);
     if (!host) return false;
-    if (host === gameRoot || host.classList.contains("chakra-portal")) return true;
+    if (host === gameRoot) return true;
     return host.id.startsWith("gc-") || [...host.classList].some((name) => name.startsWith("gc-")) || host.dataset?.gcUi !== void 0;
   }
   function petPanelCover(anchor2) {

@@ -194,8 +194,7 @@ function pageLevelHost(element: Element): Element | null {
 
 /**
  * Whether an element at the sample point may cover the pet panel: the game's own page (the root the
- * canvas lives in, and its Chakra portals for modals and menus) or one of Garden Companion's own
- * surfaces. Other mods' floating widgets are passed over - QPM keeps windows, cards, toasts and
+ * canvas lives in) or one of Garden Companion's own surfaces. Other mods' floating widgets are passed over - QPM keeps windows, cards, toasts and
  * badges on the page, and any of them drifting across the first pet row used to hide every feed
  * button until it moved away. Without the canvas wrapper to tell the game's page apart, anything
  * still counts, as it did before, rather than letting the game's own menus slip under the buttons.
@@ -205,7 +204,7 @@ function canCoverPetPanel(element: Element, gameRoot: Element | null): boolean {
   if (!gameRoot) return true;
   const host = pageLevelHost(element);
   if (!host) return false;
-  if (host === gameRoot || host.classList.contains('chakra-portal')) return true;
+  if (host === gameRoot) return true;
   return host.id.startsWith('gc-') || [...host.classList].some(name => name.startsWith('gc-')) || (host as HTMLElement).dataset?.gcUi !== undefined;
 }
 
