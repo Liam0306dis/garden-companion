@@ -1,4 +1,7 @@
 import { page } from './page.js';
+import { findAtom } from './atom-cache.js';
+import { gameStore } from './game-store.js';
+import type { JotaiAtom } from './types.js';
 
 /** Reaching into the game's PIXI scene graph, so panels can be anchored to what it draws. */
 
@@ -52,6 +55,34 @@ function liveNode(node: unknown): Record<string, any> | null {
   return node && typeof node === 'object' && !(node as Record<string, any>).destroyed ? node as Record<string, any> : null;
 }
 
+/** The engine atom is looked up off a 250ms ticker, so a miss is not retried every tick. */
+const ENGINE_SEARCH_BACKOFF_MS = 3000;
+let engineAtom: JotaiAtom | null = null;
+let lastEngineSearch = 0;
+
+/**
+ * The init hooks only see an app created after they were installed. When another script holds up
+ * injection (AriesMod is large, and runs first), the game can start its renderer before then and the
+ * capture stays empty for the whole session. The game keeps its engine in quinoaDevEngineAtom once
+ * the renderer is up - set in every build, despite the name - so the app is taken from there instead.
+ */
+function adoptEngineApp(capture: PixiCapture): void {
+  if (capture.renderer && liveNode((capture.app as Record<string, any> | null)?.stage ?? capture.screenStage)) return;
+  const now = Date.now();
+  if (!engineAtom && now - lastEngineSearch >= ENGINE_SEARCH_BACKOFF_MS) {
+    lastEngineSearch = now;
+    engineAtom = findAtom('quinoaDevEngineAtom');
+  }
+  const store = gameStore();
+  if (!engineAtom || !store) return;
+  try {
+    const app = (store.get(engineAtom) as { app?: Record<string, any> } | null)?.app;
+    if (!app?.renderer || !liveNode(app.stage)) return;
+    capture.app = app;
+    capture.renderer = app.renderer;
+  } catch { /* the hooks may still come through */ }
+}
+
 /**
  * The game's scene root. The game can rebuild its scene without the init hooks firing again, which
  * leaves the captured app holding a destroyed stage; the last container drawn to the screen is the
@@ -60,6 +91,7 @@ function liveNode(node: unknown): Record<string, any> | null {
 export function pixiStage(): Record<string, any> | null {
   const capture = page.__GARDEN_COMPANION_PIXI__;
   if (!capture) return null;
+  adoptEngineApp(capture);
   watchScreenRenders(capture);
   const app = capture.app as { stage?: unknown } | null;
   const renderer = (capture.renderer ?? (app as { renderer?: unknown } | null)?.renderer) as Record<string, any> | undefined;
@@ -67,10 +99,11 @@ export function pixiStage(): Record<string, any> | null {
 }
 
 export function pixiSurface(): PixiSurface | null {
+  // First, as it may adopt the engine's app into the capture read below.
+  const stage = pixiStage();
   const capture = page.__GARDEN_COMPANION_PIXI__;
   const app = capture?.app as { stage?: Record<string, any>; renderer?: Record<string, any> } | undefined;
   const renderer = capture?.renderer as Record<string, any> | undefined || app?.renderer;
-  const stage = pixiStage();
   const canvas = document.querySelector('.QuinoaCanvas canvas') || renderer?.canvas || renderer?.view;
   if (!stage || !renderer || !(canvas instanceof HTMLCanvasElement)) return null;
   const rect = canvas.getBoundingClientRect();
