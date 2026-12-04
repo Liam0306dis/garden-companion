@@ -115,7 +115,9 @@ test('the Bad Luck tab\'s crop and capsule thresholds still match the game', asy
     for (const threshold of stated) assert.equal(threshold, PITY_THRESHOLDS[colour], colour);
   }
   assert.match(code, new RegExp(`\\[[A-Za-z_$]+\\([A-Za-z_$]+,${RARE_CROP_THRESHOLD},[A-Za-z_$]+\\(`), 'rare crop threshold');
-  const capsules: string = files.map(([, text]) => text).find(text => /[{,]Dawnbreaker:\d/.test(text)) ?? '';
+  // The chunk whose Dawn capsule table holds both outcomes (2315's journal rewards put another
+  // `Dawnbreaker:` table in a different chunk).
+  const capsules: string = files.map(([, text]) => text).find(text => /\{(?:\w+:\d+,)*(?:Dawnbreaker:\d+,(?:\w+:\d+,)*Ube|Ube:\d+,(?:\w+:\d+,)*Dawnbreaker):\d/.test(text)) ?? '';
   assert.ok(capsules, 'the capsule thresholds were not found');
   for (const [capsule, outcomes] of Object.entries(CAPSULE_THRESHOLDS)) {
     for (const [outcome, threshold] of Object.entries(outcomes)) {

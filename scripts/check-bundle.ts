@@ -24,8 +24,8 @@ import { argValue, DEFAULT_ORIGIN, liveVersion, pullSnapshot, readSnapshot, ROOT
  *   npm run check-bundle -- --dir bundles/bundle-1260-20260924   # check a capture offline
  */
 
-/** Fields the envelope literal holds. `scopePath` is merged in by the send call, not the literal. */
-const EXPECTED_ENVELOPE_FIELDS = ['command', 'commandSequence', 'requestId', 'type'];
+/** Fields the envelope literal holds. Since 2222 that includes `scopePath`, which the send call merged in before. */
+const EXPECTED_ENVELOPE_FIELDS = ['command', 'commandSequence', 'requestId', 'scopePath', 'type'];
 
 /** Weather ids the timer, alarms and weather-shop keybind are keyed by. */
 const WEATHER_IDS = ['Rain', 'Frost', 'Thunderstorm', 'Dawn', 'AmberMoon'];
@@ -138,7 +138,8 @@ export function dispatchedByGame(source: string): Set<string> {
 /**
  * Commands the game sends bare, outside the envelope.
  *
- * The bare sender is one small function - `sendMessage({scopePath:[`Room`,`Quinoa`],...e})` - but
+ * The bare sender is one small function - `sendMessage({scopePath:[`Room`,`Quinoa`],...e})`, or
+ * `trySendMessageNow(` since 2222 - but
  * every chunk reaches it under its own minified alias, so a type-first literal alone cannot say
  * which sender it went to. Each file's exports and imports are followed to learn every local name
  * the bare sender goes by, and only calls through one of those count.
@@ -148,7 +149,7 @@ export function bareByGame(files: Map<string, string>): Set<string> {
   const exported = new Map<string, Map<string, string>>();
   for (const [file, text] of files) {
     const local = new Set<string>();
-    for (const match of text.matchAll(/function\s*([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{[^{}]*?sendMessage\(\{scopePath:\[`Room`,`Quinoa`\],\.\.\.\2\}\)/g)) local.add(match[1]);
+    for (const match of text.matchAll(/function\s*([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{[^{}]*?(?:sendMessage|trySendMessageNow)\(\{scopePath:\[`Room`,`Quinoa`\],\.\.\.\2\}\)/g)) local.add(match[1]);
     bareLocal.set(file, local);
     const names = new Map<string, string>();
     for (const block of text.matchAll(/export\{([^}]*)\}/g)) {
@@ -175,7 +176,7 @@ export function bareByGame(files: Map<string, string>): Set<string> {
       const call = new RegExp(`(?<![\\w$])${alias.replace(/\$/g, '\\$')}\\(\\{type:\`([A-Z][A-Za-z0-9_]*)\``, 'g');
       for (const match of compact.matchAll(call)) bare.add(match[1]);
     }
-    for (const match of compact.matchAll(/sendMessage\(\{scopePath:\[`Room`,`Quinoa`\],type:`([A-Z][A-Za-z0-9_]*)`/g)) bare.add(match[1]);
+    for (const match of compact.matchAll(/(?:sendMessage|trySendMessageNow)\(\{scopePath:\[`Room`,`Quinoa`\],type:`([A-Z][A-Za-z0-9_]*)`/g)) bare.add(match[1]);
   }
   return bare;
 }
