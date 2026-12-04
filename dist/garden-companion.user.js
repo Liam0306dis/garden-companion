@@ -7335,7 +7335,7 @@ ${variantFilterStrip(variants, journalTab)}
   }
   function render2(root2) {
     const count = current.length;
-    root2.querySelector("[data-journal-logger-title]").textContent = `New for journal (${count})`;
+    root2.querySelector("[data-journal-logger-title]").textContent = count ? `New for journal (${count})` : "Journal rewards";
     const claim = root2.querySelector("[data-journal-logger-claim]");
     claim.hidden = !claimable.length;
     claim.textContent = `Claim rewards (${claimable.length})`;

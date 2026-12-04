@@ -312,7 +312,7 @@ async function claimAll(): Promise<void> {
 
 function render(root: HTMLElement): void {
   const count = current.length;
-  root.querySelector('[data-journal-logger-title]')!.textContent = `New for journal (${count})`;
+  root.querySelector('[data-journal-logger-title]')!.textContent = count ? `New for journal (${count})` : 'Journal rewards';
   const claim = root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!;
   claim.hidden = !claimable.length;
   claim.textContent = `Claim rewards (${claimable.length})`;
