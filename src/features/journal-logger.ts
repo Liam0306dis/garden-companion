@@ -42,7 +42,7 @@ interface JournalRow { variantsLogged?: Array<{ variant?: string }>; milestonesC
  * reaches each step - 5 and 10 for produce, 2 and 4 for pets - claimed with
  * `ClaimJournalSpeciesMilestone`. The game's own rule: reached and not in `milestonesClaimed`.
  */
-const MILESTONES = { produce: [5, 10], pets: [2, 4] } as const;
+export const MILESTONES = { produce: [5, 10], pets: [2, 4] } as const;
 
 interface Milestone { key: string; speciesId: string; milestone: number }
 
@@ -313,10 +313,12 @@ async function claimAll(): Promise<void> {
 function render(root: HTMLElement): void {
   const count = current.length;
   root.querySelector('[data-journal-logger-title]')!.textContent = count ? `New for journal (${count})` : 'Journal rewards';
+  // Claimed rewards stay in `claimable` until the journal patch lands; they are not counted again.
+  const unclaimed = claimable.filter(milestone => !claiming.has(milestone.key)).length;
   const claim = root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!;
   claim.hidden = !claimable.length;
-  claim.textContent = `Claim rewards (${claimable.length})`;
-  claim.disabled = claimingAll;
+  claim.textContent = `Claim rewards (${unclaimed})`;
+  claim.disabled = claimingAll || !unclaimed;
   root.querySelector<HTMLButtonElement>('[data-journal-logger-all]')!.hidden = !count;
   root.dataset.collapsed = String(collapsed);
   const collapse = root.querySelector<HTMLButtonElement>('[data-journal-logger-collapse]')!;

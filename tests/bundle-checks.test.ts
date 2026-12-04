@@ -82,6 +82,19 @@ test('identifiers are escaped before they reach a pattern', () => {
   assert.equal(new RegExp(`^${escapeRegExp('a$b.c')}$`).test('a$bxc'), false);
 });
 
+test('the journal milestone steps still match the game', async () => {
+  const { MILESTONES } = await import('../src/features/journal-logger.js');
+  // 2315: `var Ul=[5,10],Wl=[2,4],Gl=[...Wl,...Ul];function Kl(e){return Object.hasOwn(M,e)}function
+  // ql(e){return Kl(e)?Ul:Wl}` - the first list is for species in the produce catalog, the second pets.
+  const steps = (list: string) => list.split(',').map(Number);
+  const match = [...snapshot.files.values()].map(text => text.match(
+    /([\w$]+)=\[([\d,]+)\],([\w$]+)=\[([\d,]+)\].{0,200}?function [\w$]+\(e\)\{return ([\w$]+)\(e\)\?([\w$]+):([\w$]+)\}/))
+    .find(found => found && found[6] === found[1] && found[7] === found[3]);
+  assert.ok(match, 'the milestone steps were not found');
+  assert.deepEqual(steps(match[2]), [...MILESTONES.produce]);
+  assert.deepEqual(steps(match[4]), [...MILESTONES.pets]);
+});
+
 test('the Bad Luck tab\'s crop and capsule thresholds still match the game', async () => {
   const { CAPSULE_THRESHOLDS, PITY_THRESHOLDS, RARE_CROP_THRESHOLD } = await import('../src/features/egg-luck.js');
   // The game names its guarantees as (outcome, threshold, counter for that outcome). Build 2151 split

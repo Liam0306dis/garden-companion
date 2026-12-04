@@ -7336,10 +7336,11 @@ ${variantFilterStrip(variants, journalTab)}
   function render2(root2) {
     const count = current.length;
     root2.querySelector("[data-journal-logger-title]").textContent = count ? `New for journal (${count})` : "Journal rewards";
+    const unclaimed = claimable.filter((milestone) => !claiming.has(milestone.key)).length;
     const claim = root2.querySelector("[data-journal-logger-claim]");
     claim.hidden = !claimable.length;
-    claim.textContent = `Claim rewards (${claimable.length})`;
-    claim.disabled = claimingAll;
+    claim.textContent = `Claim rewards (${unclaimed})`;
+    claim.disabled = claimingAll || !unclaimed;
     root2.querySelector("[data-journal-logger-all]").hidden = !count;
     root2.dataset.collapsed = String(collapsed);
     const collapse = root2.querySelector("[data-journal-logger-collapse]");
@@ -13202,9 +13203,10 @@ details.gc-card summary h3 { display:inline; }
 #gc-journal-logger[hidden] { display:none; }
 #gc-journal-logger > header { height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 12px;cursor:move;user-select:none; }
 #gc-journal-logger[data-collapsed="false"] > header { border-bottom:1px solid var(--gc-line); }
-#gc-journal-logger > header > div { display:flex;align-items:center;gap:8px;color:var(--gc-strong);font-size:13px;font-weight:600;white-space:nowrap; }
-#gc-journal-logger > header i { width:8px;height:8px;border-radius:50%;background:var(--gc-accent); }
-#gc-journal-logger > header > span { display:flex;align-items:center;gap:4px; }
+#gc-journal-logger > header > div { display:flex;align-items:center;gap:8px;min-width:0;color:var(--gc-strong);font-size:13px;font-weight:600;white-space:nowrap; }
+#gc-journal-logger > header > div > span { overflow:hidden;text-overflow:ellipsis; }
+#gc-journal-logger > header i { flex:none;width:8px;height:8px;border-radius:50%;background:var(--gc-accent); }
+#gc-journal-logger > header > span { flex:none;display:flex;align-items:center;gap:4px; }
 #gc-journal-logger > header button { height:28px;min-width:28px;padding:0 8px;border:0;border-radius:var(--gc-radius-sm);background:transparent;color:var(--gc-muted);cursor:pointer;font:600 12px var(--gc-font); }
 #gc-journal-logger > header button:hover:not(:disabled) { color:var(--gc-text);background:var(--gc-surface-2); }
 #gc-journal-logger > header button:disabled { cursor:default;opacity:.45; }
