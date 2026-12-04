@@ -30,6 +30,8 @@ export function mutationsInGroup(group: string): string[] {
 export const DECOR_CATALOG = __DECOR_CATALOG__;
 /** The most of each capped tool the inventory can hold (99 for most), read from the game's catalog. */
 export const TOOL_LIMITS = __TOOL_LIMITS__;
+/** What each journal milestone pays, read from the game's reward tables. */
+export const JOURNAL_REWARDS = __JOURNAL_REWARDS__;
 export const ABILITY_COLOURS = __ABILITY_COLOURS__;
 export const ABILITY_COLOUR_FALLBACK = '#969696';
 

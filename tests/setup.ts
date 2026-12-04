@@ -24,6 +24,7 @@ Object.assign(globals, {
   __MUTATION_CATALOG__: catalogs.mutations,
   __DECOR_CATALOG__: catalogs.decor,
   __TOOL_LIMITS__: catalogs.toolLimits,
+  __JOURNAL_REWARDS__: catalogs.journalRewards,
   __ABILITY_COLOURS__: catalogs.abilityColours,
   __BASIS_WASM_SHA256__: '',
   __PET_SPRITE_LOADER__: '',

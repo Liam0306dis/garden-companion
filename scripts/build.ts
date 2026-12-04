@@ -102,6 +102,11 @@ if (!Object.keys(catalogs.toolLimits).length) {
   console.warn('WARNING: no tool inventory caps (maxInventoryQuantity) were found in the bundle - shop alarms will not skip capped tools. Check the pattern in scripts/bundle-catalogs.ts.');
 }
 
+// Claim rewards checks each reward fits before sending it; without the tables it sends them all.
+if (!Object.keys(catalogs.journalRewards.produce).length || !Object.keys(catalogs.journalRewards.pets).length) {
+  console.warn('WARNING: no journal milestone rewards were found in the bundle - Claim rewards cannot skip ones with no room. Check journalRewardsFrom in scripts/bundle-catalogs.ts.');
+}
+
 const petSpriteLoader = await buildSpriteLoader(catalogs, { withoutSprites });
 
 // The pumpkin carving import traces pictures in a worker of its own, carried in as source.
@@ -136,6 +141,7 @@ await build({
     __MUTATION_CATALOG__: JSON.stringify(catalogs.mutations),
     __DECOR_CATALOG__: JSON.stringify(catalogs.decor),
     __TOOL_LIMITS__: JSON.stringify(catalogs.toolLimits),
+    __JOURNAL_REWARDS__: JSON.stringify(catalogs.journalRewards),
     __ABILITY_COLOURS__: JSON.stringify(catalogs.abilityColours),
     __PET_SPRITE_LOADER__: JSON.stringify(petSpriteLoader),
     __CARVING_WORKER__: JSON.stringify(carvingWorker.outputFiles[0].text),

@@ -1,3 +1,6 @@
+1.0.20
+- Claim rewards skips rewards with no room in the inventory and keeps claiming the rest
+
 1.0.19
 - The journal card can be closed until something new turns up; switch the Journal logger off and on to bring it back
 

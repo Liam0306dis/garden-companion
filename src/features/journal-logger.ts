@@ -1,5 +1,5 @@
 import { feature } from '../config.js';
-import { MUTATION_CATALOG, PET_CATALOG, plantName } from '../constants.js';
+import { JOURNAL_REWARDS, MUTATION_CATALOG, PET_CATALOG, plantName, TOOL_LIMITS } from '../constants.js';
 import { slotIsMaxSize } from '../crop-size.js';
 import { makeDraggable } from '../draggable.js';
 import { NOT_SENT_REASON, sendQuinoaCommandAwaitingResult } from '../game-connection.js';
@@ -44,14 +44,51 @@ interface JournalRow { variantsLogged?: Array<{ variant?: string }>; milestonesC
  */
 export const MILESTONES = { produce: [5, 10], pets: [2, 4] } as const;
 
-interface Milestone { key: string; speciesId: string; milestone: number }
+interface Milestone { key: string; journal: 'produce' | 'pets'; speciesId: string; milestone: number }
 
 function claimableMilestones(): Milestone[] {
   const journal = state.slot?.data?.journal as Partial<Record<'produce' | 'pets', Record<string, JournalRow>>> | undefined;
   return (['produce', 'pets'] as const).flatMap(kind => Object.entries(journal?.[kind] ?? {}).flatMap(([speciesId, row]) =>
     MILESTONES[kind]
       .filter(milestone => (row?.variantsLogged?.length ?? 0) >= milestone && !row?.milestonesClaimed?.includes(milestone))
-      .map(milestone => ({ key: `${speciesId}:${milestone}`, speciesId, milestone }))));
+      .map(milestone => ({ key: `${speciesId}:${milestone}`, journal: kind, speciesId, milestone }))));
+}
+
+type JournalReward = (typeof JOURNAL_REWARDS)['produce'][string][string];
+/** The inventory row a reward lands as: its itemType and the field that names its stack. */
+const REWARD_ITEMS = { eggs: ['Egg', 'eggId'], tools: ['Tool', 'toolId'], decor: ['Decor', 'decorId'], seeds: ['Seed', 'species'] } as const;
+const INVENTORY_SLOTS = 100;
+
+/**
+ * Whether each reward of one Claim rewards run will land in the loose inventory, by the game's own
+ * first two routes (2315 journalMeterSubjects `K`): onto the stack already out, up to the tool's
+ * cap, or - only when none is out - a stack of its own while fewer than a hundred rows are out (pins
+ * counted, as the game counts them). Its storage routes are left out, so a reward that would only
+ * fit in a shed is skipped. What it lets through is added as it goes, since the run outpaces the
+ * inventory patches. Coins, dust and a reward the tables do not know are always let through.
+ */
+function rewardRoom(): (reward: JournalReward | undefined) => boolean {
+  const items = (state.slot?.data?.inventory?.items || []) as unknown as Array<Record<string, unknown>>;
+  let rows = items.length;
+  const stacks = new Map<string, number>();
+  for (const item of items) {
+    // A timed one-off (a crystal picked back up) keeps its shard's toolId but is not the stack.
+    if ('remainingActiveSeconds' in item) continue;
+    const field = Object.values(REWARD_ITEMS).find(([type]) => type === item.itemType)?.[1];
+    const key = field && `${item.itemType}:${item[field]}`;
+    if (key && !stacks.has(key)) stacks.set(key, Number(item.quantity || 0));
+  }
+  return reward => {
+    if (!reward || !('id' in reward)) return true;
+    const [type] = REWARD_ITEMS[reward.kind];
+    const key = `${type}:${reward.id}`;
+    const cap = type === 'Tool' ? TOOL_LIMITS[reward.id] ?? Infinity : Infinity;
+    const held = stacks.get(key);
+    if (held === undefined ? rows >= INVENTORY_SLOTS || reward.quantity > cap : held + reward.quantity > cap) return false;
+    if (held === undefined) rows += 1;
+    stacks.set(key, (held ?? 0) + reward.quantity);
+    return true;
+  };
 }
 
 interface Subject {
@@ -294,37 +331,40 @@ const claiming = new Set<string>();
 let claimingAll = false;
 
 /**
- * One at a time behind each result, like Log all. A refusal (most likely no room for the reward)
- * stops the run, since the rest would be refused for the same reason.
+ * One at a time behind each result, like Log all. A reward with no room in the inventory is passed
+ * over without being sent, and so is one the game refuses anyway; no answer, or not connected,
+ * stops the run.
  */
 async function claimAll(): Promise<void> {
   if (claimingAll) return;
   claimingAll = true;
   let claimed = 0;
+  const fits = rewardRoom();
+  const passed = new Set<string>();
   try {
     for (;;) {
-      const next = claimable.find(milestone => !claiming.has(milestone.key));
+      const next = claimable.find(milestone => !claiming.has(milestone.key) && !passed.has(milestone.key));
       if (!next) break;
+      if (!fits(JOURNAL_REWARDS[next.journal][next.speciesId]?.[next.milestone])) { passed.add(next.key); continue; }
       claiming.add(next.key);
       lastSignature = '';
       refreshJournalLogger();
       const result = await sendQuinoaCommandAwaitingResult({ type: 'ClaimJournalSpeciesMilestone', speciesId: next.speciesId, milestone: next.milestone });
-      if (!result.ok) {
-        // No answer is not a refusal: held like a timed-out log, so a claim that landed is not sent twice.
-        if (result.timedOut) {
-          window.setTimeout(() => {
-            claiming.delete(next.key);
-            lastSignature = '';
-            refreshJournalLogger();
-          }, TIMED_OUT_HOLD_MS);
-        } else claiming.delete(next.key);
-        const name = PET_CATALOG[next.speciesId]?.name || plantName(next.speciesId);
-        toast(result.timedOut ? `No answer claiming ${name}'s reward yet - try again shortly.`
-          : result.code === 'not_sent' ? `Reward not claimed: ${NOT_SENT_REASON}.`
-          : `${name}'s reward could not be claimed - is there room for it?`, 'error');
+      if (result.ok) { claimed += 1; continue; }
+      if (!result.timedOut) {
+        claiming.delete(next.key);
+        if (result.code !== 'not_sent') { passed.add(next.key); continue; }
+        toast(`Reward not claimed: ${NOT_SENT_REASON}.`, 'error');
         break;
       }
-      claimed += 1;
+      // No answer is not a refusal: held like a timed-out log, so a claim that landed is not sent twice.
+      window.setTimeout(() => {
+        claiming.delete(next.key);
+        lastSignature = '';
+        refreshJournalLogger();
+      }, TIMED_OUT_HOLD_MS);
+      toast(`No answer claiming ${PET_CATALOG[next.speciesId]?.name || plantName(next.speciesId)}'s reward yet - try again shortly.`, 'error');
+      break;
     }
   } catch (error) {
     toast((error as Error).message, 'error');
@@ -333,7 +373,9 @@ async function claimAll(): Promise<void> {
     lastSignature = '';
     refreshJournalLogger();
   }
-  if (claimed) toast(`Claimed ${claimed} journal reward${claimed === 1 ? '' : 's'}.`, 'success');
+  const plural = (count: number) => `${count} journal reward${count === 1 ? '' : 's'}`;
+  if (claimed) toast(`Claimed ${plural(claimed)}${passed.size ? `, skipped ${passed.size} with no room` : ''}.`, 'success');
+  else if (passed.size) toast(`No room for ${plural(passed.size)} - make space in your inventory first.`, 'error');
 }
 
 function render(root: HTMLElement): void {

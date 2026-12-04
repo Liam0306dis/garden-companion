@@ -75,6 +75,8 @@ test('the catalogs the build bakes in are complete', () => {
   }
   assert.ok(catalogs.plants.FourLeafClover?.slots === catalogs.plants.Clover?.slots, 'a rare patch variant inherits its parent capacity');
   assert.match(catalogs.abilityColours.RainbowGranter, /^linear-gradient\(/);
+  assert.deepEqual(catalogs.journalRewards.produce.Carrot?.['10'], { kind: 'eggs', id: 'CommonEgg', quantity: 3 });
+  assert.ok(Object.keys(catalogs.journalRewards.pets).length >= 20, 'pet journal rewards are read');
 });
 
 test('identifiers are escaped before they reach a pattern', () => {

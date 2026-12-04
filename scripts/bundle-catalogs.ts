@@ -10,6 +10,57 @@ export function escapeRegExp(text: string): string {
 /** Which part of an edge a decor fills: string lights run along it, lanterns and windchimes hang. */
 export type EdgePart = 'line' | 'hanging';
 
+/** What a journal species milestone pays: an item (by its eggId, toolId, decorId or seed species) or currency. */
+export type JournalReward =
+  | { kind: 'eggs' | 'tools' | 'decor' | 'seeds'; id: string; quantity: number }
+  | { kind: 'coins' | 'dust'; amount: number };
+export type JournalRewards = Record<'produce' | 'pets', Record<string, Record<string, JournalReward>>>;
+
+/**
+ * The milestone reward tables (2315), by species then milestone. They sit beside the step lists in
+ * one chunk, written with small helpers:
+ *   var R=(e,t=1)=>({kind:`eggs`,eggId:e,quantity:t}),z=..., Jl=e=>({kind:`decor`,...}), Yl=e=>({kind:`coins`,amount:e}),
+ *   Zl={Carrot:{5:R(`CommonEgg`),10:R(`CommonEgg`,3)},...}, Ql={Worm:{2:z(`ReplenishPotion`,3),...},...}
+ *   function $l(e,t){return(Kl(e)?Zl[e]:Ql[e])[t]}
+ * The helpers and tables are read from that chunk alone, since their minified names are reused
+ * elsewhere. Empty when the layout is not recognised; the build refuses that.
+ */
+export function journalRewardsFrom(files: Map<string, string>): JournalRewards {
+  for (const text of files.values()) {
+    const picker = text.match(/return\(([\w$]+)\(e\)\?([\w$]+)\[e\]:([\w$]+)\[e\]\)\[t\]/);
+    if (!picker) continue;
+    const kindOf = new Map<string, JournalReward['kind']>();
+    for (const helper of text.matchAll(/([\w$]+)=(?:\(e,t=1\)|e)=>\(\{kind:`(eggs|tools|decor|seeds|coins|dust)`/g)) {
+      kindOf.set(helper[1], helper[2] as JournalReward['kind']);
+    }
+    const table = (name: string): Record<string, Record<string, JournalReward>> => {
+      const start = text.search(new RegExp(`[,\\s;]${escapeRegExp(name)}=\\{`));
+      if (start < 0) return {};
+      const open = text.indexOf('{', start);
+      let depth = 0;
+      let end = open;
+      for (; end < text.length; end++) {
+        if (text[end] === '{') depth++;
+        else if (text[end] === '}' && --depth === 0) break;
+      }
+      const out: Record<string, Record<string, JournalReward>> = {};
+      for (const [, species, steps] of text.slice(open + 1, end).matchAll(/([A-Za-z]\w*):\{([^{}]*)\}/g)) {
+        for (const [, milestone, helper, args] of steps.matchAll(/(\d+):([\w$]+)\(([^()]*)\)/g)) {
+          const kind = kindOf.get(helper);
+          const id = args.match(/`([^`]*)`/)?.[1];
+          const number = Number(args.replace(/`[^`]*`,?/, '') || 1);
+          if (!kind || !Number.isFinite(number)) continue;
+          (out[species] ??= {})[milestone] = kind === 'coins' || kind === 'dust' ? { kind, amount: number }
+            : id ? { kind, id, quantity: number } : (undefined as never);
+        }
+      }
+      return out;
+    };
+    return { produce: table(picker[2]), pets: table(picker[3]) };
+  }
+  return { produce: {}, pets: {} };
+}
+
 export interface BundleCatalogs {
   /** Which capture the catalogs came from. Reported on every build: a shape change in the newest
    * bundle drops silently through to an older one, and the numbers alone look perfectly healthy. */
@@ -24,6 +75,7 @@ export interface BundleCatalogs {
   decor: Record<string, { name: string; rarity: string; rotates: boolean; sprite: string; mountable?: boolean; edge?: EdgePart }>;
   /** Tools the game caps at a number held in the inventory (maxInventoryQuantity), by tool id. */
   toolLimits: Record<string, number>;
+  journalRewards: JournalRewards;
 }
 
 /**
@@ -228,7 +280,7 @@ export async function catalogsFromSnapshots(dirs: string[]): Promise<BundleCatal
         const toolLimits = Object.fromEntries([...bundle.matchAll(
           /([A-Za-z][A-Za-z0-9_]*):\{sprite:[A-Za-z_$]+\.Item\.[A-Za-z0-9_]+,[^{}]*?maxInventoryQuantity:(\d+)/g)]
           .map(match => [match[1], Number(match[2])]));
-        return { source: directory, abilities: Object.keys(abilityDetails).sort(), abilityDetails, pets, plants, eggs, abilityColours, mutations, decor, toolLimits };
+        return { source: directory, abilities: Object.keys(abilityDetails).sort(), abilityDetails, pets, plants, eggs, abilityColours, mutations, decor, toolLimits, journalRewards: journalRewardsFrom(snapshot.files) };
       }
     }
   }
