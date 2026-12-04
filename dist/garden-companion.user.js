@@ -7148,10 +7148,9 @@ ${variantFilterStrip(variants, journalTab)}
     let rows = items.length;
     const stacks = /* @__PURE__ */ new Map();
     for (const item of items) {
-      if ("remainingActiveSeconds" in item) continue;
       const field = Object.values(REWARD_ITEMS).find(([type]) => type === item.itemType)?.[1];
       const key = field && `${item.itemType}:${item[field]}`;
-      if (key && !stacks.has(key)) stacks.set(key, Number(item.quantity || 0));
+      if (key && !stacks.has(key)) stacks.set(key, Number(item.quantity ?? 1));
     }
     return (reward) => {
       if (!reward || !("id" in reward)) return true;

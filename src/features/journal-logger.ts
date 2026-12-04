@@ -60,8 +60,8 @@ const REWARD_ITEMS = { eggs: ['Egg', 'eggId'], tools: ['Tool', 'toolId'], decor:
 const INVENTORY_SLOTS = 100;
 
 /**
- * Whether each reward of one Claim rewards run will land in the loose inventory, by the game's own
- * first two routes (2315 journalMeterSubjects `K`): onto the stack already out, up to the tool's
+ * Whether each reward of one Claim rewards run will land in the loose inventory, by the game's two
+ * loose routes (2315 journalMeterSubjects `K`): onto the stack already out, up to the tool's
  * cap, or - only when none is out - a stack of its own while fewer than a hundred rows are out (pins
  * counted, as the game counts them). Its storage routes are left out, so a reward that would only
  * fit in a shed is skipped. What it lets through is added as it goes, since the run outpaces the
@@ -71,12 +71,11 @@ function rewardRoom(): (reward: JournalReward | undefined) => boolean {
   const items = (state.slot?.data?.inventory?.items || []) as unknown as Array<Record<string, unknown>>;
   let rows = items.length;
   const stacks = new Map<string, number>();
+  // The first row of each item, as the game's find takes it.
   for (const item of items) {
-    // A timed one-off (a crystal picked back up) keeps its shard's toolId but is not the stack.
-    if ('remainingActiveSeconds' in item) continue;
     const field = Object.values(REWARD_ITEMS).find(([type]) => type === item.itemType)?.[1];
     const key = field && `${item.itemType}:${item[field]}`;
-    if (key && !stacks.has(key)) stacks.set(key, Number(item.quantity || 0));
+    if (key && !stacks.has(key)) stacks.set(key, Number(item.quantity ?? 1));
   }
   return reward => {
     if (!reward || !('id' in reward)) return true;

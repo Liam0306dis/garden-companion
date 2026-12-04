@@ -23,7 +23,7 @@ export type JournalRewards = Record<'produce' | 'pets', Record<string, Record<st
  *   Zl={Carrot:{5:R(`CommonEgg`),10:R(`CommonEgg`,3)},...}, Ql={Worm:{2:z(`ReplenishPotion`,3),...},...}
  *   function $l(e,t){return(Kl(e)?Zl[e]:Ql[e])[t]}
  * The helpers and tables are read from that chunk alone, since their minified names are reused
- * elsewhere. Empty when the layout is not recognised; the build refuses that.
+ * elsewhere. Empty when the layout is not recognised; the build warns about that.
  */
 export function journalRewardsFrom(files: Map<string, string>): JournalRewards {
   for (const text of files.values()) {
