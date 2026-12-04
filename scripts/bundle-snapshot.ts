@@ -70,18 +70,31 @@ async function get(url: string, meta?: { cache?: string }): Promise<string> {
  * roughly a fifth to a third of its chunks. This matters because a new version's chunks are not in
  * Cloudflare's cache yet: every first download goes to the origin (~0.8 s each, against ~0.1 s once
  * cached), and the pull is deliberately one file at a time.
+ *
+ * Since 2179 a chunk is saved under its build name but holds the file the import map points that
+ * name at, and a build name keeps its spelling across releases while its target changes. So the
+ * cache is keyed by the real (content-addressed) file name, read back from each snapshot's own import
+ * map: keyed by build name, a new release's pull was largely the previous release's code.
  */
 const HASHED_CHUNK = /-[A-Za-z0-9_-]{8}\.js$/;
+
+function importMapOf(html: string): Record<string, string> {
+  try { return JSON.parse(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '{}').imports ?? {}; } catch { return {}; }
+}
 
 async function cachedChunks(): Promise<Map<string, string>> {
   const byName = new Map<string, string>();
   for (const dir of await snapshotDirs()) {
+    let html: string;
     try {
       const meta = JSON.parse(await readFile(resolve(dir, '_meta.json'), 'utf8'));
       if (Array.isArray(meta.failed) && meta.failed.length) continue;
+      html = await readFile(resolve(dir, 'index.html'), 'utf8');
     } catch { continue; }
+    const realOf = new Map(Object.entries(importMapOf(html)).map(([from, to]) => [posix.basename(from), posix.basename(to)]));
     for (const name of await readdir(dir)) {
-      if (HASHED_CHUNK.test(name) && !byName.has(name)) byName.set(name, resolve(dir, name));
+      const real = realOf.get(name) ?? name;
+      if (HASHED_CHUNK.test(real) && !byName.has(real)) byName.set(real, resolve(dir, name));
     }
   }
   return byName;
@@ -181,8 +194,7 @@ export async function pullSnapshot(origin = DEFAULT_ORIGIN, log: (text: string) 
   // Build 2179 serves chunks content-addressed: the code imports each by its build name and the
   // page's import map points that at the real file. The real file is fetched and saved under the
   // build name the code uses, so lookups by import specifier still find it.
-  let importMap: Record<string, string> = {};
-  try { importMap = JSON.parse(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '{}').imports ?? {}; } catch {}
+  const importMap = importMapOf(html);
   const buildNameOf = new Map(Object.entries(importMap).map(([from, to]) => [to, from]));
   const mapped = (ref: string) => {
     const url = new URL(ref);
@@ -210,7 +222,8 @@ export async function pullSnapshot(origin = DEFAULT_ORIGIN, log: (text: string) 
     if (seen.has(url)) continue;
     seen.add(url);
     let source: string;
-    const local = HASHED_CHUNK.test(name) ? cached.get(name) : undefined;
+    const realName = posix.basename(new URL(url).pathname);
+    const local = HASHED_CHUNK.test(realName) ? cached.get(realName) : undefined;
     if (local) {
       source = await readFile(local, 'utf8');
       stats.reused++;
