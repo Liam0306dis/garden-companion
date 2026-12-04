@@ -182,6 +182,20 @@ let current: Subject[] = [];
 let lastSignature = '';
 const collapsedStore = sharedValue<boolean>(COLLAPSED_KEY, false);
 let collapsed = collapsedStore.load();
+/** What was new when the card was closed (see whatIsNew); null while open. */
+let dismissed: Set<string> | null = null;
+
+/**
+ * The variants and rewards waiting, by what they are rather than which crop or pet offers them: when
+ * several offer the same, only the first is listed, and selling it brings the next forward - which
+ * is not something new.
+ */
+function whatIsNew(): string[] {
+  return [
+    ...current.flatMap(subject => subject.variants.map(variant => `${subject.journal}:${subject.species}:${variant}`)),
+    ...claimable.map(milestone => `claim:${milestone.key}`),
+  ];
+}
 
 function panel(): HTMLElement | null {
   return document.getElementById('gc-journal-logger');
@@ -193,7 +207,12 @@ function ensurePanel(): HTMLElement {
   const root = document.createElement('section');
   root.id = 'gc-journal-logger';
   root.hidden = true;
-  root.innerHTML = '<header><div><i></i><span data-journal-logger-title>New for journal</span></div><span><button data-journal-logger-claim title="Claim every journal milestone reward">Claim rewards</button><button data-journal-logger-all title="Log every one">Log all</button><button data-journal-logger-collapse aria-label="Collapse"></button></span></header><main data-journal-logger-body></main>';
+  root.innerHTML = '<header><div><i></i><span data-journal-logger-title>New for journal</span></div><span><button data-journal-logger-claim title="Claim every journal milestone reward">Claim rewards</button><button data-journal-logger-all title="Log every one">Log all</button><button data-journal-logger-collapse aria-label="Collapse"></button><button data-journal-logger-close aria-label="Close" title="Hide until something new turns up">×</button></span></header><main data-journal-logger-body></main>';
+  root.querySelector<HTMLButtonElement>('[data-journal-logger-close]')!.onclick = () => {
+    dismissed = new Set(whatIsNew());
+    lastSignature = '';
+    refreshJournalLogger();
+  };
   root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!.onclick = () => { void claimAll(); };
   root.querySelector<HTMLButtonElement>('[data-journal-logger-collapse]')!.onclick = () => {
     collapsed = !collapsed;
@@ -319,7 +338,8 @@ async function claimAll(): Promise<void> {
 
 function render(root: HTMLElement): void {
   const count = current.length;
-  root.querySelector('[data-journal-logger-title]')!.textContent = count ? `New for journal (${count})` : 'Journal rewards';
+  // Short while Claim rewards shares the header, so the count is not cut off.
+  root.querySelector('[data-journal-logger-title]')!.textContent = !count ? 'Journal rewards' : claimable.length ? `Journal (${count})` : `New for journal (${count})`;
   // Claimed rewards stay in `claimable` until the journal patch lands; they are not counted again.
   const unclaimed = claimable.filter(milestone => !claiming.has(milestone.key)).length;
   const claim = root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!;
@@ -347,16 +367,20 @@ ${subject.sprite}<span class="gc-journal-logger-name"><b>${escapeHtml(subject.na
 /** Shown only while the feature is on and something is waiting to be logged or a milestone to be claimed. */
 export function refreshJournalLogger(): void {
   const enabled = feature('journalLogger');
+  // Switching the feature off and on is how a closed card is brought back.
+  if (!enabled) dismissed = null;
   current = enabled ? subjects() : [];
   claimable = enabled ? claimableMilestones() : [];
   const live = new Set(current.map(subject => subject.key));
   for (const key of pending) if (!live.has(key)) pending.delete(key);
   const liveClaims = new Set(claimable.map(milestone => milestone.key));
   for (const key of claiming) if (!liveClaims.has(key)) claiming.delete(key);
-  const signature = JSON.stringify([current.map(subject => subject.key), [...pending], collapsed, loggingAll, [...liveClaims], claimingAll]);
+  // A closed card stays closed until something new turns up.
+  if (dismissed && whatIsNew().some(key => !dismissed!.has(key))) dismissed = null;
+  const signature = JSON.stringify([current.map(subject => subject.key), [...pending], collapsed, loggingAll, [...liveClaims], claimingAll, Boolean(dismissed)]);
   if (signature === lastSignature) return;
   lastSignature = signature;
-  if (!current.length && !claimable.length) {
+  if (dismissed || (!current.length && !claimable.length)) {
     const root = panel();
     if (root) root.hidden = true;
     return;

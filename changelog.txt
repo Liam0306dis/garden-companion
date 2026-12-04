@@ -1,3 +1,6 @@
+1.0.19
+- The journal card can be closed until something new turns up; switch the Journal logger off and on to bring it back
+
 1.0.18
 - Journal logger pops up when a journal milestone reward is ready, with a Claim rewards button
 - Crop Cleanser stacks to 199 after the game update
