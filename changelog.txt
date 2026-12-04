@@ -1,3 +1,7 @@
+1.0.18
+- Journal logger pops up when a journal milestone reward is ready, with a Claim rewards button
+- Crop Cleanser stacks to 199 after the game update
+
 1.0.17
 - Pet food buttons hopefully no longer stay hidden alongside AriesMod
 

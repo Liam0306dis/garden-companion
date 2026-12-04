@@ -35,7 +35,24 @@ type LogTarget =
   | { kind: 'inventoryItem'; itemId: string }
   | { kind: 'displayedCrop'; tileType: string; localTileIndex: number; cropId: string };
 
-interface JournalRow { variantsLogged?: Array<{ variant?: string }> }
+interface JournalRow { variantsLogged?: Array<{ variant?: string }>; milestonesClaimed?: number[] }
+
+/**
+ * Journal species milestones (game 2315): a species pays a reward once its logged variant count
+ * reaches each step - 5 and 10 for produce, 2 and 4 for pets - claimed with
+ * `ClaimJournalSpeciesMilestone`. The game's own rule: reached and not in `milestonesClaimed`.
+ */
+const MILESTONES = { produce: [5, 10], pets: [2, 4] } as const;
+
+interface Milestone { key: string; speciesId: string; milestone: number }
+
+function claimableMilestones(): Milestone[] {
+  const journal = state.slot?.data?.journal as Partial<Record<'produce' | 'pets', Record<string, JournalRow>>> | undefined;
+  return (['produce', 'pets'] as const).flatMap(kind => Object.entries(journal?.[kind] ?? {}).flatMap(([speciesId, row]) =>
+    MILESTONES[kind]
+      .filter(milestone => (row?.variantsLogged?.length ?? 0) >= milestone && !row?.milestonesClaimed?.includes(milestone))
+      .map(milestone => ({ key: `${speciesId}:${milestone}`, speciesId, milestone }))));
+}
 
 interface Subject {
   /** Changes with the subject's variants, so a crop that gains a mutation is a fresh row. */
@@ -176,7 +193,8 @@ function ensurePanel(): HTMLElement {
   const root = document.createElement('section');
   root.id = 'gc-journal-logger';
   root.hidden = true;
-  root.innerHTML = '<header><div><i></i><span data-journal-logger-title>New for journal</span></div><span><button data-journal-logger-all title="Log every one">Log all</button><button data-journal-logger-collapse aria-label="Collapse"></button></span></header><main data-journal-logger-body></main>';
+  root.innerHTML = '<header><div><i></i><span data-journal-logger-title>New for journal</span></div><span><button data-journal-logger-claim title="Claim every journal milestone reward">Claim rewards</button><button data-journal-logger-all title="Log every one">Log all</button><button data-journal-logger-collapse aria-label="Collapse"></button></span></header><main data-journal-logger-body></main>';
+  root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!.onclick = () => { void claimAll(); };
   root.querySelector<HTMLButtonElement>('[data-journal-logger-collapse]')!.onclick = () => {
     collapsed = !collapsed;
     collapsedStore.save(collapsed);
@@ -251,9 +269,55 @@ async function logAll(): Promise<void> {
   }
 }
 
+let claimable: Milestone[] = [];
+/** Milestones sent and not yet answered, or claimed and not yet gone from state. */
+const claiming = new Set<string>();
+let claimingAll = false;
+
+/**
+ * One at a time behind each result, like Log all. A refusal (most likely no room for the reward)
+ * stops the run, since the rest would be refused for the same reason.
+ */
+async function claimAll(): Promise<void> {
+  if (claimingAll) return;
+  claimingAll = true;
+  let claimed = 0;
+  try {
+    for (;;) {
+      const next = claimable.find(milestone => !claiming.has(milestone.key));
+      if (!next) break;
+      claiming.add(next.key);
+      lastSignature = '';
+      refreshJournalLogger();
+      const result = await sendQuinoaCommandAwaitingResult({ type: 'ClaimJournalSpeciesMilestone', speciesId: next.speciesId, milestone: next.milestone });
+      if (!result.ok) {
+        claiming.delete(next.key);
+        const name = PET_CATALOG[next.speciesId]?.name || plantName(next.speciesId);
+        toast(result.timedOut ? `No answer claiming ${name}'s reward yet - try again shortly.`
+          : result.code === 'not_sent' ? `Reward not claimed: ${NOT_SENT_REASON}.`
+          : `${name}'s reward could not be claimed - is there room for it?`, 'error');
+        break;
+      }
+      claimed += 1;
+    }
+  } catch (error) {
+    toast((error as Error).message, 'error');
+  } finally {
+    claimingAll = false;
+    lastSignature = '';
+    refreshJournalLogger();
+  }
+  if (claimed) toast(`Claimed ${claimed} journal reward${claimed === 1 ? '' : 's'}.`, 'success');
+}
+
 function render(root: HTMLElement): void {
   const count = current.length;
   root.querySelector('[data-journal-logger-title]')!.textContent = `New for journal (${count})`;
+  const claim = root.querySelector<HTMLButtonElement>('[data-journal-logger-claim]')!;
+  claim.hidden = !claimable.length;
+  claim.textContent = `Claim rewards (${claimable.length})`;
+  claim.disabled = claimingAll;
+  root.querySelector<HTMLButtonElement>('[data-journal-logger-all]')!.hidden = !count;
   root.dataset.collapsed = String(collapsed);
   const collapse = root.querySelector<HTMLButtonElement>('[data-journal-logger-collapse]')!;
   collapse.textContent = collapsed ? '+' : '−';
@@ -271,16 +335,19 @@ ${subject.sprite}<span class="gc-journal-logger-name"><b>${escapeHtml(subject.na
   });
 }
 
-/** Shown only while the feature is on and something is waiting to be logged. */
+/** Shown only while the feature is on and something is waiting to be logged or a milestone to be claimed. */
 export function refreshJournalLogger(): void {
   const enabled = feature('journalLogger');
   current = enabled ? subjects() : [];
+  claimable = enabled ? claimableMilestones() : [];
   const live = new Set(current.map(subject => subject.key));
   for (const key of pending) if (!live.has(key)) pending.delete(key);
-  const signature = JSON.stringify([current.map(subject => subject.key), [...pending], collapsed, loggingAll]);
+  const liveClaims = new Set(claimable.map(milestone => milestone.key));
+  for (const key of claiming) if (!liveClaims.has(key)) claiming.delete(key);
+  const signature = JSON.stringify([current.map(subject => subject.key), [...pending], collapsed, loggingAll, [...liveClaims], claimingAll]);
   if (signature === lastSignature) return;
   lastSignature = signature;
-  if (!current.length) {
+  if (!current.length && !claimable.length) {
     const root = panel();
     if (root) root.hidden = true;
     return;

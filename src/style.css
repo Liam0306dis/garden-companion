@@ -351,6 +351,7 @@ details.gc-card summary h3 { display:inline; }
 #gc-journal-logger > header button { height:28px;min-width:28px;padding:0 8px;border:0;border-radius:var(--gc-radius-sm);background:transparent;color:var(--gc-muted);cursor:pointer;font:600 12px var(--gc-font); }
 #gc-journal-logger > header button:hover:not(:disabled) { color:var(--gc-text);background:var(--gc-surface-2); }
 #gc-journal-logger > header button:disabled { cursor:default;opacity:.45; }
+#gc-journal-logger > header button[data-journal-logger-claim] { color:var(--gc-accent); }
 #gc-journal-logger > main { overflow:auto;padding:6px 10px 10px; }
 #gc-journal-logger > main:empty { display:none; }
 .gc-journal-logger-row { display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sprite name log" "sprite chips log";align-items:center;column-gap:8px;row-gap:3px;padding:7px 0;border-bottom:1px solid var(--gc-line); }
