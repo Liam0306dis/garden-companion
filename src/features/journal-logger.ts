@@ -291,7 +291,14 @@ async function claimAll(): Promise<void> {
       refreshJournalLogger();
       const result = await sendQuinoaCommandAwaitingResult({ type: 'ClaimJournalSpeciesMilestone', speciesId: next.speciesId, milestone: next.milestone });
       if (!result.ok) {
-        claiming.delete(next.key);
+        // No answer is not a refusal: held like a timed-out log, so a claim that landed is not sent twice.
+        if (result.timedOut) {
+          window.setTimeout(() => {
+            claiming.delete(next.key);
+            lastSignature = '';
+            refreshJournalLogger();
+          }, TIMED_OUT_HOLD_MS);
+        } else claiming.delete(next.key);
         const name = PET_CATALOG[next.speciesId]?.name || plantName(next.speciesId);
         toast(result.timedOut ? `No answer claiming ${name}'s reward yet - try again shortly.`
           : result.code === 'not_sent' ? `Reward not claimed: ${NOT_SENT_REASON}.`
