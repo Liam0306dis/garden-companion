@@ -817,7 +817,7 @@ export function initCompanion(): void {
       ['produceLocks', 'Inventory produce locks', 'Produce sprites above the open inventory - right-click a crop to lock or unlock every one of that species'],
       ['instantHarvest', 'Instant harvest key', 'Spacebar harvest for mature Gold or Rainbow crops - skips crops Crop Protection is holding'],
       ['petSwapToss', 'Pokemon Mode', 'Throw a ball at each active pet and catch them before a team swap - delays it about a second'],
-      ['journalLogger', 'Journal logger', 'A card listing ripe crops and pets (active, inventory or Pet Hutch) with something new for the journal - press Log to log one, no Camera needed. It also pops up when a journal milestone reward is waiting, with Claim rewards to claim them all. Closing it hides it until something new turns up; switch this off and on to bring it back'],
+      ['journalLogger', 'Journal logger', 'A card listing ripe crops and pets (active, inventory or Pet Hutch) with something new for the journal - press Log to log one, no Camera needed. It also pops up when a journal milestone reward is waiting, with Claim rewards to claim them all. Closing it hides it, even after a reload, until the number of rewards changes or something new turns up; switch this off and on to bring it back'],
       ['pumpkinImport', 'Carve pumpkins from pictures', 'A Select a picture button in the pumpkin carving window - the picture you pick is cut into the pumpkin'],
       ['backgroundMode', 'Run in background', 'Keep the game active when its tab is not visible'],
       ['autoRefreshGameUpdates', 'Refresh for game updates', 'Reload five seconds after the game reports an expired version'],
