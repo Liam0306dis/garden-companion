@@ -28,6 +28,7 @@ test('atom shapes ignore minified names but keep keys, properties and literals',
   assert.notEqual(atomShape('M(null)'), atomShape('M({modal:null,openId:0})'));
   assert.equal(atomShape('A(e=>e(Am).modal)'), '_(_=>_(_).modal)');
   assert.equal(atomShape('A(e=>e?t:!1)'), '_(_=>_?_:!1)');
+  assert.equal(atomShape('A({data:{...Bi}})'), atomShape('M({data:{...ta}})'));
 });
 
 test('the companion\'s own command list is read from its source', async () => {
@@ -103,8 +104,9 @@ test('the Bad Luck tab\'s crop and capsule thresholds still match the game', asy
   // them, the capsule thresholds and the Rainbow constant into separate chunks, so each is found on
   // its own, and a minified name is resolved where it is declared: in the chunk itself, or by
   // following its import to the chunk that exports it - never matched against an unrelated name.
+  // Minified names can carry digits (2333 calls it `J8(e,`Gold`)`).
   const files = [...snapshot.files];
-  const guaranteePattern = (colour: string) => new RegExp(`\\(\`${colour}\`,([A-Za-z0-9_$.]+),[A-Za-z_$]+\\([A-Za-z_$]+,\`${colour}\`\\)\\)`, 'g');
+  const guaranteePattern = (colour: string) => new RegExp(`\\(\`${colour}\`,([A-Za-z0-9_$.]+),[A-Za-z_$][\\w$]*\\([A-Za-z_$][\\w$]*,\`${colour}\`\\)\\)`, 'g');
   const code: string = files.map(([, text]) => text).find(text => guaranteePattern('Gold').test(text)) ?? '';
   assert.ok(code, 'the chunk that builds the guarantees was not found');
   const specifiers = (list: string) => list.split(',').map(entry => entry.trim().split(/\s+as\s+/));
@@ -129,7 +131,7 @@ test('the Bad Luck tab\'s crop and capsule thresholds still match the game', asy
     assert.ok(stated.length >= 2, `${colour} guarantees not found`);
     for (const threshold of stated) assert.equal(threshold, PITY_THRESHOLDS[colour], colour);
   }
-  assert.match(code, new RegExp(`\\[[A-Za-z_$]+\\([A-Za-z_$]+,${RARE_CROP_THRESHOLD},[A-Za-z_$]+\\(`), 'rare crop threshold');
+  assert.match(code, new RegExp(`\\[[A-Za-z_$][\\w$]*\\([A-Za-z_$][\\w$]*,${RARE_CROP_THRESHOLD},[A-Za-z_$][\\w$]*\\(`), 'rare crop threshold');
   // The chunk whose Dawn capsule table holds both outcomes (2315's journal rewards put another
   // `Dawnbreaker:` table in a different chunk).
   const capsules: string = files.map(([, text]) => text).find(text => /\{(?:\w+:\d+,)*(?:Dawnbreaker:\d+,(?:\w+:\d+,)*Ube|Ube:\d+,(?:\w+:\d+,)*Dawnbreaker):\d/.test(text)) ?? '';

@@ -110,11 +110,12 @@ export function atomInitializer(label: string, source: string): string | null {
 /**
  * An initializer with the minifier's noise taken out, so only real changes show: short identifiers
  * (minified variables, renamed every build) become `_`, while property names after a dot, object
- * keys, and literals stay as they are. A name followed by `:` is only a key straight after `{` or
- * `,`; elsewhere it is the middle of a ternary and still a variable.
+ * keys, and literals stay as they are. A spread (`...Bi`) is a variable, not a property. A name
+ * followed by `:` is only a key straight after `{` or `,`; elsewhere it is the middle of a ternary
+ * and still a variable.
  */
 export function atomShape(initializer: string): string {
-  return initializer.replace(/(?<![A-Za-z0-9_$.])[A-Za-z_$][A-Za-z0-9_$]{0,2}(?![A-Za-z0-9_$])/g, (name, offset: number, text: string) => {
+  return initializer.replace(/(?<![A-Za-z0-9_$])(?<!(?<!\.\.)\.)[A-Za-z_$][A-Za-z0-9_$]{0,2}(?![A-Za-z0-9_$])/g, (name, offset: number, text: string) => {
     const isKey = text[offset + name.length] === ':' && /[{,]/.test(text[offset - 1] ?? '');
     return isKey ? name : '_';
   });
