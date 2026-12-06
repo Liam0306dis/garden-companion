@@ -73,14 +73,21 @@ export async function companionAtomLabels(srcDir = resolve(ROOT, 'src')): Promis
   return labels;
 }
 
+// Since 2345 atoms carry no debugLabel in the source: each is registered through a helper,
+// `_s=U(`client/src/store/store.ts/stateAtom`,V(...))`, which sets the label from the key's last
+// segment at runtime. Before that the source had `gs.debugLabel=`stateAtom`` and
+// `jotaiAtomCache.get(`client/.../stateAtom`,...)`. Both forms are read.
+const REGISTRATION = '(?:globalThis\\.)?(?:jotaiAtomCache\\.get|[A-Za-z_$][A-Za-z0-9_$]*)\\(`client/[^`]*/';
+
 /** Where a label is defined and how often its variable is referenced in that file. */
 export function locateAtom(label: string, snapshot: Snapshot): { file: string; refs: number } | null {
-  const definition = new RegExp('([A-Za-z_$][A-Za-z0-9_$]*)\\.debugLabel=`' + escapeRegExp(label) + '`');
+  const definition = new RegExp('([A-Za-z_$][A-Za-z0-9_$]*)\\.debugLabel=`' + escapeRegExp(label) + '`|([A-Za-z_$][A-Za-z0-9_$]*)=' + REGISTRATION + escapeRegExp(label) + '`,');
   for (const [file, text] of snapshot.files) {
     const match = text.match(definition);
     if (!match) continue;
-    const token = new RegExp(`(?<![A-Za-z0-9_$])${escapeRegExp(match[1])}(?![A-Za-z0-9_$])`, 'g');
-    return { file, refs: (text.match(token) || []).length };
+    const token = new RegExp(`(?<![A-Za-z0-9_$])${escapeRegExp(match[1] ?? match[2])}(?![A-Za-z0-9_$])`, 'g');
+    // A registered atom has no separate `.debugLabel=` line, which the threshold counts as a ref.
+    return { file, refs: (text.match(token) || []).length + (match[1] ? 0 : 1) };
   }
   return null;
 }
@@ -91,7 +98,7 @@ export function locateAtom(label: string, snapshot: Snapshot): { file: string; r
  * skipped so a bracket inside a string cannot unbalance the scan.
  */
 export function atomInitializer(label: string, source: string): string | null {
-  const start = source.match(new RegExp('jotaiAtomCache\\.get\\(`[^`]*/' + escapeRegExp(label) + '`,'));
+  const start = source.match(new RegExp(REGISTRATION + escapeRegExp(label) + '`,'));
   if (start?.index === undefined) return null;
   let depth = 1, quote = '';
   const from = start.index + start[0].length;

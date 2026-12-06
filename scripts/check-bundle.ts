@@ -35,7 +35,8 @@ const SCHEMA_MARKERS = [
   'selfPlayerId',
   'executedCommandSequence',
   'roomPublicationAtom',
-  'debugLabel=`stateAtom`',
+  // Since 2345 an atom's label is set at runtime from its registry key, so the key is the marker.
+  'client/src/store/store.ts/stateAtom`',
   'MagicCircle_RoomConnection',
   'currentWebSocket',
   'userSlotIdxAndDirtTileIdxToGlobalTileIdx',
