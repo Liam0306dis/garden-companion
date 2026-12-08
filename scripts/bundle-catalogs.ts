@@ -66,7 +66,7 @@ export interface BundleCatalogs {
    * bundle drops silently through to an older one, and the numbers alone look perfectly healthy. */
   source: string;
   abilities: string[];
-  abilityDetails: Record<string, { name: string; trigger: string; baseProbability?: number; baseParameters?: Record<string, number> }>;
+  abilityDetails: Record<string, { name: string; trigger?: string; baseProbability?: number; baseParameters?: Record<string, number> }>;
   pets: Record<string, { name: string; maxHunger: number; maxScale: number; hoursToMature: number; diet: string[]; rarity: string ; abilities: string[]; nocturnal: boolean }>;
   plants: Record<string, { crop: { name: string; baseSellPrice: number; baseWeight?: number; maxSizeMultiplier?: number; baseTileScale?: number; sprite: string }; plantLabel?: string; plantSprite?: string; slotOffset?: { x: number; y: number }; slots: number; regrows: boolean; rarity: string; slotSpecies?: string[]; component?: boolean; cropsPerSeed?: [min: number, max: number] }>;
   eggs: Record<string, { name: string; spawnWeights: Record<string, number>; pityThresholds: Record<string, number> }>;
@@ -96,7 +96,8 @@ export async function catalogsFromSnapshots(dirs: string[]): Promise<BundleCatal
     {
       const bundle = [...snapshot.files.values()].join('\n');
       if (!bundle.includes('innateAbilityWeights')) continue;
-      const matches = [...bundle.matchAll(/([A-Za-z][A-Za-z0-9_]+):\{name:`([^`]+)`,trigger:`([^`]+)`(?:,baseProbability:([0-9.e+-]+))?(?:,baseParameters:\{([^}]*)\})?/g)];
+      // Plant abilities (binders, Thunderbloom) have no `trigger` since build 2353, only baseParameters.
+      const matches = [...bundle.matchAll(/([A-Za-z][A-Za-z0-9_]+):\{name:`([^`]+)`,(?=trigger:|baseParameters:)(?:trigger:`([^`]+)`)?(?:,?baseProbability:([0-9.e+-]+))?(?:,?baseParameters:\{([^}]*)\})?/g)];
       if (matches.length > 0) {
         const abilityDetails = Object.fromEntries(matches.map(match => {
           const baseParameters = Object.fromEntries(
@@ -105,7 +106,7 @@ export async function catalogsFromSnapshots(dirs: string[]): Promise<BundleCatal
           );
           return [match[1], {
             name: match[2],
-            trigger: match[3],
+            ...(match[3] ? { trigger: match[3] } : {}),
             ...(match[4] ? { baseProbability: Number(match[4]) } : {}),
             ...(Object.keys(baseParameters).length ? { baseParameters } : {}),
           }];
