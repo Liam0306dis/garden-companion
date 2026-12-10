@@ -223,7 +223,9 @@ export async function pullSnapshot(origin = DEFAULT_ORIGIN, log: (text: string) 
     seen.add(url);
     let source: string;
     const realName = posix.basename(new URL(url).pathname);
-    const local = HASHED_CHUNK.test(realName) ? cached.get(realName) : undefined;
+    // Only /runtime-assets/ chunks are content-addressed: the polyfills under /version/<v>/assets/
+    // keep their name across releases while their content (a Sentry debug id) changes.
+    const local = HASHED_CHUNK.test(realName) && !new URL(url).pathname.startsWith('/version/') ? cached.get(realName) : undefined;
     if (local) {
       source = await readFile(local, 'utf8');
       stats.reused++;
