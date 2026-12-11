@@ -1,3 +1,6 @@
+1.0.22
+- Weather alarm countdown uses the exact end time the game sends, so it no longer jumps or stalls
+
 1.0.21
 - A closed journal card stays closed after a reload, until the number of rewards changes or something new turns up
 
