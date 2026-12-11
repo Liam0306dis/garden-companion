@@ -5,6 +5,9 @@ import { humanize } from '../utils.js';
 /**
  * How long the current weather has left, for the weather alarm panel.
  *
+ * The server sends the running spell's window (`weatherWindow`), so its end is read from there and
+ * the rest below is only the fallback for when it is missing.
+ *
  * Every weather runs for ten minutes, and the game lays them out in five minute slots counted from
  * the start of the day, so a run is two slots and every boundary falls on a ten minute mark. That
  * is enough to work out the remaining time from the clock alone, without reaching into the game's
@@ -91,7 +94,7 @@ const LUNAR_WEATHER = new Set(['Dawn', 'AmberMoon']);
  * counter as the time until it closes - its own atom for it is named snowShopClosesSeconds. So for
  * these the game is already telling us exactly how long is left, however late we arrived.
  */
-const WEATHER_SHOPS: Record<string, string> = { Frost: 'snow', Thunderstorm: 'thunder', Dawn: 'dawn' };
+const WEATHER_SHOPS: Record<string, string> = { Rain: 'rain', Frost: 'snow', Thunderstorm: 'thunder', Dawn: 'dawn' };
 
 function weatherShopSecondsLeft(weather: string): number {
   const shop = WEATHER_SHOPS[weather];
@@ -121,14 +124,16 @@ function nextBoundaryMs(now: number): number {
 /**
  * What is left, and how sure we are of it.
  *
- * The shop counter comes first where there is one, since that is the game's own answer rather than
- * ours. Then a change we watched. Then Amber Moon, which keeps to fixed slots so its start is known
+ * The server's window comes first, then the shop counter where there is one, since both are the
+ * game's own answer rather than ours. Then a change we watched. Then Amber Moon, which keeps to fixed slots so its start is known
  * outright. That leaves only Rain, which has no shop and is scheduled at random, so all that can be
  * said is that it began on one of the last two five minute slots - a five minute window rather than
  * a single number.
  */
 function remaining(now: number): { low: number; high: number } {
   const weather = currentWeather();
+  const windowEnd = state.game?.weatherWindow?.endsAtMs ?? 0;
+  if (windowEnd > now) return { low: windowEnd - now, high: windowEnd - now };
   const shopLeft = weatherShopSecondsLeft(weather) * 1000;
   if (shopLeft) return { low: shopLeft, high: shopLeft };
   if (seenAt && now - seenAt < WEATHER_MS) {

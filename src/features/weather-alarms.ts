@@ -2,7 +2,7 @@ import { alertMuteButton, armAlarmAudio, setAlarmSilenced, showAlarmBanner, stop
 import { config, saveConfig } from '../config.js';
 import { dayStageAt, type DayStage } from '../day-stage.js';
 import { page } from '../page.js';
-import { serverNow, shopSecondsLeft } from '../server-clock.js';
+import { serverNow } from '../server-clock.js';
 import { state } from '../state.js';
 import { createTicker } from '../ticker.js';
 import { escapeHtml } from '../utils.js';
@@ -170,13 +170,6 @@ export function toggleWeatherAlertMuted(weather: string, isMuted: boolean): void
   else if (currentWeather() === weather) setAlarmSilenced(OWNER, isMuted);
 }
 
-/** Exact time left on the running Rain, read from its shop's restock counter (in whole minutes). */
-function rainRemainingText(): string {
-  const seconds = shopSecondsLeft(state.game?.shops?.rain);
-  if (seconds <= 0) return weatherRemainingText();
-  return `${Math.max(1, Math.ceil(seconds / 60))}m left`;
-}
-
 export function renderWeatherAlarms(): string {
   const chosen = alerts();
   const mutedNow = muted();
@@ -184,9 +177,7 @@ export function renderWeatherAlarms(): string {
   const rows = WEATHER_TYPES.map(weather => {
     const sprite = page.__gardenCompanionWeatherSprites?.[weather] || '';
     const icon = sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : '';
-    // Rain is not on the fixed lunar slots, so the slot estimate can only narrow it to "5m or 10m
-    // left". Its shop restock counter gives the exact time, the same as every other weather shows.
-    const note = running === weather ? (weather === 'Rain' ? rainRemainingText() : weatherRemainingText()) : 'Not running';
+    const note = running === weather ? weatherRemainingText() : 'Not running';
     return `<label class="gc-check"><input type="checkbox" data-weather-alert="${escapeHtml(weather)}" ${chosen[weather] ? 'checked' : ''}>`
       + `<span class="gc-shop-sprite">${icon}</span>`
       + `<span><b>${escapeHtml(weatherLabel(weather))}</b><small>${escapeHtml(note)}</small></span>`
@@ -208,7 +199,7 @@ export function renderWeatherAlarms(): string {
 /** Redraw as the weather or its countdown moves, so the running row does not go stale. */
 export function weatherAlarmSignature(): string {
   const running = currentWeather();
-  return `${running}|${running === 'Rain' ? rainRemainingText() : weatherRemainingText()}|${hasNightCycle() ? nightText() : ''}`;
+  return `${running}|${weatherRemainingText()}|${hasNightCycle() ? nightText() : ''}`;
 }
 
 export function bindWeatherAlarmEvents(main: HTMLElement): void {

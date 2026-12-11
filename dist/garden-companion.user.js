@@ -2137,7 +2137,7 @@
   var DAY_MS = 24 * 60 * 60 * 1e3;
   var LUNAR_SLOTS = [0, 48, 96, 144, 192, 240];
   var LUNAR_WEATHER = /* @__PURE__ */ new Set(["Dawn", "AmberMoon"]);
-  var WEATHER_SHOPS = { Frost: "snow", Thunderstorm: "thunder", Dawn: "dawn" };
+  var WEATHER_SHOPS = { Rain: "rain", Frost: "snow", Thunderstorm: "thunder", Dawn: "dawn" };
   function weatherShopSecondsLeft(weather) {
     const shop = WEATHER_SHOPS[weather];
     return shop ? shopSecondsLeft(state.game?.shops?.[shop]) : 0;
@@ -2157,6 +2157,8 @@
   }
   function remaining(now) {
     const weather = currentWeather();
+    const windowEnd = state.game?.weatherWindow?.endsAtMs ?? 0;
+    if (windowEnd > now) return { low: windowEnd - now, high: windowEnd - now };
     const shopLeft = weatherShopSecondsLeft(weather) * 1e3;
     if (shopLeft) return { low: shopLeft, high: shopLeft };
     if (seenAt && now - seenAt < WEATHER_MS) {
@@ -6817,11 +6819,6 @@ ${slider("hue", "Hue", -180, 180, sky.hue)}
     if (weather === NIGHT) setAlarmSilenced(NIGHT_OWNER, isMuted);
     else if (currentWeather() === weather) setAlarmSilenced(OWNER, isMuted);
   }
-  function rainRemainingText() {
-    const seconds = shopSecondsLeft(state.game?.shops?.rain);
-    if (seconds <= 0) return weatherRemainingText();
-    return `${Math.max(1, Math.ceil(seconds / 60))}m left`;
-  }
   function renderWeatherAlarms() {
     const chosen = alerts();
     const mutedNow = muted();
@@ -6829,7 +6826,7 @@ ${slider("hue", "Hue", -180, 180, sky.hue)}
     const rows = WEATHER_TYPES.map((weather) => {
       const sprite = page.__gardenCompanionWeatherSprites?.[weather] || "";
       const icon2 = sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : "";
-      const note = running2 === weather ? weather === "Rain" ? rainRemainingText() : weatherRemainingText() : "Not running";
+      const note = running2 === weather ? weatherRemainingText() : "Not running";
       return `<label class="gc-check"><input type="checkbox" data-weather-alert="${escapeHtml(weather)}" ${chosen[weather] ? "checked" : ""}><span class="gc-shop-sprite">${icon2}</span><span><b>${escapeHtml(weatherLabel(weather))}</b><small>${escapeHtml(note)}</small></span>` + alertMuteButton(`data-weather-mute="${escapeHtml(weather)}"`, Boolean(mutedNow[weather])) + "</label>";
     }).join("");
     const nightSprite = page.__gardenCompanionWeatherSprites?.[NIGHT] || "";
@@ -6840,7 +6837,7 @@ ${slider("hue", "Hue", -180, 180, sky.hue)}
   }
   function weatherAlarmSignature() {
     const running2 = currentWeather();
-    return `${running2}|${running2 === "Rain" ? rainRemainingText() : weatherRemainingText()}|${hasNightCycle() ? nightText() : ""}`;
+    return `${running2}|${weatherRemainingText()}|${hasNightCycle() ? nightText() : ""}`;
   }
   function bindWeatherAlarmEvents(main) {
     main.querySelectorAll("[data-weather-alert]").forEach((input) => input.onchange = () => {
