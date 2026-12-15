@@ -194,7 +194,7 @@ const DAY_CYCLE_FILES = ['src/day-stage.ts', 'src/features/garden-planner.ts', '
 /**
  * The game's day/night cycle, `X={day:N,sunset:N,midnight:N,sunrise:N},Y=Object.values(X)...` (the
  * object the client sums into its cycle length), or null when the bundle has none. Other objects with
- * the same keys exist (colour tables, transition timings), hence the Object.values anchor. Preview
+ * the same keys exist (colour tables, transition timings), hence the Object.values anchor. Older
  * builds called sunset `dusk`, so either is read, as `sunset`.
  */
 export function bundleDayCycle(source: string): Record<string, number> | null {
