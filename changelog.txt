@@ -1,3 +1,6 @@
+1.0.23
+- Plant drag move works again after the game update
+
 1.0.22
 - Weather alarm countdown uses the exact end time the game sends, so it no longer jumps or stalls
 
