@@ -31,7 +31,6 @@ interface LiveSystems extends FarmSystems {
     inventoryReady: boolean;
     ownUserSlotIdx: number | null;
     currentGlobalTile: unknown;
-    currentGardenTile: GameObject | null;
     isInMyGarden: boolean;
     hudSuppressed: boolean;
     nativeActionHolding: boolean;
@@ -97,7 +96,6 @@ export function initPlantDragMove(): void {
         inventoryReady: false,
         ownUserSlotIdx: null,
         currentGlobalTile: null,
-        currentGardenTile: null,
         isInMyGarden: false,
         hudSuppressed: false,
         nativeActionHolding: false,
@@ -152,7 +150,6 @@ export function initPlantDragMove(): void {
         live.worldTapRouter = null;
         live.fallbackHighlight = null;
         live.ownUserSlotIdx = null;
-        live.currentGardenTile = null;
         live.isInMyGarden = false;
         live.hudSuppressed = false;
         live.nativeActionHolding = false;
@@ -205,6 +202,7 @@ export function initPlantDragMove(): void {
             if (live.tileSystem === system) return;
             live.tileSystem = system;
             live.ownUserSlotIdx = null;
+            refreshOwnUserSlot();
             watchTileSystemTeardown(system);
             disarmPrivateField('tileViews');
             log('Native farm tile map connected.');
@@ -463,9 +461,14 @@ export function initPlantDragMove(): void {
         return false;
     }
 
+    /**
+     * The game no longer labels its current-garden-tile atom, so the slot is worked out the way that
+     * atom did: the player's global tile looked up in the farm map's dirt and boardwalk.
+     */
     function refreshOwnUserSlot() {
-        if (!live.isInMyGarden) return;
-        const userSlotIdx = live.currentGardenTile?.userSlotIdx;
+        if (!live.isInMyGarden || typeof live.currentGlobalTile !== 'number') return;
+        const map = live.tileSystem?.map;
+        const userSlotIdx = (map?.globalTileIdxToDirtTile?.[live.currentGlobalTile] ?? map?.globalTileIdxToBoardwalk?.[live.currentGlobalTile])?.userSlotIdx;
         if (userSlotIdx != null) live.ownUserSlotIdx = userSlotIdx;
     }
 
@@ -479,9 +482,6 @@ export function initPlantDragMove(): void {
             }],
             ['myCurrentGlobalTileIndexAtom', (value: any) => {
                 live.currentGlobalTile = value;
-            }],
-            ['myCurrentGardenTileAtom', (value: any) => {
-                live.currentGardenTile = value;
                 // Learned again on every step inside your garden too, not only on walking in.
                 refreshOwnUserSlot();
             }],
