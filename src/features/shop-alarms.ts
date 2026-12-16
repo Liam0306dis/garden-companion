@@ -2,7 +2,7 @@ import type { ShopItem } from '../types.js';
 import { alertMuteButton, armAlarmAudio, setAlarmSilenced, showAlarmBanner, stopAlarm, updateAlarmDetail } from '../alarms.js';
 import { config, feature, saveConfig } from '../config.js';
 import { onRoomConnectionInterrupted } from '../connection-state.js';
-import { EXCLUDED_TOOL_ALERTS, ITEM_KEYS, SEASONAL_SHOP_ITEMS, SHOP_NAMES, SHOP_TABS, TOOL_LIMITS } from '../constants.js';
+import { DECOR_CATALOG, EGG_CATALOG, EXCLUDED_TOOL_ALERTS, ITEM_KEYS, SEASONAL_SHOP_ITEMS, SHOP_NAMES, SHOP_TABS, TOOL_LIMITS } from '../constants.js';
 import { sendQuinoaCommand } from '../game-connection.js';
 import { bindListSearch } from '../list-search.js';
 import { page } from '../page.js';
@@ -10,6 +10,9 @@ import { panelActions } from '../panel-actions.js';
 import { state } from '../state.js';
 import { toast } from '../toast.js';
 import { escapeHtml, humanize } from '../utils.js';
+
+/** The game's own name where its id says nothing (WinterDecor1 is the Wreath), else the id spaced out. */
+const itemName = (id: string): string => DECOR_CATALOG[id]?.name || EGG_CATALOG[id]?.name || humanize(id);
 
 /** Watches shop stock and raises an alarm when an item the player selected comes back in stock. */
 
@@ -272,7 +275,7 @@ function showShopAlarm(row: AvailableShopItem): void {
     owner,
     silent: Boolean(config.shopAlertsMuted[`${row.shop}:${row.id}`]),
     label: `SHOP ALARM | ${SHOP_NAMES[row.shop] || humanize(row.shop)}`,
-    title: `${humanize(row.id)} is available`,
+    title: `${itemName(row.id)} is available`,
     detail: `${row.remaining} remaining`,
     icon: page.__gardenCompanionShopSprites?.[row.id],
     actionLabel: 'Buy all',
@@ -283,7 +286,7 @@ function showShopAlarm(row: AvailableShopItem): void {
       if (!live) { toast('This item is no longer available.', 'error'); stopAlarm(owner); return; }
       // A capped tool is only bought up to its cap: the server refuses every purchase past it.
       const count = Math.min(live.remaining, capRoom(live.id, live.item));
-      if (!count) { toast(`You already hold the most ${humanize(live.id)} the game allows.`, 'error'); stopAlarm(owner); return; }
+      if (!count) { toast(`You already hold the most ${itemName(live.id)} the game allows.`, 'error'); stopAlarm(owner); return; }
       // One purchase for the whole amount, as the game's own Buy All sends since v1291. viewMode (the
       // shop's list/grid setting) is required or the server rejects it; quantity is omitted for one.
       // A throw leaves the alarm up so it can be retried once the connection is back.
@@ -291,7 +294,7 @@ function showShopAlarm(row: AvailableShopItem): void {
         type: 'PurchaseShopItem', shop: live.shop, viewMode: 'list', item: itemPayload(live.item, live.shop),
         ...(count === 1 ? {} : { quantity: count }),
       });
-      toast(`Requested ${count} ${humanize(live.id)}${count < live.remaining ? ' - that fills it to the cap' : ''}.`, 'success');
+      toast(`Requested ${count} ${itemName(live.id)}${count < live.remaining ? ' - that fills it to the cap' : ''}.`, 'success');
       stopAlarm(owner);
     },
   });
@@ -337,7 +340,7 @@ export function renderShops(): string {
   const rows = itemIds.map(id => {
     const key = `${shopAlarmTab}:${id}`;
     const sprite = page.__gardenCompanionShopSprites?.[id];
-    return `<label class="gc-check" data-filter-text="${escapeHtml(humanize(id).toLowerCase())}"><input type="checkbox" data-shop-alert="${escapeHtml(key)}" ${config.shopAlerts[key] ? 'checked' : ''}><span class="gc-shop-sprite">${sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : ''}</span><span><b>${escapeHtml(humanize(id))}</b><small>${atInventoryCap(id, liveItems.get(id)) ? `Holding ${TOOL_LIMITS[id]} - no alarm` : available.has(id) ? 'Available now' : `${SHOP_NAMES[shopAlarmTab] || humanize(shopAlarmTab)} shop`}</small></span>${alertMuteButton(`data-shop-mute="${escapeHtml(key)}"`, Boolean(config.shopAlertsMuted[key]))}</label>`;
+    return `<label class="gc-check" data-filter-text="${escapeHtml(itemName(id).toLowerCase())}"><input type="checkbox" data-shop-alert="${escapeHtml(key)}" ${config.shopAlerts[key] ? 'checked' : ''}><span class="gc-shop-sprite">${sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : ''}</span><span><b>${escapeHtml(itemName(id))}</b><small>${atInventoryCap(id, liveItems.get(id)) ? `Holding ${TOOL_LIMITS[id]} - no alarm` : available.has(id) ? 'Available now' : `${SHOP_NAMES[shopAlarmTab] || humanize(shopAlarmTab)} shop`}</small></span>${alertMuteButton(`data-shop-mute="${escapeHtml(key)}"`, Boolean(config.shopAlertsMuted[key]))}</label>`;
   });
   const tabs = SHOP_TABS.map(([id, label]) => `<button data-shop-tab="${id}" class="${shopAlarmTab === id ? 'active' : ''}">${label}</button>`).join('');
   return `<p class="gc-note">An alarm appears when a selected item becomes available. Buy all only runs after you click it.</p><div class="gc-shop-tabs">${tabs}</div><input class="gc-search" data-shop-search placeholder="Search ${escapeHtml(SHOP_NAMES[shopAlarmTab] || humanize(shopAlarmTab))} shop"><div class="gc-check-grid gc-filter-list">${rows.join('') || '<p class="gc-empty">Waiting for shop data.</p>'}</div>`;

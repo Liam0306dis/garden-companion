@@ -37,6 +37,7 @@ export async function buildSpriteLoader(catalogs: BundleCatalogs, options: { wit
     define: {
       __PET_CATALOG__: JSON.stringify(catalogs.pets),
       __PLANT_CATALOG__: JSON.stringify(catalogs.plants),
+      __EGG_CATALOG__: JSON.stringify(catalogs.eggs),
       __DECOR_CATALOG__: JSON.stringify(catalogs.decor),
       __MUTATION_CATALOG__: JSON.stringify(catalogs.mutations),
       __BASIS_WASM_SHA256__: JSON.stringify(createHash('sha256').update(basisWasm).digest('base64')),

@@ -99,10 +99,12 @@ const SHOP_SPRITE_GROUPS: Record<string, string[]> = {
     'Cattail', 'Cardoon', 'PricklyPear', 'Milkcap', 'ThunderCelestial',
     'Clover', 'Delphinium', 'Persimmon', 'Habanero', 'Marigold', 'Emberbloom',
     'GhostPlant', 'Foxfire', 'DeadlyNightshade',
-  ],
+    // Every species the build's catalog knows too, so a new shop's crops have art without a list edit.
+    ...Object.keys(__PLANT_CATALOG__),
+  ].filter((id, index, ids) => ids.indexOf(id) === index),
   // SnowEgg and WinterEgg are both live ids for the same egg, and only WinterEgg has atlas art,
   // so both are listed and both resolve to that one frame.
-  egg: ['CommonEgg', 'UncommonEgg', 'RareEgg', 'LegendaryEgg', 'HorseEgg', 'MythicalEgg', 'DawnEgg', 'SnowEgg', 'WinterEgg', 'ThunderEgg', 'AmberEgg', 'SpookyEgg'],
+  egg: [...new Set(['SnowEgg', 'WinterEgg', ...Object.keys(__EGG_CATALOG__)])],
   // Shared with the Auto Storage tab, which lists the same tools.
   tool: TOOL_IDS,
 };

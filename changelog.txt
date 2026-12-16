@@ -1,3 +1,7 @@
+1.0.25
+- Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures
+- Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker
+
 1.0.24
 - Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators
 - Bad Luck: Frost Capsule pity (Enoki at 200)
