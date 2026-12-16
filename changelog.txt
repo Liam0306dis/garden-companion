@@ -1,3 +1,6 @@
+1.0.26
+- Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab
+
 1.0.25
 - Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures
 - Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker
