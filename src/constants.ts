@@ -36,11 +36,11 @@ export const ABILITY_COLOURS = __ABILITY_COLOURS__;
 export const ABILITY_COLOUR_FALLBACK = '#969696';
 
 export const ABILITY_GROUPS = [
-  ['Coin Finder', ['CoinFinderI', 'CoinFinderII', 'CoinFinderIII', 'CoinFinderIV', 'SnowyCoinFinder', 'DawnCoinFinder', 'ThunderCoinFinder']],
+  ['Coin Finder', ['CoinFinderI', 'CoinFinderII', 'CoinFinderIII', 'CoinFinderIV', 'SnowyCoinFinder', 'SnowyCoinFinderII', 'DawnCoinFinder', 'ThunderCoinFinder']],
   ['Plant Growth Boost', ['PlantGrowthBoost', 'PlantGrowthBoostII', 'PlantGrowthBoostIII', 'SnowyPlantGrowthBoost', 'DawnPlantGrowthBoost', 'AmberPlantGrowthBoost', 'ThunderPlantGrowthBoost']],
   ['Crop Size Boost', ['ProduceScaleBoost', 'ProduceScaleBoostII', 'ProduceScaleBoostIII', 'SnowyCropSizeBoost']],
   ['Egg Growth Boost', ['EggGrowthBoost', 'EggGrowthBoostII_NEW', 'EggGrowthBoostII', 'SnowyEggGrowthBoost', 'ThunderEggGrowthBoost', 'AmberEggGrowthBoost']],
-  ['XP Boost', ['PetXpBoost', 'PetXpBoostII', 'PetXpBoostIII', 'SnowyPetXpBoost', 'DawnXpBoost', 'ThunderXpBoost', 'AmberXpBoost']],
+  ['XP Boost', ['PetXpBoost', 'PetXpBoostII', 'PetXpBoostIII', 'SnowyPetXpBoost', 'SnowyPetXpBoostII', 'DawnXpBoost', 'ThunderXpBoost', 'AmberXpBoost']],
   ['Hunger Restore', ['HungerRestore', 'HungerRestoreII', 'HungerRestoreIII', 'SnowyHungerRestore']],
   ['Hatch XP Boost', ['PetAgeBoost', 'PetAgeBoostII', 'PetAgeBoostIII']],
   ['Max Strength Boost', ['PetHatchSizeBoost', 'PetHatchSizeBoostII', 'PetHatchSizeBoostIII']],
@@ -55,8 +55,8 @@ export const UNGROUPED_TRACKED_ABILITIES = ['ProduceEater', 'ProduceRefund', 'Do
 export const EXCLUDED_TRACKED_ABILITIES = new Set([
   'HungerBoost', 'HungerBoostII', 'HungerBoostIII', 'SnowyHungerBoost',
   'PetMutationBoost', 'PetMutationBoostII', 'PetMutationBoostIII',
-  'ProduceMutationBoost', 'ProduceMutationBoostII', 'ProduceMutationBoostIII', 'SnowyCropMutationBoost', 'DawnBoost', 'AmberMoonBoost', 'ThunderBoost',
-  'MoonKisser', 'DawnKisser', 'Thunderbloom', 'Copycat', 'DawnCapture', 'AmberCapture', 'Thundercharger', 'DawnbinderBoost',
+  'ProduceMutationBoost', 'ProduceMutationBoostII', 'ProduceMutationBoostIII', 'SnowyCropMutationBoost', 'SnowyCropMutationBoostII', 'DawnBoost', 'AmberMoonBoost', 'ThunderBoost',
+  'MoonKisser', 'DawnKisser', 'Thunderbloom', 'Copycat', 'DawnCapture', 'AmberCapture', 'FrostCapture', 'Thundercharger', 'DawnbinderBoost',
 ]);
 
 export const TRACKED_ABILITY_CATALOG = ABILITY_CATALOG.filter(ability => !EXCLUDED_TRACKED_ABILITIES.has(ability));
@@ -113,7 +113,7 @@ export const EXCLUDED_TOOL_ALERTS = new Set(['Shovel', 'FeedingTrough', 'DecorSh
 
 export const STACKED_PASSIVE_GROUPS = [
   { key: 'HungerBoost', label: 'Hunger Boost', parameter: 'hungerRefundPercentage', abilities: ['HungerBoost', 'HungerBoostII', 'HungerBoostIII', 'SnowyHungerBoost'] },
-  { key: 'WeatherMutationBoost', label: 'Weather Mutation Boost', parameter: 'mutationChanceIncreasePercentage', abilities: ['ProduceMutationBoost', 'ProduceMutationBoostII', 'ProduceMutationBoostIII', 'SnowyCropMutationBoost', 'DawnBoost', 'AmberMoonBoost', 'ThunderBoost'] },
+  { key: 'WeatherMutationBoost', label: 'Weather Mutation Boost', parameter: 'mutationChanceIncreasePercentage', abilities: ['ProduceMutationBoost', 'ProduceMutationBoostII', 'ProduceMutationBoostIII', 'SnowyCropMutationBoost', 'SnowyCropMutationBoostII', 'DawnBoost', 'AmberMoonBoost', 'ThunderBoost'] },
   { key: 'PetMutationBoost', label: 'Pet Mutation Boost', parameter: 'mutationChanceIncreasePercentage', abilities: ['PetMutationBoost', 'PetMutationBoostII', 'PetMutationBoostIII'] },
   { key: 'DawnbinderBoost', label: 'Dawnbinder Boost', parameter: 'plantAbilityChanceBoostPercentage', abilities: ['DawnbinderBoost'] },
 ] as const;
@@ -122,15 +122,15 @@ export const STACKED_PASSIVE_BY_ABILITY = new Map<string, (typeof STACKED_PASSIV
   STACKED_PASSIVE_GROUPS.flatMap(group => group.abilities.map(ability => [ability, group] as const)));
 
 export const PASSIVE_REQUIRED_WEATHER = new Map<string, string>([
-  ['SnowyHungerBoost', 'Frost'], ['SnowyHungerRestore', 'Frost'], ['SnowyCropMutationBoost', 'Frost'], ['DawnBoost', 'Dawn'],
+  ['SnowyHungerBoost', 'Frost'], ['SnowyHungerRestore', 'Frost'], ['SnowyCropMutationBoost', 'Frost'], ['SnowyCropMutationBoostII', 'Frost'], ['DawnBoost', 'Dawn'],
   ['AmberMoonBoost', 'AmberMoon'], ['ThunderBoost', 'Thunderstorm'],
   ['AmberXpBoost', 'AmberMoon'], ['AmberEggGrowthBoost', 'AmberMoon'],
   // The XP and egg growth variants gate on weather exactly as the older passives do.
-  ['SnowyPetXpBoost', 'Frost'], ['DawnXpBoost', 'Dawn'], ['ThunderXpBoost', 'Thunderstorm'],
+  ['SnowyPetXpBoost', 'Frost'], ['SnowyPetXpBoostII', 'Frost'], ['DawnXpBoost', 'Dawn'], ['ThunderXpBoost', 'Thunderstorm'],
   ['SnowyEggGrowthBoost', 'Frost'], ['ThunderEggGrowthBoost', 'Thunderstorm'],
   // The weather coin finders, plant growth boosts and Snowy Crop Size Boost gate the same way; mgr's
   // check-bundle checks this list covers every ability the catalog gives a requiredWeather.
-  ['SnowyCoinFinder', 'Frost'], ['DawnCoinFinder', 'Dawn'], ['ThunderCoinFinder', 'Thunderstorm'],
+  ['SnowyCoinFinder', 'Frost'], ['SnowyCoinFinderII', 'Frost'], ['DawnCoinFinder', 'Dawn'], ['ThunderCoinFinder', 'Thunderstorm'],
   ['SnowyPlantGrowthBoost', 'Frost'], ['DawnPlantGrowthBoost', 'Dawn'], ['AmberPlantGrowthBoost', 'AmberMoon'],
   ['ThunderPlantGrowthBoost', 'Thunderstorm'], ['SnowyCropSizeBoost', 'Frost'],
 ]);
@@ -144,7 +144,7 @@ export const SHOP_TABS = [['seed', 'Seeds'], ['spooky', 'Spooky'], ['amber', 'Am
 export const SEASONAL_SHOP_ITEMS: Record<string, string[]> = {
   dawn: ['Daisy', 'Lavender', 'Saffron', 'Eggplant', 'Ube', 'Dawnbreaker', 'DawnCelestial', 'DawnEgg', 'DawnlitPotion', 'DawnboundPotion'],
   thunder: ['Cattail', 'Cardoon', 'PricklyPear', 'Milkcap', 'ThunderCelestial', 'ThunderEgg', 'ThunderWardShard', 'ThunderstruckPotion', 'ThunderchargedPotion', 'SmallGravestone', 'MediumGravestone', 'LargeGravestone', 'Cauldron', 'WindchimeMoon', 'WindchimeStar', 'WindSpinner', 'WindTurner'],
-  snow: ['Snowdrop', 'PineTree', 'Leek', 'Squash', 'Poinsettia', 'SnowEgg', 'ChilledPotion', 'FrozenPotion', 'SnowWardShard', 'ColoredStringLights', 'WoodCaribou', 'StoneCaribou', 'MarbleCaribou'],
+  snow: ['Snowdrop', 'Potato', 'ScrubFir', 'BlackTruffle', 'DouglasFir', 'Enoki', 'Holly', 'PineTree', 'Leek', 'Squash', 'Poinsettia', 'SnowEgg', 'ChilledPotion', 'FrozenPotion', 'SnowWardShard', 'ColoredStringLights', 'WinterDecor1', 'WinterDecor2', 'WinterDecor3', 'WinterDecor4', 'WoodCaribou', 'StoneCaribou', 'MarbleCaribou'],
   rain: ['Clover', 'Delphinium', 'Mushroom', 'VioletCort', 'RainWardShard', 'WetPotion', 'WoodFrog', 'StoneBirdbath', 'MarbleFountain'],
   amber: ['Persimmon', 'Habanero', 'Marigold', 'Emberbloom', 'MoonCelestial', 'AmberEgg', 'HungerShard', 'XPShard', 'StrengthShard', 'AmberlitPotion', 'AmberboundPotion', 'StoneMoonGate', 'StoneTorch', 'StoneFirepit'],
   spooky: ['GhostPlant', 'Foxfire', 'DeadlyNightshade', 'SpookyEgg', 'CarvingKnife', 'HauntLamp', 'CroakwardenLamp', 'HaySheave', 'Spiderweb', 'StoneGargoyle'],
@@ -161,14 +161,14 @@ export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect:
   PlantGrowthBoost: { chance: 24, tick: true, effect: strength => `Growth reduction: ${(3 * strength / 100).toFixed(1)}m per proc` },
   PlantGrowthBoostII: { chance: 27, tick: true, effect: strength => `Growth reduction: ${(5 * strength / 100).toFixed(1)}m per proc` },
   PlantGrowthBoostIII: { chance: 30, tick: true, effect: strength => `Growth reduction: ${(7 * strength / 100).toFixed(1)}m per proc` },
-  SnowyPlantGrowthBoost: { chance: 40, tick: true, effect: strength => `Growth reduction: ${(6 * strength / 100).toFixed(1)}m per proc` },
+  SnowyPlantGrowthBoost: { chance: 50, tick: true, effect: strength => `Growth reduction: ${(8 * strength / 100).toFixed(1)}m per proc` },
   DawnPlantGrowthBoost: { chance: 60, tick: true, effect: strength => `Growth reduction: ${(6 * strength / 100).toFixed(1)}m per proc` },
   AmberPlantGrowthBoost: { chance: 80, tick: true, effect: strength => `Growth reduction: ${(6 * strength / 100).toFixed(1)}m per proc` },
   ThunderPlantGrowthBoost: { chance: 50, tick: true, effect: strength => `Growth reduction: ${(6 * strength / 100).toFixed(1)}m per proc` },
   EggGrowthBoost: { chance: 21, tick: true, effect: strength => `Hatch reduction: ${(7 * strength / 100).toFixed(1)}m per proc` },
   EggGrowthBoostII_NEW: { chance: 24, tick: true, effect: strength => `Hatch reduction: ${(9 * strength / 100).toFixed(1)}m per proc` },
   EggGrowthBoostII: { chance: 27, tick: true, effect: strength => `Hatch reduction: ${(11 * strength / 100).toFixed(1)}m per proc` },
-  SnowyEggGrowthBoost: { chance: 35, tick: true, effect: strength => `Hatch reduction: ${(10 * strength / 100).toFixed(1)}m per proc` },
+  SnowyEggGrowthBoost: { chance: 60, tick: true, effect: strength => `Hatch reduction: ${(20 * strength / 100).toFixed(1)}m per proc` },
   ThunderEggGrowthBoost: { chance: 50, tick: true, effect: strength => `Hatch reduction: ${(10 * strength / 100).toFixed(1)}m per proc` },
   ProduceEater: { chance: 60, tick: true, effect: strength => `Sell bonus: ${(150 * strength / 100).toFixed(0)}% price` },
   DoubleHarvest: { chance: 5, tick: false, effect: () => 'Effect: double harvest' },
@@ -193,7 +193,7 @@ export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect:
   HungerRestore: { chance: 12, tick: true, effect: strength => `Restores ${(30 * strength / 100).toFixed(1)}% hunger` },
   HungerRestoreII: { chance: 14, tick: true, effect: strength => `Restores ${(35 * strength / 100).toFixed(1)}% hunger` },
   HungerRestoreIII: { chance: 16, tick: true, effect: strength => `Restores ${(40 * strength / 100).toFixed(1)}% hunger` },
-  SnowyHungerRestore: { chance: 20, tick: true, effect: strength => `Restores ${(38 * strength / 100).toFixed(1)}% hunger` },
+  SnowyHungerRestore: { chance: 60, tick: true, effect: strength => `Restores ${(50 * strength / 100).toFixed(1)}% hunger` },
 };
 
 // Minutes a full hunger bar lasts per species. Not present in the game bundle, so these come from
@@ -205,6 +205,8 @@ export const HUNGER_MINUTES: Record<string, number> = {
   Rooster: 60, RedFox: 45, Phoenix: 90,
   // Spooky Egg: timed in game from the bar's drain per second (about 27, 21 and 18 against 50k, 75k and 100k).
   Moth: 30, Toad: 60, Snake: 90,
+  // Frostlight Egg pets, timed with hunger-drain (about 33, 833 and 2000 a minute against 1.5k, 50k and 150k).
+  Hedgehog: 45, Puffin: 60, MuskOx: 75,
 };
 
 /** The only link in the script that asks anything of anyone, so it lives somewhere obvious. */

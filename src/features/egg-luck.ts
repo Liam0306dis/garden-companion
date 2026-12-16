@@ -536,9 +536,10 @@ export const RARE_CROP_THRESHOLD = 500;
 export const CAPSULE_THRESHOLDS: Record<string, Record<string, number>> = {
   DawnCapsule: { Ube: 80, Dawnbreaker: 400 },
   AmberCapsule: { XPShard: 80, StrengthShard: 400 },
+  FrostCapsule: { Enoki: 200 },
 };
 
-/** A capsule outcome's name: Dawn Capsule outcomes are crops, Amber Capsule ones are shards. */
+/** A capsule outcome's name: Dawn and Frost Capsule outcomes are crops, Amber Capsule ones are shards. */
 function outcomeName(id: string): string {
   return PLANT_CATALOG[id] ? plantName(id) : humanize(id);
 }

@@ -1,4 +1,5 @@
 import { page } from '../page.js';
+import { onDocumentReady } from '../document-reopen.js';
 import { state } from '../state.js';
 import { makeDraggable } from '../draggable.js';
 import { createWorldScene, TILE_SIZE, type WorldBounds, type WorldGeometry } from '../world-scene.js';
@@ -1803,6 +1804,5 @@ export function initFishing(): void {
     };
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-  else mount();
+  onDocumentReady(mount);
 }

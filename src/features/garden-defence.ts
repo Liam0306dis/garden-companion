@@ -1,4 +1,5 @@
 import { page } from '../page.js';
+import { onDocumentReady } from '../document-reopen.js';
 import { makeDraggable } from '../draggable.js';
 import { isTyping } from '../keybinds.js';
 import { createWorldScene, readyImage, type WorldBounds, type WorldGeometry } from '../world-scene.js';
@@ -1270,6 +1271,5 @@ export function initGardenDefence(): void {
     };
   }
 
-  if (document.body) mount();
-  else document.addEventListener('DOMContentLoaded', mount, { once: true });
+  onDocumentReady(mount);
 }

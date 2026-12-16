@@ -234,6 +234,8 @@ function handleUpdateClick(): void {
   checkForUpdate();
 }
 
+let updateTimer = 0;
+
 /** Builds the widget. `onOptions` is the gear button, which opens the companion panel. */
 export function mountLunarTimer(onOptions: () => void): void {
   const lunar = document.createElement('div');
@@ -259,5 +261,6 @@ export function mountLunarTimer(onOptions: () => void): void {
   updateLunarTimer();
   renderSocketStatus();
   checkForUpdate();
-  setInterval(checkForUpdate, 30 * 60 * 1000);
+  // Mounted again when the page reopens its document; one timer is enough.
+  updateTimer ||= window.setInterval(checkForUpdate, 30 * 60 * 1000);
 }

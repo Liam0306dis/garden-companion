@@ -1,3 +1,11 @@
+1.0.24
+- Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators
+- Bad Luck: Frost Capsule pity (Enoki at 200)
+- Shop Alarms: the Snow tab lists the new crops and the Wreath, Winterstar Lamp, Snow Globe and Nutcracker
+- Pet hunger: Hedgehog, Puffin and Muskox full-bar times
+- Snow ability numbers updated for the new values
+- The companion's panels and buttons come back if the game page reloads itself after it starts
+
 1.0.23
 - Plant drag move works again after the game update
 

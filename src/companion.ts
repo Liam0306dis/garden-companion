@@ -1,4 +1,5 @@
 import type { FullState, GameState, JotaiAtom, PlayerSlot, RoomConnection, RoomState } from './types.js';
+import { onDocumentReady } from './document-reopen.js';
 import { config, feature, pruneStaleConfig, saveConfig } from './config.js';
 import { ABILITY_DETAILS, KOFI_URL, TRACKED_ABILITY_CATALOG } from './constants.js';
 import { bindCalculatorEvents, calculatorsSignature, renderCalculators } from './features/calculators.js';
@@ -958,6 +959,5 @@ export function initCompanion(): void {
   retryUntil(installPredictionRestamp, 'the prediction restamp');
   installAtomHooks();
   installInstantHarvest();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-  else mount();
+  onDocumentReady(mount);
 }

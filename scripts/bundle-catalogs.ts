@@ -112,18 +112,19 @@ export async function catalogsFromSnapshots(dirs: string[]): Promise<BundleCatal
           }];
         }));
         // The leading sprite field comes and goes between releases and nothing here reads it, so a
-        // pet entry is matched with or without it.
-        const petMatches = [...bundle.matchAll(/([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.([A-Za-z][A-Za-z0-9_]+),)?name:`([^`]+)`,coinsToFullyReplenishHunger:([0-9.e+-]+),innateAbilityWeights:\{[^}]*\},maxScale:([0-9.e+-]+),.*?hoursToMature:([0-9.e+-]+),rarity:[A-Za-z_$]+\.([A-Za-z]+).{0,300}?diet:\[([^\]]*)\]/g)];
+        // pet entry is matched with or without it. Boolean flags (`isRideable:!0`) can
+        // sit before the hunger cost or before maxScale, so those are skipped too.
+        const petMatches = [...bundle.matchAll(/([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.([A-Za-z][A-Za-z0-9_]+),)?name:`([^`]+)`,(?:[A-Za-z]+:![01],)*coinsToFullyReplenishHunger:([0-9.e+-]+),innateAbilityWeights:\{[^}]*\},(?:[A-Za-z]+:![01],)*maxScale:([0-9.e+-]+),.*?hoursToMature:([0-9.e+-]+),rarity:[A-Za-z_$]+\.([A-Za-z]+).{0,300}?diet:\[([^\]]*)\]/g)];
         if (!petMatches.length) continue;
         // Which abilities each species can roll at hatch. Captured separately rather than by adding
         // a group to the pet pattern above, which would renumber every field that follows it.
         const petAbilityWeights = new Map([...bundle.matchAll(
-          /([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.[A-Za-z][A-Za-z0-9_]+,)?name:`[^`]+`,coinsToFullyReplenishHunger:[0-9.e+-]+,innateAbilityWeights:\{([^}]*)\}/g)]
+          /([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.[A-Za-z][A-Za-z0-9_]+,)?name:`[^`]+`,(?:[A-Za-z]+:![01],)*coinsToFullyReplenishHunger:[0-9.e+-]+,innateAbilityWeights:\{([^}]*)\}/g)]
           .map(match => [match[1], [...match[2].matchAll(/([A-Za-z][A-Za-z0-9_]*):/g)].map(entry => entry[1])]));
         // Nocturnal pets (`isNocturnal:!0`, build 1847) gain strength at night. Captured on its own, like
         // the weights: the flag sits between the weights and the end of the entry, which holds no braces.
         const nocturnalPets = new Set([...bundle.matchAll(
-          /([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.[A-Za-z][A-Za-z0-9_]+,)?name:`[^`]+`,coinsToFullyReplenishHunger:[0-9.e+-]+,innateAbilityWeights:\{[^}]*\}[^{}]*?isNocturnal:!0/g)]
+          /([A-Za-z][A-Za-z0-9_]+):\{(?:sprite:[A-Za-z_$]+\.Pet\.[A-Za-z][A-Za-z0-9_]+,)?name:`[^`]+`,(?:[A-Za-z]+:![01],)*coinsToFullyReplenishHunger:[0-9.e+-]+,innateAbilityWeights:\{[^}]*\}[^{}]*?isNocturnal:!0/g)]
           .map(match => match[1]));
         // Build 1291 put a `name` field ahead of `seed`, so it is matched optionally.
         // A crop's `maxSizeMultiplier` is optionally preceded by `baseTileScale`. Some crops (Clover,

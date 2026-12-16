@@ -1,5 +1,6 @@
 import { installPlantFocus, loadFocus, loadFocusPresets, presetConfigOf, PRESET_LIMIT, PRESET_NAME_LIMIT, saveFocus, saveFocusPresets, type FocusConfig } from './overview-focus.js';
 import { BUTTON_ID, injectOverviewStyles, PANEL_ID } from './overview-styles.js';
+import { onDocumentReady } from '../document-reopen.js';
 import { escapeHtml } from '../utils.js';
 import { sharedValue } from '../storage.js';
 import { page } from '../page.js';
@@ -500,7 +501,7 @@ function calculateStats(
   };
   // Max Size pools Crop Size Boost II with Snowy Crop Size Boost (only while it snows). They grow a
   // crop by different amounts, so the proc count uses their gains averaged by how often each fires.
-  const maxSources = procSources({ ProduceScaleBoostII: .4, 'Crop Size Boost II': .4, SnowyCropSizeBoost: .8 });
+  const maxSources = procSources({ ProduceScaleBoostII: .4, 'Crop Size Boost II': .4, SnowyCropSizeBoost: 1.2 });
   const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8) : sizeIncreaseOf('ProduceScaleBoostII', 7);
   const maxRate = maxSources.reduce((sum, source) => sum + source.perSecond, 0);
   const maxIncrease = maxRate > 0
@@ -1296,6 +1297,5 @@ export function initGardenOverview(): void {
     }, true);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-  else mount();
+  onDocumentReady(mount);
 }

@@ -17,6 +17,7 @@ import { feature } from './config.js';
 import { exposeAddonApi } from './addon-api.js';
 import { initSky } from './features/sky.js';
 import { initUsagePing } from './usage-ping.js';
+import { installDocumentReopenGuard, recordingListeners } from './document-reopen.js';
 
 /**
  * In the Discord activity the game now loads itself a second time, into a same-origin iframe marked
@@ -30,25 +31,29 @@ function isGameFrame(): boolean {
 }
 
 if (isGameFrame()) {
-  // First, so the game's own catalogs are seen before it finishes starting up.
-  initCatalogCapture();
-  initCompanion();
-  initAbilitySilencer();
-  initLevelUpSilencer();
-  installPetSpriteLoader();
+  // Before anything adds a listener, so a page that reopens its document can have them back.
+  installDocumentReopenGuard();
+  recordingListeners(() => {
+    // First, so the game's own catalogs are seen before it finishes starting up.
+    initCatalogCapture();
+    initCompanion();
+    initAbilitySilencer();
+    initLevelUpSilencer();
+    installPetSpriteLoader();
 
-  if (feature('overview')) initGardenOverview();
-  initPlantDragMove();
-  initPlanterPotSelection();
-  initCropCleanserHelper();
-  initJournalLogger();
-  initFarmManager();
-  initGardenPlanner();
-  initSky();
-  initFishing();
-  initGardenDefence();
-  initPreserveAll();
-  initUsagePing();
+    if (feature('overview')) initGardenOverview();
+    initPlantDragMove();
+    initPlanterPotSelection();
+    initCropCleanserHelper();
+    initJournalLogger();
+    initFarmManager();
+    initGardenPlanner();
+    initSky();
+    initFishing();
+    initGardenDefence();
+    initPreserveAll();
+    initUsagePing();
+  });
 
   // Last, so an add-on userscript only ever sees a companion that has finished starting up.
   exposeAddonApi();
