@@ -559,7 +559,7 @@ export function toolPouchKeys(): Set<string> {
 }
 
 /** Loose slots in use. Whatever is pinned in the Tool Pouch sits there instead and takes none. */
-function usedInventorySlots(): number {
+export function usedInventorySlots(): number {
   const pinned = toolPouchKeys();
   return (looseItems() as InventoryRow[]).filter(item => !pinned.has(inventoryKey(item) ?? '')).length;
 }

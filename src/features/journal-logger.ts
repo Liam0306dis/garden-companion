@@ -3,7 +3,7 @@ import { JOURNAL_REWARDS, MUTATION_CATALOG, PET_CATALOG, plantName, TOOL_LIMITS 
 import { slotIsMaxSize } from '../crop-size.js';
 import { makeDraggable } from '../draggable.js';
 import { NOT_SENT_REASON, sendQuinoaCommandAwaitingResult } from '../game-connection.js';
-import { mutationSprite, onSpritesReady, petSprite, produceSprite } from '../pets.js';
+import { mutationSprite, onSpritesReady, petSprite, produceSprite, toolPouchKeys, usedInventorySlots } from '../pets.js';
 import { serverNow } from '../server-clock.js';
 import { onStateChange, state } from '../state.js';
 import { toast } from '../toast.js';
@@ -63,14 +63,17 @@ const INVENTORY_SLOTS = 100;
 /**
  * Whether each reward of one Claim rewards run will land in the loose inventory, by the game's two
  * loose routes (2315 journalMeterSubjects `K`): onto the stack already out, up to the tool's
- * cap, or - only when none is out - a stack of its own while fewer than a hundred rows are out (pins
- * counted, as the game counts them). Its storage routes are left out, so a reward that would only
- * fit in a shed is skipped. What it lets through is added as it goes, since the run outpaces the
- * inventory patches. Coins, dust and a reward the tables do not know are always let through.
+ * cap, or - only when none is out - a stack of its own while fewer than a hundred loose rows are out.
+ * Since build 2507 (common-core `mo`/`ya`) whatever is pinned in the Tool Pouch neither counts as a
+ * loose row nor needs one, so a pinned reward lands even in a full bag. Its storage routes are left
+ * out, so a reward that would only fit in a shed is skipped. What it lets through is added as it goes,
+ * since the run outpaces the inventory patches. Coins, dust and a reward the tables do not know are
+ * always let through.
  */
 function rewardRoom(): (reward: JournalReward | undefined) => boolean {
   const items = (state.slot?.data?.inventory?.items || []) as unknown as Array<Record<string, unknown>>;
-  let rows = items.length;
+  const pinned = toolPouchKeys();
+  let rows = usedInventorySlots();
   const stacks = new Map<string, number>();
   // The first row of each item, as the game's find takes it.
   for (const item of items) {
@@ -84,8 +87,9 @@ function rewardRoom(): (reward: JournalReward | undefined) => boolean {
     const key = `${type}:${reward.id}`;
     const cap = type === 'Tool' ? TOOL_LIMITS[reward.id] ?? Infinity : Infinity;
     const held = stacks.get(key);
-    if (held === undefined ? rows >= INVENTORY_SLOTS || reward.quantity > cap : held + reward.quantity > cap) return false;
-    if (held === undefined) rows += 1;
+    const newRow = held === undefined && !pinned.has(key);
+    if ((newRow && rows >= INVENTORY_SLOTS) || (held ?? 0) + reward.quantity > cap) return false;
+    if (newRow) rows += 1;
     stacks.set(key, (held ?? 0) + reward.quantity);
     return true;
   };
@@ -349,6 +353,7 @@ async function claimAll(): Promise<void> {
   let claimed = 0;
   const fits = rewardRoom();
   const passed = new Set<string>();
+  let refused = 0;
   try {
     for (;;) {
       const next = claimable.find(milestone => !claiming.has(milestone.key) && !passed.has(milestone.key));
@@ -361,7 +366,7 @@ async function claimAll(): Promise<void> {
       if (result.ok) { claimed += 1; continue; }
       if (!result.timedOut) {
         claiming.delete(next.key);
-        if (result.code !== 'not_sent') { passed.add(next.key); continue; }
+        if (result.code !== 'not_sent') { passed.add(next.key); refused += 1; continue; }
         toast(`Reward not claimed: ${NOT_SENT_REASON}.`, 'error');
         break;
       }
@@ -384,8 +389,11 @@ async function claimAll(): Promise<void> {
     refreshJournalLogger();
   }
   const plural = (count: number) => `${count} journal reward${count === 1 ? '' : 's'}`;
-  if (claimed) toast(`Claimed ${plural(claimed)}${passed.size ? `, skipped ${passed.size} with no room` : ''}.`, 'success');
-  else if (passed.size) toast(`No room for ${plural(passed.size)} - make space in your inventory first.`, 'error');
+  const noRoom = passed.size - refused;
+  const skipped = [noRoom && `${noRoom} with no room`, refused && `${refused} the game refused`].filter(Boolean).join(', ');
+  if (claimed) toast(`Claimed ${plural(claimed)}${skipped ? `, skipped ${skipped}` : ''}.`, 'success');
+  else if (noRoom && !refused) toast(`No room for ${plural(noRoom)} - make space in your inventory first.`, 'error');
+  else if (skipped) toast(`No journal rewards claimed: skipped ${skipped}.`, 'error');
 }
 
 function render(root: HTMLElement): void {
