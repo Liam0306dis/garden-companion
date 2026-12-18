@@ -145,7 +145,10 @@ export function findPixiCard() {
     const cardBounds = typeof card?.getBounds === 'function' ? card.getBounds() : null;
     const position = typeof node.getGlobalPosition === 'function' ? node.getGlobalPosition() : null;
     if (![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite) || bounds.width <= 0 || bounds.height <= 0) return null;
-    const centerX = Number.isFinite(position?.x) ? position.x : bounds.x + bounds.width / 2;
+    // The card's own bounds first: while a crop is held the system node's global position can sit at
+    // the stage origin, which put anchored panels at the far left of the screen.
+    const centerX = cardBounds && Number.isFinite(cardBounds.x) && cardBounds.width > 0 ? cardBounds.x + cardBounds.width / 2
+      : Number.isFinite(position?.x) && position.x > 0 ? position.x : bounds.x + bounds.width / 2;
     const cardTop = Number.isFinite(cardBounds?.y) ? cardBounds.y : bounds.y;
     return { centerX: surface.toScreenX(centerX), top: surface.toScreenY(cardTop) };
   } catch { return null; }

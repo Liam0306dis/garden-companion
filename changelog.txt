@@ -1,3 +1,6 @@
+1.0.27
+- Fixed preservation buttons not centred when holding a crop
+
 1.0.26
 - Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab
 
