@@ -30,6 +30,18 @@ export function stageMinutes(stage: DayStage): number {
   return DAY_CYCLE.find(([name]) => name === stage)?.[1] ?? 0;
 }
 export const CYCLE_MINUTES = CYCLE_MS / MINUTE_MS;
+
+/** Where the middle of each stage falls in the cycle, 0-1. */
+export const STAGE_MIDDLE: Record<string, number> = (() => {
+  const middles: Record<string, number> = {};
+  let start = 0;
+  for (const [stage, minutes] of DAY_CYCLE) {
+    middles[stage] = (start + minutes / 2) / CYCLE_MINUTES;
+    start += minutes;
+  }
+  return middles;
+})();
+
 export const DAY_STAGES: readonly DayStage[] = DAY_CYCLE.map(([stage]) => stage);
 
 /** The stage the client shows at `now` and how long until it ends. */

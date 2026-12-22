@@ -469,7 +469,7 @@ export function bindPetTeamEvents(main: HTMLElement): void {
     // a second click before then would be measured against a list that has not moved yet.
     button.disabled = true;
     try { moveTeam(button.dataset.moveTeam!, Number(button.dataset.moveOffset)); }
-    catch (error) { toast((error as Error).message, 'error'); }
+    catch (error) { button.disabled = false; toast((error as Error).message, 'error'); }
   });
   main.querySelectorAll<HTMLButtonElement>('[data-delete-team]').forEach(button => button.onclick = () => askDeleteConfirmation(button.dataset.deleteTeam ?? null));
   main.querySelector('[data-cancel-delete-team]')?.addEventListener('click', () => askDeleteConfirmation(null));

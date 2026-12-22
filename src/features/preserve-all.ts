@@ -612,9 +612,12 @@ function openManager(): void {
   page.__gardenCompanionLoadSprites?.();
   page.__gardenCompanionLoadSpriteGroup?.('deferred');
 
+  // Only a press that began on the backdrop closes: text dragged past the edge is released on it too.
+  let pressedBackdrop = false;
+  backdrop.addEventListener('pointerdown', event => { pressedBackdrop = event.target === backdrop; });
   backdrop.addEventListener('click', event => {
     const target = event.target as HTMLElement;
-    if (target === backdrop || target.closest('[data-pm-close]')) { closeManager(); return; }
+    if ((target === backdrop && pressedBackdrop) || target.closest('[data-pm-close]')) { closeManager(); return; }
     if (target.closest('[data-pm-run]')) return; // driven by the hold handlers, not a click
     if (target.closest('[data-pm-all]')) {
       event.preventDefault();

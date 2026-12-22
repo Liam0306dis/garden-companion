@@ -460,14 +460,6 @@ type CommandListener = (command: Record<string, unknown>, frame: Record<string, 
 
 const commandListeners = new Set<CommandListener>();
 
-/**
- * Watch commands on their way out, whoever sent them.
- *
- * Since build 1029 a command carries the id of the thing it is about to create, so the frame itself
- * is the earliest and most exact notice that something is coming - earlier than any state it will
- * later turn up in, which matters when the game acts on its own prediction before the server has
- * answered.
- */
 /** Request ids of commands one of our features sent, so watchers can tell them from the player's. */
 const ownRequestIds = new Set<string>();
 
@@ -481,6 +473,14 @@ export function isOwnCommand(frame: Record<string, unknown>): boolean {
   return typeof frame.requestId === 'string' && ownRequestIds.has(frame.requestId);
 }
 
+/**
+ * Watch commands on their way out, whoever sent them.
+ *
+ * Since build 1029 a command carries the id of the thing it is about to create, so the frame itself
+ * is the earliest and most exact notice that something is coming - earlier than any state it will
+ * later turn up in, which matters when the game acts on its own prediction before the server has
+ * answered.
+ */
 export function onOutgoingCommand(listener: CommandListener): void {
   commandListeners.add(listener);
 }

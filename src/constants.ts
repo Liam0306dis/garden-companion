@@ -154,7 +154,7 @@ export const ITEM_KEYS = ['species', 'eggId', 'toolId', 'decorId'] as const;
 
 export const GRANTER_CHANCES: Record<string, number> = {
   RainbowGranter: .72, GoldGranter: .72, AmberlitGranter: 2, DawnlitGranter: 4, FrostGranter: 6,
-  ThunderstruckGranter: 5, SnowGranter: 8, RainGranter: 10, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostI: .3, ProduceScaleBoostII: .4,
+  ThunderstruckGranter: 5, SnowGranter: 8, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostII: .4,
 };
 
 export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect: (strength: number) => string }> = {
@@ -189,7 +189,7 @@ export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect:
   SeedFinderI: { chance: 40, tick: true, effect: () => 'Finds Common or Uncommon seeds' },
   SeedFinderII: { chance: 20, tick: true, effect: () => 'Finds Rare or Legendary seeds' },
   SeedFinderIII: { chance: 10, tick: true, effect: () => 'Finds Mythical seeds' },
-  SeedFinderIV: { chance: .01, tick: true, effect: () => 'Finds an event seed' },
+  SeedFinderIV: { chance: .72, tick: true, effect: () => 'Finds an event seed' },
   HungerRestore: { chance: 12, tick: true, effect: strength => `Restores ${(30 * strength / 100).toFixed(1)}% hunger` },
   HungerRestoreII: { chance: 14, tick: true, effect: strength => `Restores ${(35 * strength / 100).toFixed(1)}% hunger` },
   HungerRestoreIII: { chance: 16, tick: true, effect: strength => `Restores ${(40 * strength / 100).toFixed(1)}% hunger` },

@@ -1,26 +1,22 @@
 import { installPlantFocus, loadFocus, loadFocusPresets, presetConfigOf, PRESET_LIMIT, PRESET_NAME_LIMIT, saveFocus, saveFocusPresets, type FocusConfig } from './overview-focus.js';
 import { BUTTON_ID, injectOverviewStyles, PANEL_ID } from './overview-styles.js';
 import { onDocumentReady } from '../document-reopen.js';
-import { escapeHtml } from '../utils.js';
+import { escapeHtml, NAME_OVERRIDES, NUMBER_LOCALE } from '../utils.js';
 import { sharedValue } from '../storage.js';
 import { page } from '../page.js';
 import { comboFromEvent, overviewShortcut } from '../key-combo.js';
 import { catalogMutationMultiplier } from '../mutation-value.js';
 import type { GameState, PlantSlot, PlayerSlot, RoomState } from '../types.js';
 import { friendBonusMultiplier } from '../state.js';
-import { ABILITY_DETAILS, MUTATION_CATALOG, PATCH_FAMILY_OF, patchName, PLANT_CATALOG, plantName } from '../constants.js';
+import { ABILITY_DETAILS, GRANTER_CHANCES, MUTATION_CATALOG, MUTATION_GROUP_LABELS, MUTATION_GROUPS, PASSIVE_REQUIRED_WEATHER, PATCH_FAMILY_OF, patchName, PLANT_CATALOG, plantName } from '../constants.js';
 import { currentWeather } from './weather-timer.js';
-
-/** Plant Growth Boost abilities and the weather each seasonal tier needs to be active. */
-const PLANT_GROWTH_ABILITIES = new Set(['PlantGrowthBoost', 'PlantGrowthBoostII', 'PlantGrowthBoostIII', 'SnowyPlantGrowthBoost', 'DawnPlantGrowthBoost', 'AmberPlantGrowthBoost', 'ThunderPlantGrowthBoost']);
-const PLANT_GROWTH_WEATHER: Record<string, string> = { SnowyPlantGrowthBoost: 'Frost', DawnPlantGrowthBoost: 'Dawn', AmberPlantGrowthBoost: 'AmberMoon', ThunderPlantGrowthBoost: 'Thunderstorm' };
-/** Crop size boosts that only work in one weather. */
-const SIZE_BOOST_WEATHER: Record<string, string> = { SnowyCropSizeBoost: 'Frost' };
 import { crystalStrengthBonus, mutationSprite, onSpritesReady, petMetrics, produceSprite } from '../pets.js';
 import { MAX_SIZE, maxSizeMultiplier, slotIsMaxSize, slotScale } from '../crop-size.js';
 import { toast } from '../toast.js';
-import { NAME_OVERRIDES, NUMBER_LOCALE } from '../utils.js';
 import { serverNow } from '../server-clock.js';
+import { GRANTER_MUTATIONS } from '../ability-effect.js';
+
+const PLANT_GROWTH_ABILITIES = new Set(['PlantGrowthBoost', 'PlantGrowthBoostII', 'PlantGrowthBoostIII', 'SnowyPlantGrowthBoost', 'DawnPlantGrowthBoost', 'AmberPlantGrowthBoost', 'ThunderPlantGrowthBoost']);
 
 interface PlantCatalogEntry {
   crop?: { baseSellPrice?: number; maxSizeMultiplier?: number };
@@ -57,6 +53,8 @@ interface OverviewStats {
   allMatureAt: number | null;
   targetProgress: Record<string, number>;
   granterEtas: Array<{ mutation: string; pets: number; missing: number; total: number | null; meanSeconds: number; totalSeconds: number; countOnly?: boolean }>;
+  /** Crops the granter estimates cover: the whole garden, or only the tracked ones. */
+  etaCrops: number;
   unmutated: number;
   notMaxSize: number;
   allCrops: number;
@@ -85,17 +83,9 @@ function saveOpenFamilies(): void {
 const ALARM_TARGETS_KEY = 'gardenCompanion.overviewAlarmTargets.v1';
 const POSITION_KEY = 'gardenCompanion.overviewPosition.v1';
 const DEFAULT_TARGETS = ['Rainbow', 'Gold', 'Frozen', 'Thunderstruck', 'Thundercharged', 'Wet', 'Chilled', 'Dawnlit', 'Dawncharged', 'Ambershine', 'Ambercharged'];
-const GRANTERS: Record<string, { mutation: string; chance: number }> = {
-  RainbowGranter: { mutation: 'Rainbow', chance: .72 },
-  GoldGranter: { mutation: 'Gold', chance: .72 },
-  FrostGranter: { mutation: 'Frozen', chance: 6 },
-  ThunderstruckGranter: { mutation: 'Thunderstruck', chance: 5 },
-  RainDance: { mutation: 'Wet', chance: 10 },
-  SnowGranter: { mutation: 'Chilled', chance: 8 },
-  DawnlitGranter: { mutation: 'Dawnlit', chance: 4 },
-  AmberlitGranter: { mutation: 'Ambershine', chance: 2 },
-};
-const ALARM_TARGETS = [...new Set(Object.values(GRANTERS).map(rule => rule.mutation)), 'Max Size', 'Plants Grown', 'Eggs Grown'];
+/** Mutation granters, in the order the overview lists them. */
+const GRANTERS = ['RainbowGranter', 'GoldGranter', 'FrostGranter', 'ThunderstruckGranter', 'RainDance', 'SnowGranter', 'DawnlitGranter', 'AmberlitGranter'];
+const ALARM_TARGETS = [...GRANTERS.map(ability => GRANTER_MUTATIONS[ability]), 'Max Size', 'Plants Grown', 'Eggs Grown'];
 
 interface MutationConfig {
   wet: boolean;
@@ -168,8 +158,6 @@ function saveAlarmTargets(targets: Set<string>): void {
 // A crop only ever carries one mutation from each catalog group. The focus picker reuses that to stop people asking for combinations no
 // crop can satisfy. Labels match the value calculator so the two pickers read the same.
 const ZOOM_LEVELS = [1, 1.25, 1.5];
-const MUTATION_GROUP_ORDER = ['Growth', 'Hydro', 'Lunar'];
-const MUTATION_GROUP_LABELS: Record<string, string> = { Growth: 'Colour', Hydro: 'Weather', Lunar: 'Lunar' };
 function mutationGroupOf(mutation: string): string | null {
   return MUTATION_CATALOG[mutation]?.group ?? null;
 }
@@ -276,7 +264,7 @@ function calculateStats(
   ignorePreserved: boolean,
   mutationConfig: MutationConfig,
 ): OverviewStats {
-  const result: OverviewStats = { plants: 0, crops: 0, mature: 0, value: 0, projectedValue: 0, doubleHarvestMult: 1, cropRefundMult: 1, mutations: new Map(), species: [], nextMatureAt: null, allMatureAt: null, targetProgress: {}, granterEtas: [], unmutated: 0, notMaxSize: 0, allCrops: 0, friendBonus: 1, growthRate: 0, eggs: 0, eggsGrowing: 0 };
+  const result: OverviewStats = { plants: 0, crops: 0, mature: 0, value: 0, projectedValue: 0, doubleHarvestMult: 1, cropRefundMult: 1, mutations: new Map(), species: [], nextMatureAt: null, allMatureAt: null, targetProgress: {}, granterEtas: [], unmutated: 0, notMaxSize: 0, allCrops: 0, etaCrops: 0, friendBonus: 1, growthRate: 0, eggs: 0, eggsGrowing: 0 };
   const bySpecies = new Map<string, SpeciesStats>();
   const tiles = runtime.slot?.data?.garden?.tileObjects ?? {};
   const friendMultiplier = friendBonusMultiplier(runtime.game);
@@ -430,7 +418,7 @@ function calculateStats(
     const strength = petStrength(pet);
     for (const ability of pet.abilities ?? []) {
       if (!PLANT_GROWTH_ABILITIES.has(ability)) continue;
-      const required = PLANT_GROWTH_WEATHER[ability];
+      const required = PASSIVE_REQUIRED_WEATHER.get(ability);
       if (required && required !== weatherNow) continue;
       const minutes = Number(ABILITY_DETAILS[ability]?.baseParameters?.plantGrowthReductionMinutes);
       const chance = Number(ABILITY_DETAILS[ability]?.baseProbability) / 100;
@@ -452,7 +440,7 @@ function calculateStats(
       for (const ability of pet.abilities ?? []) {
         const chance = chances[ability];
         if (chance == null) continue;
-        const required = SIZE_BOOST_WEATHER[ability];
+        const required = PASSIVE_REQUIRED_WEATHER.get(ability);
         if (required && required !== weatherNow) continue;
         const chancePerMinute = chance * petStrength(pet) / 100;
         sources.push({ pet, ability, perSecond: 1 - Math.pow(1 - chancePerMinute / 100, 1 / 60) });
@@ -472,8 +460,10 @@ function calculateStats(
 
   const missingPool = mutationConfig.granterAllGarden ? allMissing : trackedMissing;
   const poolTotal = mutationConfig.granterAllGarden ? result.allCrops : trackedEtaCrops;
-  for (const [ability, rule] of Object.entries(GRANTERS)) {
-    addEta(rule.mutation, procSources({ [ability]: rule.chance }), missingPool[rule.mutation] ?? 0, poolTotal);
+  result.etaCrops = poolTotal;
+  for (const ability of GRANTERS) {
+    const mutation = GRANTER_MUTATIONS[ability];
+    addEta(mutation, procSources({ [ability]: GRANTER_CHANCES[ability] }), missingPool[mutation] ?? 0, poolTotal);
   }
 
   /**
@@ -501,14 +491,14 @@ function calculateStats(
   };
   // Max Size pools Crop Size Boost II with Snowy Crop Size Boost (only while it snows). They grow a
   // crop by different amounts, so the proc count uses their gains averaged by how often each fires.
-  const maxSources = procSources({ ProduceScaleBoostII: .4, 'Crop Size Boost II': .4, SnowyCropSizeBoost: 1.2 });
+  const maxSources = procSources({ ProduceScaleBoostII: GRANTER_CHANCES.ProduceScaleBoostII, 'Crop Size Boost II': GRANTER_CHANCES.ProduceScaleBoostII, SnowyCropSizeBoost: 1.2 });
   const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8) : sizeIncreaseOf('ProduceScaleBoostII', 7);
   const maxRate = maxSources.reduce((sum, source) => sum + source.perSecond, 0);
   const maxIncrease = maxRate > 0
     ? maxSources.reduce((sum, source) => sum + source.perSecond * increaseOf(source.ability), 0) / maxRate
     : increaseOf('ProduceScaleBoostII');
   addEta('Max Size', maxSources, boostsUntilMax(maxIncrease), null, true);
-  addEta('Bee Size', procSources({ ProduceScaleBoost: .3 }), boostsUntilMax(sizeIncreaseOf('ProduceScaleBoost', 4)), null, true);
+  addEta('Bee Size', procSources({ ProduceScaleBoost: GRANTER_CHANCES.ProduceScaleBoost }), boostsUntilMax(sizeIncreaseOf('ProduceScaleBoost', 4)), null, true);
   return result;
 }
 
@@ -569,7 +559,7 @@ export function initGardenOverview(): void {
   // straight back after a click. Someone driving the panel from the keyboard still needs to keep it.
   let keyboardDriven = false;
   let lastSignature = '';
-  const previousMissing = new Map<string, number>();
+  const previousMissing = new Map<string, { missing: number; total: number }>();
   const previousGrowth = new Map<string, { growing: number; total: number }>();
 
   function stopCompletionAlarm(): void {
@@ -603,18 +593,20 @@ export function initGardenOverview(): void {
       if (previous && previous.growing > 0 && growing === 0 && total >= previous.total) notifyCompletedMutation(target);
       previousGrowth.set(target, { growing, total });
     }
+    // The same two guards, against the crops the estimates cover.
+    const total = stats.etaCrops;
     for (const row of stats.granterEtas) {
       const target = row.mutation === 'Bee Size' ? 'Max Size' : row.mutation;
-      if (!alarmTargets.has(target)) {
+      if (!alarmTargets.has(target) || total === 0) {
         previousMissing.delete(row.mutation);
         continue;
       }
       const previous = previousMissing.get(row.mutation);
-      if (previous !== undefined && previous > 0 && row.missing === 0 && !notified.has(target)) {
+      if (previous && previous.missing > 0 && row.missing === 0 && total >= previous.total && !notified.has(target)) {
         notified.add(target);
         notifyCompletedMutation(target);
       }
-      previousMissing.set(row.mutation, row.missing);
+      previousMissing.set(row.mutation, { missing: row.missing, total });
     }
   }
 
@@ -737,7 +729,7 @@ export function initGardenOverview(): void {
         return `<button class="go-pill go-pill-icon ${mutationConfig[key] ? 'on' : ''}" title="${escapeHtml(label)}" data-mutation-key="${key}">${face}</button>`;
       };
       const grouped = new Set<keyof typeof MUTATION_IDS>();
-      const groups = MUTATION_GROUP_ORDER.map(group => {
+      const groups = MUTATION_GROUPS.map(group => {
         const keys = (Object.keys(MUTATION_IDS) as Array<keyof typeof MUTATION_IDS>).filter(key => mutationGroupOf(MUTATION_IDS[key]) === group);
         keys.forEach(key => grouped.add(key));
         return keys.length ? `<div class="go-pill-section"><b><span>${escapeHtml(MUTATION_GROUP_LABELS[group] ?? group)}</span></b><div>${keys.map(key => trackPill(key, MUTATION_IDS[key])).join('')}</div></div>` : '';
@@ -786,7 +778,7 @@ export function initGardenOverview(): void {
       };
       const grouped = new Set<string>();
       const groupHint = focus.mutationRule === 'all' ? 'pick one' : '';
-      const conditionGroups = MUTATION_GROUP_ORDER.map(group => {
+      const conditionGroups = MUTATION_GROUPS.map(group => {
         const members = [...foundMutations].filter(name => mutationGroupOf(name) === group);
         members.forEach(name => grouped.add(name));
         return members.length ? pillGroup(MUTATION_GROUP_LABELS[group] ?? group, groupHint, members.map(mutationPill).join('')) : '';

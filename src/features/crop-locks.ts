@@ -341,7 +341,7 @@ function run(locking: boolean): void {
   let index = 0;
   let sent = 0;
   let unsent = 0;
-  const finish =(message: string, ok: boolean) => {
+  const finish = (message: string, ok: boolean) => {
     sending = false;
     sendTotal = 0;
     sendDone = 0;

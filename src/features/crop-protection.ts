@@ -7,7 +7,7 @@ import { bindListSearch } from '../list-search.js';
 import { openCropLocks } from './crop-locks.js';
 import { mutationFace, mutationSprite, produceSprite } from '../pets.js';
 import { panelActions } from '../panel-actions.js';
-import { notifyStateChange, state } from '../state.js';
+import { state } from '../state.js';
 import { toast } from '../toast.js';
 import { escapeHtml, humanize } from '../utils.js';
 
@@ -436,9 +436,8 @@ export function bindCropProtectionEvents(main: HTMLElement): void {
   const enabled = main.querySelector<HTMLInputElement>('[data-protect-enabled]');
   if (enabled) enabled.onchange = () => {
     config.cropProtection = enabled.checked;
+    // The padlock row on the game's crop card follows this switch, on the change saveConfig announces.
     saveConfig();
-    // The padlock row on the game's crop card follows this switch.
-    notifyStateChange('config');
     panelActions.renderPanelPreservingScroll();
   };
   main.querySelector('[data-open-crop-locks]')?.addEventListener('click', () => { panelActions.closePanel(); openCropLocks(); });

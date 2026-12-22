@@ -172,15 +172,6 @@ function toggleEggCollapsed(eggId: string): void {
 }
 
 /**
- * The species an egg guarantees, which is the least likely one it can hatch. The game names it per
- * egg rather than deriving it, but the one it names is always the rarest, so the spawn table answers
- * it without a second catalog to keep in step.
- */
-export function pitySpecies(eggId: string): string {
-  return pitySpeciesList(eggId)[0] ?? '';
-}
-
-/**
  * Every species this egg guarantees, in the order the game lists them.
  *
  * The fallback is the old rule - the single rarest by spawn weight - so an egg from a bundle

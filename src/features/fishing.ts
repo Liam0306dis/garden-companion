@@ -95,7 +95,6 @@ const BAITS: BaitDef[] = [
 ];
 const BAIT_BY_ID = new Map(BAITS.map(bait => [bait.id, bait]));
 
-
 const EMPTY_RECORD: FishingRecord = {
   casts: 0, caught: 0, escaped: 0, perfects: 0, fish: {}, coins: 0, xp: 0,
   equipment: { reedRod: 1 }, equipped: { rod: 'reedRod', line: '', tackle: '' },
@@ -196,9 +195,6 @@ function fishSvg(colour: string, share: number): string {
   const scale = .62 + Math.max(0, Math.min(1, share)) * .38;
   return `<svg viewBox="0 0 64 40" width="${Math.round(52 * scale)}" height="${Math.round(33 * scale)}" aria-hidden="true"><path d="M3 7 L19 20 L3 33 Z" fill="${colour}" opacity=".8"/><path d="M28 9 Q37 1 46 10" fill="${colour}" opacity=".7"/><ellipse cx="37" cy="20" rx="23" ry="12.5" fill="${colour}"/><ellipse cx="37" cy="24" rx="17" ry="5" fill="#fff" opacity=".2"/><path d="M44 12 Q41 20 44 28" stroke="#0f172a" stroke-width="1.4" fill="none" opacity=".35"/><circle cx="52" cy="17" r="3.2" fill="#fff"/><circle cx="53" cy="17" r="1.6" fill="#0f172a"/></svg>`;
 }
-
-
-
 
 /** Tints laid over the water so the pond itself says what the weather is doing. */
 const WEATHER_TINT: Record<string, { color: number; alpha: number }> = {
@@ -480,7 +476,6 @@ export function initFishing(): void {
     return equippedEffects().reduce((total, item) => total * (item.fill ?? 1), levelBonus);
   }
 
-
   function itemDrop(fish: FishDef): EquipmentDef | undefined {
     const item = EQUIPMENT.find(candidate => candidate.foundFrom === fish.id && !record.equipment[candidate.id]);
     return item && Math.random() < (item.dropChance ?? 0) ? item : undefined;
@@ -577,33 +572,31 @@ export function initFishing(): void {
       graphic.circle(x, y, 90 * k).fill({ color: 0xfdba74, alpha: .08 + flicker * .02 });
       // The game's own fire pit stands here when the deck is big enough to hold the camp; otherwise draw one.
       if (nativeFirePits) return;
-      {
-        graphic.circle(x, y + 6 * k, 52 * k).fill({ color: 0x1c1917, alpha: .35 });
-        for (let stone = 0; stone < 11; stone++) {
-          const angle = stone * Math.PI * 2 / 11 + pitIndex;
-          const stoneX = x + Math.cos(angle) * 44 * k;
-          const stoneY = y + Math.sin(angle) * 36 * k;
-          const radius = (11 + stone % 3 * 2) * k;
-          graphic.circle(stoneX, stoneY + 3 * k, radius).fill({ color: 0x292524, alpha: .6 });
-          graphic.circle(stoneX, stoneY, radius).fill({ color: [0x78716c, 0x8a817a, 0x6b645e][stone % 3], alpha: 1 });
-          graphic.circle(stoneX - radius * .3, stoneY - radius * .3, radius * .45).fill({ color: 0xa8a29e, alpha: .45 });
-        }
-        graphic.ellipse(x, y + 2 * k, 32 * k, 25 * k).fill({ color: 0x1c1410, alpha: 1 });
-        graphic.ellipse(x, y + 4 * k, 20 * k, 13 * k).fill({ color: 0xc2410c, alpha: .55 + flicker * .15 });
-        for (const [dx, dy, ex, ey] of [[-24, 10, 22, -6], [-20, -8, 24, 10], [-4, 16, 6, -16]]) {
-          graphic.moveTo(x + dx * k, y + dy * k).lineTo(x + ex * k, y + ey * k).stroke({ color: 0x5b3a1e, width: 9 * k, alpha: 1 });
-          graphic.moveTo(x + dx * k, y + (dy - 2) * k).lineTo(x + ex * k, y + (ey - 2) * k).stroke({ color: 0x8b5a2b, width: 3 * k, alpha: .7 });
-        }
-        // Three layers of flame, each leaning and stretching on its own rhythm.
-        for (const [width, height, colour, alpha, speed] of [[22, 70, 0xea580c, .85, 1], [15, 52, 0xfbbf24, .9, 1.3], [8, 30, 0xfef3c7, .95, 1.7]] as const) {
-          const reach = height * k * (1 + Math.sin(now / (80 / speed) + pitIndex) * .12 + Math.sin(now / (47 / speed)) * .08);
-          const lean = Math.sin(now / 210 + pitIndex * 3) * width * k * .45;
-          graphic.moveTo(x - width * k, y + 4 * k)
-            .quadraticCurveTo(x - width * k * 1.05, y - reach * .45, x + lean, y - reach)
-            .quadraticCurveTo(x + width * k * 1.05, y - reach * .45, x + width * k, y + 4 * k)
-            .closePath()
-            .fill({ color: colour, alpha });
-        }
+      graphic.circle(x, y + 6 * k, 52 * k).fill({ color: 0x1c1917, alpha: .35 });
+      for (let stone = 0; stone < 11; stone++) {
+        const angle = stone * Math.PI * 2 / 11 + pitIndex;
+        const stoneX = x + Math.cos(angle) * 44 * k;
+        const stoneY = y + Math.sin(angle) * 36 * k;
+        const radius = (11 + stone % 3 * 2) * k;
+        graphic.circle(stoneX, stoneY + 3 * k, radius).fill({ color: 0x292524, alpha: .6 });
+        graphic.circle(stoneX, stoneY, radius).fill({ color: [0x78716c, 0x8a817a, 0x6b645e][stone % 3], alpha: 1 });
+        graphic.circle(stoneX - radius * .3, stoneY - radius * .3, radius * .45).fill({ color: 0xa8a29e, alpha: .45 });
+      }
+      graphic.ellipse(x, y + 2 * k, 32 * k, 25 * k).fill({ color: 0x1c1410, alpha: 1 });
+      graphic.ellipse(x, y + 4 * k, 20 * k, 13 * k).fill({ color: 0xc2410c, alpha: .55 + flicker * .15 });
+      for (const [dx, dy, ex, ey] of [[-24, 10, 22, -6], [-20, -8, 24, 10], [-4, 16, 6, -16]]) {
+        graphic.moveTo(x + dx * k, y + dy * k).lineTo(x + ex * k, y + ey * k).stroke({ color: 0x5b3a1e, width: 9 * k, alpha: 1 });
+        graphic.moveTo(x + dx * k, y + (dy - 2) * k).lineTo(x + ex * k, y + (ey - 2) * k).stroke({ color: 0x8b5a2b, width: 3 * k, alpha: .7 });
+      }
+      // Three layers of flame, each leaning and stretching on its own rhythm.
+      for (const [width, height, colour, alpha, speed] of [[22, 70, 0xea580c, .85, 1], [15, 52, 0xfbbf24, .9, 1.3], [8, 30, 0xfef3c7, .95, 1.7]] as const) {
+        const reach = height * k * (1 + Math.sin(now / (80 / speed) + pitIndex) * .12 + Math.sin(now / (47 / speed)) * .08);
+        const lean = Math.sin(now / 210 + pitIndex * 3) * width * k * .45;
+        graphic.moveTo(x - width * k, y + 4 * k)
+          .quadraticCurveTo(x - width * k * 1.05, y - reach * .45, x + lean, y - reach)
+          .quadraticCurveTo(x + width * k * 1.05, y - reach * .45, x + width * k, y + 4 * k)
+          .closePath()
+          .fill({ color: colour, alpha });
       }
       for (let spark = 0; spark < 6; spark++) {
         const life = (now / 1500 + spark * .173 + pitIndex * .31) % 1;
@@ -1270,7 +1263,7 @@ export function initFishing(): void {
   }
 
   /** Puts a fish on the hook and resets the fight, shared by a real bite and a bench fight. */
-  function armFish(fish: FishDef, now: number): void {
+  function armFish(fish: FishDef): void {
     hooked = fish;
     hookedWeight = fish.min + Math.random() * (fish.max - fish.min);
     fight = createFight(fish, { zone: equipmentTotal('zone'), fill: equipmentFill(), drain: equipmentDrain(), start: equipmentTotal('start') });
@@ -1294,7 +1287,7 @@ export function initFishing(): void {
 
   function beginBite(now: number): void {
     const bait = activeBait();
-    armFish(pickFish(weather(), bait), now);
+    armFish(pickFish(weather(), bait));
     if (bait) {
       record.baits[bait.id]--;
       if (record.baits[bait.id] <= 0) { delete record.baits[bait.id]; record.bait = ''; }
@@ -1315,7 +1308,7 @@ export function initFishing(): void {
   function startBenchFight(fish: FishDef): void {
     const now = performance.now();
     pausedAt = null;
-    armFish(fish, now);
+    armFish(fish);
     testing = true;
     holding = false;
     view = 'game';

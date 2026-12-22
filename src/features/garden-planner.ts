@@ -1,6 +1,7 @@
 import { page } from '../page.js';
 import type { GardenTile } from '../types.js';
-import { DECOR_CATALOG, MUTATION_CATALOG, PLANT_CATALOG, plantName } from '../constants.js';
+import { DECOR_CATALOG, MUTATION_CATALOG, MUTATION_GROUPS, PATCH_FAMILY_OF, PLANT_CATALOG, plantName, rarityRank } from '../constants.js';
+import { STAGE_MIDDLE } from '../day-stage.js';
 import { maxSizeMultiplier, sizeFromScale, slotScale } from '../crop-size.js';
 import { edgeKey, nearestEdge, type Side } from './planner-edges.js';
 import { glowScale, onSkyChange, skyNeedsFrameHook, skyPhase, skySettings, skyWeather, stageAt } from './sky.js';
@@ -22,26 +23,13 @@ export function initGardenPlanner(): void {
   const MUTATIONS = MUTATION_CATALOG;
   const DECOR = DECOR_CATALOG;
   const LAYOUT_KEY = 'gardenCompanion.layouts.v1';
-  // One mutation per group can be on a crop, so picking one replaces the group's current choice.
-  const MUTATION_GROUPS = [...new Set(Object.values(MUTATIONS).map(mutation => mutation.group))];
-  const RARITY_ORDER = ['Common', 'Uncommon', 'Rare', 'Legendary', 'Mythic', 'Divine', 'Celestial'];
   // Storage buildings the game only ever lets you own one of, so the plan holds one of each too:
   // placing another moves the one already down rather than adding a second.
   const UNIQUE_DECOR = new Set(['FeedingTrough', 'DecorShed', 'PetHutch', 'SeedSilo', 'ToolShack']);
 
-  function rarityRank(species: string): number {
-    const rank = RARITY_ORDER.indexOf(PLANTS[species]?.rarity || 'Common');
-    return rank < 0 ? RARITY_ORDER.length : rank;
-  }
-
   function sortedDecor(): string[] {
     return Object.keys(DECOR).sort((left, right) =>
-      rarityIndex(DECOR[left]?.rarity) - rarityIndex(DECOR[right]?.rarity) || (DECOR[left]?.name || left).localeCompare(DECOR[right]?.name || right));
-  }
-
-  function rarityIndex(rarity?: string): number {
-    const rank = RARITY_ORDER.indexOf(rarity || 'Common');
-    return rank < 0 ? RARITY_ORDER.length : rank;
+      rarityRank(DECOR[left]?.rarity) - rarityRank(DECOR[right]?.rarity) || (DECOR[left]?.name || left).localeCompare(DECOR[right]?.name || right));
   }
 
   /**
@@ -116,7 +104,7 @@ export function initGardenPlanner(): void {
     // Component species (stormcaps) only grow inside another plant's slots, so they get no button.
     return Object.keys(PLANTS)
       .filter(name => !PLANTS[name]?.component)
-      .sort((left, right) => rarityRank(left) - rarityRank(right) || left.localeCompare(right));
+      .sort((left, right) => rarityRank(PLANTS[left]?.rarity) - rarityRank(PLANTS[right]?.rarity) || left.localeCompare(right));
   }
 
   /** One decor on an edge. Edge decor has no rotation, only a mirror. */
@@ -199,9 +187,8 @@ export function initGardenPlanner(): void {
 
   // Time of day works the same way, through the frame context's `dayNightPhase01` (0-1 around the
   // day, starting at sunrise), and stacks with the weather - Amber at sunset is both at once. Each
-  // choice is the middle of its stage in the day cycle (dayNight chunk
-  // `{day:210,sunset:10,midnight:10,sunrise:10}`). A game without a day/night cycle has no such field,
-  // and then the Time row is not shown.
+  // choice is the middle of its stage in the day cycle (day-stage.ts). A game without a day/night cycle
+  // has no such field, and then the Time row is not shown.
   const TIME_CHOICES: ReadonlyArray<{ id: string; label: string }> = [
     { id: 'live', label: 'Live' },
     { id: 'day', label: 'Day' },
@@ -209,17 +196,6 @@ export function initGardenPlanner(): void {
     { id: 'midnight', label: 'Midnight' },
     { id: 'sunrise', label: 'Sunrise' },
   ];
-  const DAY_CYCLE: ReadonlyArray<[string, number]> = [['sunrise', 10], ['day', 210], ['sunset', 10], ['midnight', 10]];
-  const TIME_PHASE: Record<string, number> = (() => {
-    const total = DAY_CYCLE.reduce((sum, [, minutes]) => sum + minutes, 0);
-    const phases: Record<string, number> = {};
-    let start = 0;
-    for (const [stage, minutes] of DAY_CYCLE) {
-      phases[stage] = (start + minutes / 2) / total;
-      start += minutes;
-    }
-    return phases;
-  })();
   /** Whether the frame context has a day/night phase to override, which is when the Time row shows. */
   let hasDayNight = false;
 
@@ -355,7 +331,7 @@ export function initGardenPlanner(): void {
         if (realViewDepth || !sceneDrawDepth || (!(planner.open && planner.time !== 'live') && skySettings().time === 'live')) return realPhase;
         // Only a finite 0-1 phase is ever handed out; anything else, or a throw, gives the real one.
         return guarded('Time lock', () => {
-          const phase = planner.open && planner.time !== 'live' ? TIME_PHASE[planner.time] ?? realPhase : skyPhase(Number(realPhase));
+          const phase = planner.open && planner.time !== 'live' ? STAGE_MIDDLE[planner.time] ?? realPhase : skyPhase(Number(realPhase));
           return typeof phase === 'number' && Number.isFinite(phase) && phase >= 0 && phase <= 1 ? phase : realPhase;
         }, realPhase);
       },
@@ -456,24 +432,26 @@ export function initGardenPlanner(): void {
    */
   function patchTileUpdates(): void {
     const system = tileSystem();
-    if (!system || (system as any).__gcPlannerOriginalUpdate) return;
+    if (!system || (system as any).__gcPlannerTilePatch) return;
     const original = system.updateTileData.bind(system) as (globalIndex: number, data: unknown) => unknown;
-    (system as any).__gcPlannerOriginalUpdate = original;
-    system.updateTileData = (globalIndex: number, data: unknown) => {
+    const hook = (globalIndex: number, data: unknown) => {
       if (planner.open && !applyingOwn) {
         const local = globalToLocal.get(globalIndex);
         if (local !== undefined) return original(globalIndex, planner.tiles.get(local));
       }
       return original(globalIndex, data);
     };
+    system.updateTileData = hook;
+    (system as any).__gcPlannerTilePatch = { original, hook };
   }
 
+  /** Left in place when another feature has wrapped it since: it passes everything through once the planner is closed. */
   function unpatchTileUpdates(): void {
     const system = systems()?.tileSystem;
-    const original = system && (system as any).__gcPlannerOriginalUpdate;
-    if (!original) return;
-    system.updateTileData = original;
-    delete (system as any).__gcPlannerOriginalUpdate;
+    const patch = system && (system as any).__gcPlannerTilePatch;
+    if (!patch || system.updateTileData !== patch.hook) return;
+    system.updateTileData = patch.original;
+    delete (system as any).__gcPlannerTilePatch;
   }
 
   /**
@@ -496,21 +474,22 @@ export function initGardenPlanner(): void {
    */
   function patchEdgeUpdates(): void {
     const system = tileSystem();
-    if (!system || !edgeSupported() || (system as any).__gcPlannerOriginalEdgeUpdate) return;
+    if (!system || !edgeSupported() || (system as any).__gcPlannerEdgePatch) return;
     const original = system.updateEdgeObjectData.bind(system) as (slot: number, key: string, data: unknown) => unknown;
-    (system as any).__gcPlannerOriginalEdgeUpdate = original;
-    system.updateEdgeObjectData = (slot: number, key: string, data: unknown) => {
+    const hook = (slot: number, key: string, data: unknown) => {
       if (planner.open && !applyingOwn && slot === ownSlotIndex()) return original(slot, key, planner.edges.get(key));
       return original(slot, key, data);
     };
+    system.updateEdgeObjectData = hook;
+    (system as any).__gcPlannerEdgePatch = { original, hook };
   }
 
   function unpatchEdgeUpdates(): void {
     const system = systems()?.tileSystem;
-    const original = system && (system as any).__gcPlannerOriginalEdgeUpdate;
-    if (!original) return;
-    system.updateEdgeObjectData = original;
-    delete (system as any).__gcPlannerOriginalEdgeUpdate;
+    const patch = system && (system as any).__gcPlannerEdgePatch;
+    if (!patch || system.updateEdgeObjectData !== patch.hook) return;
+    system.updateEdgeObjectData = patch.original;
+    delete (system as any).__gcPlannerEdgePatch;
   }
 
   function companionState(): Record<string, any> | null {
@@ -650,19 +629,10 @@ export function initGardenPlanner(): void {
   /**
    * The rare variants grow in their common cousin's patch rather than a patch of their own, which
    * is how the game stores them: the tile is a Snowdrop, and one of its slots is a SnowdropDouble.
-   * Either species can host, so both directions are listed.
+   * Either species can host.
    */
-  const PATCH_VARIANTS: Record<string, string> = {
-    Snowdrop: 'SnowdropDouble', SnowdropDouble: 'Snowdrop',
-    Daisy: 'PurpleDaisy', PurpleDaisy: 'Daisy',
-    Clover: 'FourLeafClover', FourLeafClover: 'Clover',
-    Cattail: 'VariegatedCattail', VariegatedCattail: 'Cattail',
-    Emberbloom: 'Embercrown', Embercrown: 'Emberbloom',
-    Foxfire: 'Witchfire', Witchfire: 'Foxfire',
-  };
-
   function sharesPatch(host: string, species: string): boolean {
-    return host === species || PATCH_VARIANTS[host] === species;
+    return host === species || (PATCH_FAMILY_OF[host] !== undefined && PATCH_FAMILY_OF[host] === PATCH_FAMILY_OF[species]);
   }
 
   /**
@@ -1424,6 +1394,7 @@ export function initGardenPlanner(): void {
       const label = `${plantName(name)} (${PLANTS[name]?.rarity || 'Common'}${slots > 1 ? `, ${slots} per tile` : ''})`;
       return `<button data-plan-species="${name}" data-rarity="${PLANTS[name]?.rarity || 'Common'}" data-active="${name === planner.species}" title="${label}">${sprite ? `<img src="${sprite}" alt="">` : `<i>${name.slice(0, 1)}</i>`}</button>`;
     }).join('');
+    // One mutation per group can be on a crop, so picking one replaces the group's current choice.
     const mutations = MUTATION_GROUPS.map(group => {
       const buttons = Object.entries(MUTATIONS)
         .filter(([, mutation]) => mutation.group === group)
@@ -1547,14 +1518,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         || Boolean(DECOR[previous]?.mountable) !== Boolean(DECOR[planner.decorId]?.mountable)
         || Boolean(DECOR[previous]?.edge) !== Boolean(DECOR[planner.decorId]?.edge)) renderPanel();
     });
-    // The game reads movement and hotkeys from window in the bubble phase, so stopping the event
-    // at the field keeps typed names out of the game while still typing normally.
     const nameInput = panel.querySelector<HTMLInputElement>('[data-plan-name]');
-    if (nameInput) {
-      for (const type of ['keydown', 'keyup', 'keypress'] as const) {
-        nameInput.addEventListener(type, event => event.stopPropagation());
-      }
-    }
     panel.querySelector<HTMLButtonElement>('[data-plan-save]')?.addEventListener('click', () => {
       const name = nameInput?.value.trim();
       if (!name) return;
@@ -1633,7 +1597,6 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       });
     });
   }
-
 
   page.__gardenCompanionTogglePlanner = () => (planner.open ? close() : open());
   page.__gardenCompanionPlannerOpen = () => planner.open;

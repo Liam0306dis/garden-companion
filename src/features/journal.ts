@@ -221,8 +221,8 @@ function petRows(): { rows: string; have: number; total: number } {
   let counted = 0;
   /**
    * Species already counted. A pet can hatch from more than one egg - a Fire Horse comes from both
-   * the Horse Egg and the Amber Egg - so it is shown under each of them and tallied once, or the
-   * totals would climb with every egg that happens to share a pet.
+   * the Horse Egg and the Amber Egg - so it is tallied once however often it is listed, or the totals
+   * would climb with every egg that happens to share a pet.
    */
   const tallied = new Set<string>();
 

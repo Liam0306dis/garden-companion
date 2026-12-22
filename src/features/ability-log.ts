@@ -1,13 +1,17 @@
-import { ABILITY_DETAILS, ABILITY_FILTER_OPTIONS, ABILITY_GROUP_BY_ID, ABILITY_SET, LOG_PER_ABILITY, LOG_VISIBLE_ROWS, mutationName, PET_CATALOG } from '../constants.js';
+import { ABILITY_DETAILS, ABILITY_FILTER_OPTIONS, ABILITY_GROUP_BY_ID, ABILITY_SET, LOG_KEY, LOG_PER_ABILITY, LOG_VISIBLE_ROWS, mutationName, PET_CATALOG } from '../constants.js';
 import { config, saveConfig } from '../config.js';
 import { allPets, petOverlay, petSpriteSource } from '../pets.js';
 import { page } from '../page.js';
 import { saveAbilityLog, state, trimAbilityLogs, type AbilityLogRow } from '../state.js';
 import { panelActions } from '../panel-actions.js';
-import { LOG_KEY } from '../constants.js';
 import type { ActivityLogEntry, Pet } from '../types.js';
-import { NUMBER_LOCALE, saveLocal } from '../utils.js';
-import { escapeHtml, humanize } from '../utils.js';
+import { escapeHtml, humanize, NUMBER_LOCALE, saveLocal } from '../utils.js';
+
+/**
+ * The Pet Abilities tab: the running history of ability procs, and the filter and search over it.
+ * Entries are read from the game's own activity log, which only keeps the most recent few, so they
+ * are copied into our own history as they appear.
+ */
 
 let abilityLogSearch = '';
 let abilityFilterMenuOpen = false;
@@ -28,12 +32,6 @@ export function setAbilityFilterInteracting(interacting: boolean): void {
 export function setAbilityLogSearch(query: string): void {
   abilityLogSearch = query;
 }
-
-/**
- * The Pet Abilities tab: the running history of ability procs, and the filter and search over it.
- * Entries are read from the game's own activity log, which only keeps the most recent few, so they
- * are copied into our own history as they appear.
- */
 
 export function recordAbilityActivities(fresh: ActivityLogEntry[]) {
   let added = false;
@@ -62,7 +60,6 @@ export function recordAbilityActivities(fresh: ActivityLogEntry[]) {
   // is exactly how the tab is read - so a new proc is written into the open log here instead.
   refreshAbilityPanel(true);
 }
-
 
 function snapshotPayload(data: Record<string, unknown>): Record<string, unknown> {
   try { return JSON.parse(JSON.stringify(data)) as Record<string, unknown>; }
@@ -188,7 +185,6 @@ export function procOutcomeTooltip(ability: string, data: Record<string, unknown
   }
   return '';
 }
-
 
 /**
  * The individual abilities the picker can toggle, in display order. A filter option can list a tier
@@ -462,9 +458,12 @@ export function openAbilityFilterDialog(): void {
     refreshAbilityPanel();
   };
 
+  // Only a press that began on the backdrop closes: text dragged past the edge is released on it too.
+  let pressedBackdrop = false;
+  backdrop.addEventListener('pointerdown', event => { pressedBackdrop = event.target === backdrop; });
   backdrop.addEventListener('click', event => {
     const target = event.target as HTMLElement;
-    if (target === backdrop || target.closest('[data-ability-close]')) { closeAbilityFilterDialog(); return; }
+    if ((target === backdrop && pressedBackdrop) || target.closest('[data-ability-close]')) { closeAbilityFilterDialog(); return; }
 
     const expand = target.closest<HTMLElement>('[data-ability-expand]');
     if (expand) {

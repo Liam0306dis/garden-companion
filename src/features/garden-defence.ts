@@ -278,6 +278,8 @@ export function initGardenDefence(): void {
         poof: (x, lane, colour, size) => poofs.push({ x: boardX(x), y: laneCentreY(lane), at: wallClock, colour, size: size * cellWidth }),
         say: text => { status = text; },
         wave: (wave, huge, final, wolves) => {
+          // Saved as each wave starts, so a restart or reload mid-run still counts.
+          if (!dev && wave > record.best) { record.best = wave; save(); }
           if (huge) {
             showBanner(final ? 'The final wave - and the Storm Wolf leads it!'
               : wolves > 1 ? `A huge wave, led by ${wolves} Storm Wolves!`
@@ -498,9 +500,8 @@ export function initGardenDefence(): void {
   function finishRun(won: boolean): void {
     selected = null;
     shovel = false;
-    if (!dev && board) {
-      record.best = Math.max(record.best, board.wave);
-      if (won) record.wins++;
+    if (!dev && won) {
+      record.wins++;
       save();
     }
     renderChrome();

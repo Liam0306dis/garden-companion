@@ -93,8 +93,3 @@ export function onCurrentRoomState(listener: RoomStateListener): void {
     captureInstance(roomAtom.init);
   }
 }
-
-/** The live room state instance, or null before the room has loaded. */
-export function getCurrentRoomState(): RoomStateInstance | null {
-  return instance;
-}

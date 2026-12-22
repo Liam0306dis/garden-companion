@@ -1,5 +1,6 @@
 import { config, saveConfig } from '../config.js';
 import type { SkySettings } from '../types.js';
+import { CYCLE_MINUTES, STAGE_MIDDLE, stageMinutes, type DayStage } from '../day-stage.js';
 import { page } from '../page.js';
 import { retryUntil } from '../retry.js';
 import { createTicker } from '../ticker.js';
@@ -83,32 +84,13 @@ export function skyWeather(real: unknown): unknown {
   return weather === 'clear' ? null : weather;
 }
 
-// The day cycle (dayNight chunk `{day:210,sunset:10,midnight:10,sunrise:10}`, starting at sunrise).
-// Kept in step with garden-planner.ts and weather-alarms.ts, which copy the same cycle.
-// check-bundle compares DAY_CYCLE against the live bundle.
-const DAY_CYCLE: ReadonlyArray<[stage: string, minutes: number]> = [['sunrise', 10], ['day', 210], ['sunset', 10], ['midnight', 10]];
-const CYCLE = DAY_CYCLE;
-const TOTAL = CYCLE.reduce((sum, [, minutes]) => sum + minutes, 0);
-const stageEnd = (stage: string) => {
-  let end = 0;
-  for (const [name, minutes] of CYCLE) { end += minutes; if (name === stage) break; }
-  return end / TOTAL;
-};
-const SUNRISE_END = stageEnd('sunrise');
-const SUNSET_START = stageEnd('day');
-const SUNSET_END = stageEnd('sunset');
-const STAGE_MIDDLE: Record<string, number> = (() => {
-  const middles: Record<string, number> = {};
-  let start = 0;
-  for (const [stage, minutes] of CYCLE) {
-    middles[stage] = (start + minutes / 2) / TOTAL;
-    start += minutes;
-  }
-  return middles;
-})();
+// Where the stages meet, as phases of the day cycle.
+const SUNRISE_END = stageMinutes('sunrise') / CYCLE_MINUTES;
+const SUNSET_START = SUNRISE_END + stageMinutes('day') / CYCLE_MINUTES;
+const SUNSET_END = SUNSET_START + stageMinutes('sunset') / CYCLE_MINUTES;
 
 /** The stage of the day cycle a phase falls in, named as the game names them. */
-export function stageAt(phase: number): 'sunrise' | 'day' | 'sunset' | 'midnight' {
+export function stageAt(phase: number): DayStage {
   const p = ((phase % 1) + 1) % 1;
   return p < SUNRISE_END ? 'sunrise' : p < SUNSET_START ? 'day' : p < SUNSET_END ? 'sunset' : 'midnight';
 }
@@ -283,7 +265,7 @@ export function applySkyFilter(): void {
 
 export function initSky(): void {
   applySkyFilter();
-  // The store and the atom arrive with the game, so a saved night setting is applied once they do.
+  // The lighting system arrives with the game, so a saved night setting is applied once they do.
   if (nightTuned()) {
     retryUntil(() => guarded(NIGHT_GRADE, patchNightGrade, false), 'the night lighting');
     gradeWatch.start();

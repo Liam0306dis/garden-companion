@@ -126,7 +126,8 @@ export function processWeatherAlarms(): void {
   if (!state.game) return;
   processNightAlarm();
   const weather = currentWeather();
-  if (weather === seen) return;
+  // A banner left up keeps counting down.
+  if (weather === seen) { if (weather) updateAlarmDetail(OWNER, weatherRemainingText()); return; }
   const first = seen === undefined;
   seen = weather;
   // Whatever was running has ended, so its banner has nothing left to announce.

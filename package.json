@@ -1,6 +1,6 @@
 {
   "name": "garden-companion",
-  "version": "1.0.28",
+  "version": "1.0.29",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@h00w/basis-universal-transcoder": "2.0.5",
-    "@happy-dom/global-registrator": "^20.14.5",
+    "@happy-dom/global-registrator": "^21.0.4",
     "@types/node": "^24.0.0",
     "@types/tampermonkey": "^5.0.0",
     "esbuild": "^0.25.0",

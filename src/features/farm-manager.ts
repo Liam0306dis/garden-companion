@@ -209,6 +209,10 @@ function celBadge(species: keyof typeof CELESTIAL_BADGE): string {
   return `<i class="gc-fm-chip" style="--chip:${badge.color}">${badge.short}</i>`;
 }
 
+/** Where the celestials stood when the moves were last worked out, so routine state updates skip the work. */
+let celMovesBasis = '';
+let celMovesPlan: CelestialPlan | null = null;
+
 /**
  * The move list, kept steady between draws. Worked out from scratch each time, the nearest-plant
  * pairing reshuffled whenever a tile changed - including mid-move, when the lifted plant's tile is
@@ -216,10 +220,6 @@ function celBadge(species: keyof typeof CELESTIAL_BADGE): string {
  * otherwise every step still valid keeps its place and pairing, finished or broken steps drop out, and
  * only spots no step covers yet get new steps, appended at the end.
  */
-/** Where the celestials stood when the moves were last worked out, so routine state updates skip the work. */
-let celMovesBasis = '';
-let celMovesPlan: CelestialPlan | null = null;
-
 function stableMoves(plan: CelestialPlan, cells: PlanCell[], busy: boolean): CelestialMove[] {
   if (busy || busyTiles.size) return celMoves;
   // Most state updates (growth timers, other players) leave every tile's occupant as it was: nothing to redo.
@@ -637,12 +637,6 @@ function refusalText(result: { ok: boolean; code?: string; timedOut?: boolean })
 }
 
 /**
- * Puts a crystal or shard down with the game's own PlaceCrystal, the command its hold-to-place sends,
- * or fuses it into a crystal of the same kind already on the tile, after asking. A shard still in the
- * Tool Shack is taken out first, held so auto-store cannot file it straight back. Any other occupied
- * tile is refused.
- */
-/**
  * One crystal job at a time, and none during a plant move or seeding: a pickup, or a shard fetched out
  * of the Tool Shack, takes an inventory slot the plant move may have counted on. Says why when it refuses.
  */
@@ -658,6 +652,12 @@ function crystalBusy(): boolean {
   return false;
 }
 
+/**
+ * Puts a crystal or shard down with the game's own PlaceCrystal, the command its hold-to-place sends,
+ * or fuses it into a crystal of the same kind already on the tile, after asking. A shard still in the
+ * Tool Shack is taken out first, held so auto-store cannot file it straight back. Any other occupied
+ * tile is refused.
+ */
 async function placeCrystal(key: string, target: Cell): Promise<void> {
   if (crystalBusy()) return;
   const card = crystalCards().find(entry => entry.key === key);
@@ -707,15 +707,15 @@ async function placeCrystal(key: string, target: Cell): Promise<void> {
   }
 }
 
+function inventoryHas(itemId: string): boolean {
+  return ((state.slot?.data?.inventory?.items ?? []) as unknown as Array<Record<string, any>>).some(item => item?.id === itemId);
+}
+
 /**
  * Lifts a crystal off a tile into the inventory with the game's PickupCrystal, keeping its time. The
  * game names the new inventory item itself with a fresh UUID (seededShuffle `Dm`), so that id is what
  * comes back. Needs a free slot: a running crystal is a one-off that never stacks.
  */
-function inventoryHas(itemId: string): boolean {
-  return ((state.slot?.data?.inventory?.items ?? []) as unknown as Array<Record<string, any>>).some(item => item?.id === itemId);
-}
-
 async function liftCrystal(source: Pick<Cell, 'kind' | 'local'>): Promise<string> {
   const tile = tileNow(source);
   if (tile?.objectType !== 'crystal') throw new Error('There is no crystal on that tile any more');
@@ -1161,7 +1161,7 @@ function render(): void {
       ? `Drag the plant marked 1 to the tile the arrow points at - drop onto a plant to swap them. A move uses a Planter Pot, a swap two (${pots} left).`
       : celPlan?.plan.size ? 'Every celestial is in place.' : 'Plant some celestials to plan a layout.';
     if (status.textContent !== text) status.textContent = text;
-  } else if (tab === 'crystals') {
+  } else if (!busy && tab === 'crystals') {
     const text = 'Drag a crystal or shard onto an empty tile to place it, or onto a crystal of the same kind to fuse. Right click a crystal on the farm to pick it up. Anything in the Tool Shack is taken out for you.';
     if (status.textContent !== text) status.textContent = text;
   } else if (!busy) {
@@ -1515,9 +1515,7 @@ function ensurePanel(): HTMLElement {
 <main><div class="gc-fm-stage"><div class="gc-fm-toolbar" data-no-drag><span><b class="gc-fm-where" data-fm-where>Your garden</b><b class="gc-fm-placing" data-fm-placing hidden></b><b class="gc-fm-warn" data-fm-warn hidden></b></span><span class="gc-fm-legend" data-fm-legend hidden><span><i class="gc-fm-legend-mix" style="--g:linear-gradient(135deg,${Object.values(CELESTIAL_BADGE).map(badge => badge.color).join(',')})"></i>Planned spot</span><span><i style="--c:#fb7185"></i>Must move</span><span><i style="--c:#4ade80"></i>In place</span><span><i style="--c:#fde68a"></i>Current step</span></span></div><div class="gc-fm-grid" data-fm-grid data-no-drag></div></div><aside data-no-drag><div class="gc-fm-list-head" data-fm-list-head></div><label class="gc-fm-search" data-fm-search-wrap>${ICONS.search}<input data-fm-search placeholder="Search" spellcheck="false"></label><div class="gc-fm-list" data-fm-inventory></div></aside></main>
 <footer><i class="gc-fm-dot"></i><span class="gc-fm-status" data-fm-status></span><span class="gc-fm-hints" data-fm-hints></span></footer>`;
   element.querySelector<HTMLButtonElement>('[data-fm-close]')!.onclick = () => { element.hidden = true; };
-  // The game reads movement and hotkeys from window, so typing a search must not reach it.
   const input = element.querySelector<HTMLInputElement>('[data-fm-search]')!;
-  for (const type of ['keydown', 'keyup', 'keypress'] as const) input.addEventListener(type, event => event.stopPropagation());
   input.addEventListener('input', () => { search = input.value; render(); });
   element.querySelectorAll<HTMLButtonElement>('[data-fm-tab]').forEach(button => button.onclick = () => {
     tab = button.dataset.fmTab as Tab;

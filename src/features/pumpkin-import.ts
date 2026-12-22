@@ -236,7 +236,6 @@ interface Settings extends PictureSettings {
  */
 const SOURCE_MAX_PX = 1024;
 
-/** The picture, decoded and shrunk once to SOURCE_MAX_PX. */
 /**
  * Pictures past these are refused before they are drawn: a huge one would take the tab's memory
  * and stall the game while it decodes, and nothing past SOURCE_MAX_PX is kept anyway.
@@ -246,6 +245,7 @@ const MAX_PICTURE_PIXELS = 40_000_000;
 
 class PictureTooLarge extends Error {}
 
+/** The picture, decoded and shrunk once to SOURCE_MAX_PX. */
 async function loadImage(file: File): Promise<HTMLCanvasElement> {
   if (file.size > MAX_FILE_BYTES) throw new PictureTooLarge();
   const url = URL.createObjectURL(file);
@@ -658,11 +658,14 @@ async function openPicture(file: File): Promise<void> {
   cropView.addEventListener('pointerup', endSelect);
   cropView.addEventListener('pointercancel', endSelect);
 
-  // Keys typed here (arrows on a slider) stay out of the game, which would walk the player.
-  backdrop.addEventListener('keydown', event => {
+  // Keys pressed while this is open (arrows on a slider) stay out of the game, which would walk the
+  // player. Heard at the document, since hiding or disabling the focused button drops focus out of here.
+  const onKey = (event: KeyboardEvent) => {
+    if (!backdrop.isConnected) { document.removeEventListener('keydown', onKey, true); return; }
     event.stopPropagation();
     if (event.key === 'Escape') { if (cropPanel.hidden) close(); else setCropping(false); }
-  });
+  };
+  document.addEventListener('keydown', onKey, true);
   const close = () => { cancelAnimationFrame(frame); backdrop.remove(); };
   backdrop.addEventListener('input', event => {
     const input = (event.target as HTMLInputElement);
@@ -679,9 +682,12 @@ async function openPicture(file: File): Promise<void> {
     }
     retrace();
   });
+  // Only a press that began on the backdrop closes: text dragged past the edge is released on it too.
+  let pressedBackdrop = false;
+  backdrop.addEventListener('pointerdown', event => { pressedBackdrop = event.target === backdrop; });
   backdrop.addEventListener('click', event => {
     const target = event.target as HTMLElement;
-    if (target === backdrop || target.closest('[data-carve-close]')) close();
+    if ((target === backdrop && pressedBackdrop) || target.closest('[data-carve-close]')) close();
   });
   edit.addEventListener('click', () => {
     if (carving) return;

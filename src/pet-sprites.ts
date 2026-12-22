@@ -40,15 +40,6 @@ interface AssetManifest {
 }
 
 /**
- * Game build 1019 gave each atlas a 1x and a 2x variant and started listing them as objects rather
- * than bare paths, which threw inside the manifest walk and left every sprite missing.
- *
- * The variants hold the same frames at different sizes, so exactly one of them is wanted: the
- * largest. Taking the 1x pack would halve every sprite and leave it to be blown back up on display,
- * and taking both would decode a whole second copy of the atlas to throw away. A build that offers
- * only one variant, as everything before 1019 did, simply has one to choose from.
- */
-/**
  * This loader runs in the page as a bundle of its own, so it cannot share the companion's
  * diagnostics module; it hands its warnings over through the page, where the companion listens.
  */
@@ -71,6 +62,15 @@ function fileName(url: string): string {
   return url.split(/[?#]/)[0].split('/').pop() || url;
 }
 
+/**
+ * Game build 1019 gave each atlas a 1x and a 2x variant and started listing them as objects rather
+ * than bare paths, which threw inside the manifest walk and left every sprite missing.
+ *
+ * The variants hold the same frames at different sizes, so exactly one of them is wanted: the
+ * largest. Taking the 1x pack would halve every sprite and leave it to be blown back up on display,
+ * and taking both would decode a whole second copy of the atlas to throw away. A build that offers
+ * only one variant, as everything before 1019 did, simply has one to choose from.
+ */
 function bestSource(sources: ManifestSource[]): string {
   let best = '';
   let bestResolution = -Infinity;
@@ -84,7 +84,6 @@ function bestSource(sources: ManifestSource[]): string {
   }
   return best;
 }
-
 
 const DECOR_IDS = Object.keys(__DECOR_CATALOG__);
 
@@ -274,9 +273,10 @@ async function assetSources(assetsBase: string): Promise<AssetSources> {
     let response: Response | null = null;
     let manifestName = '';
     for (const { name, url } of manifestCandidates(assetsBase)) {
-      response = await fetch(url);
-      if (response.ok) { manifestName = name; break; }
-      tried.push(`${name} answered ${response.status}`);
+      // A request that fails outright moves on to the next name, as a missing file does.
+      response = await fetch(url).catch(error => { tried.push(`${name} failed: ${error}`); return null; });
+      if (response?.ok) { manifestName = name; break; }
+      if (response) tried.push(`${name} answered ${response.status}`);
     }
     if (!response?.ok) return { atlasPaths: [], petRive: [], problem: tried.join(', ') };
     const manifest = await response.json() as AssetManifest;

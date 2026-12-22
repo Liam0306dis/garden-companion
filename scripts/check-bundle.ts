@@ -66,6 +66,9 @@ const HOOK_MARKERS: ReadonlyArray<[marker: string, usedBy: string]> = [
   ['publishStage(', 'the real day stage kept for the weather tooltip'],
   ['childView', 'overview focus (tile plants)'],
   ['getCropVisuals(', 'overview focus (crops)'],
+  ['groundAnchors', 'Fishing and Garden Defence (hiding plant shadows)'],
+  ['backAnchor', 'Fishing and Garden Defence (hiding the back crops of patch plants)'],
+  ['edgeViewsBySlot', 'the planner, Fishing and Garden Defence (edge decor)'],
   ['groundPoolHandoffs', "Glow (the lighting system's lights)"],
   ['drawnByDay', "Glow (a light's glow sprites)"],
   ['lateDraw(', 'night lights under a previewed or locked time of day'],
@@ -188,8 +191,8 @@ export function typeLiteralPresent(source: string, type: string): boolean {
 
 export interface CheckResult { drift: string[]; warnings: string[]; ok: string[] }
 
-/** Files that copy the game's day/night cycle as `DAY_CYCLE` (minutes per stage). */
-const DAY_CYCLE_FILES = ['src/day-stage.ts', 'src/features/garden-planner.ts', 'src/features/sky.ts'];
+/** The file that copies the game's day/night cycle as `DAY_CYCLE` (minutes per stage). */
+const DAY_CYCLE_FILE = 'src/day-stage.ts';
 
 /**
  * The game's day/night cycle, `X={day:N,sunset:N,midnight:N,sunrise:N},Y=Object.values(X)...` (the
@@ -218,15 +221,13 @@ function checkDayCycle(source: string, result: CheckResult): void {
     result.ok.push('no day/night cycle in this bundle (the Night alarm and planner Time row stay hidden)');
     return;
   }
-  for (const file of DAY_CYCLE_FILES) {
-    let text = '';
-    try { text = readFileSync(resolve(ROOT, file), 'utf8'); } catch { /* reported below */ }
-    const ours = sourceDayCycle(text);
-    if (!ours) { result.warnings.push(`could not read DAY_CYCLE from ${file}`); continue; }
-    const differs = Object.keys(live).some(stage => ours[stage] !== live[stage]);
-    if (differs) result.drift.push(`day/night cycle is ${show(live)} minutes, ${file} DAY_CYCLE has ${show(ours)} - update it`);
-    else result.ok.push(`day/night cycle (${show(live)}) matches ${file}`);
-  }
+  let text = '';
+  try { text = readFileSync(resolve(ROOT, DAY_CYCLE_FILE), 'utf8'); } catch { /* reported below */ }
+  const ours = sourceDayCycle(text);
+  if (!ours) { result.warnings.push(`could not read DAY_CYCLE from ${DAY_CYCLE_FILE}`); return; }
+  const differs = Object.keys(live).some(stage => ours[stage] !== live[stage]);
+  if (differs) result.drift.push(`day/night cycle is ${show(live)} minutes, ${DAY_CYCLE_FILE} DAY_CYCLE has ${show(ours)} - update it`);
+  else result.ok.push(`day/night cycle (${show(live)}) matches ${DAY_CYCLE_FILE}`);
 }
 
 export async function checkSnapshot(snapshot: Snapshot, sent: SentCommands): Promise<CheckResult> {

@@ -436,7 +436,6 @@ export function initCompanion(): void {
     renderPanel();
   }
 
-
   function openPanel(tab = activeTab) {
     // Sprite decoding is held back until the game is idle, so opening a panel is the cue that the
     // artwork is now wanted more than the wait is. The panel shows shop, emblem and mutation icons,

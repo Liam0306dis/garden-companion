@@ -208,11 +208,6 @@ const foodSlots: Array<{ species: string; food: string } | null> = [null, null, 
 
 const CALCULATOR_TABS = [['dust', 'Dust'], ['value', 'Crop Value'], ['food', 'Food'], ['granter', 'Granters'], ['xp', 'XP']];
 
-/**
- * Crop value, following the game exactly: a crop's colour mutation multiplies, and every other
- * mutation adds its own multiplier less one on top. That reproduces the combination table the game
- * shows, and keeps working for mutations added after this was written.
- */
 /** Each extra player in the room is worth ten percent, and the game caps the whole bonus at double. */
 const FRIEND_STEP = .1;
 const FRIEND_CAP = 2;
@@ -243,7 +238,12 @@ function friendMultiplier(friends: number): number {
 
 interface CropValue { base: number; scale: number; maxScale: number; weight: number; sizePercent: number; mutation: number; friend: number; each: number; total: number }
 
-/** Size, weight and value are all the numbers the game itself prints on a crop's card. */
+/**
+ * Crop value, following the game exactly: a crop's colour mutation multiplies, and every other
+ * mutation adds its own multiplier less one on top. That reproduces the combination table the game
+ * shows, and keeps working for mutations added after this was written.
+ * Size, weight and value are all the numbers the game itself prints on a crop's card.
+ */
 function cropValueFor(species: string, sizeFraction: number, selected: string[], friends: number): CropValue {
   const crop = cropCatalog(species);
   const base = Number(crop?.baseSellPrice) || 0;
@@ -316,11 +316,11 @@ export function setDustSelection(petIds: string[]): void {
   for (const petId of petIds) dustSelection.add(petId);
 }
 
-/** Switching ability drops any hand-set Strengths, since they described the previous ability. */
 export function setGranterCrystal(on: boolean): void {
   granterCrystal = on;
 }
 
+/** Switching ability drops any hand-set Strengths, since they described the previous ability. */
 export function selectGranterAbility(ability: string): void {
   granterAbility = ability;
   granterStrengths[0] = granterStrengths[1] = granterStrengths[2] = null;

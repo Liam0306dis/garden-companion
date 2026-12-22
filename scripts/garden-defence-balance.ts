@@ -24,7 +24,7 @@ interface Skill {
   walls: boolean;
   bombs: boolean;
   mines: boolean;
-  pines: boolean;
+  auras: boolean;
   /** Buys the better shooters, rather than only the cheapest. */
   upgrades: boolean;
 }
@@ -32,15 +32,15 @@ interface Skill {
 const SKILLS: Skill[] = [
   {
     name: 'good', reaction: .8, pickup: .92, pickupDelay: 1.2, sunflowersPerLane: 2,
-    shooterPlan: [[1, 1], [8, 2], [14, 3], [18, 4]], walls: true, bombs: true, mines: true, pines: true, upgrades: true,
+    shooterPlan: [[1, 1], [8, 2], [14, 3], [18, 4]], walls: true, bombs: true, mines: true, auras: true, upgrades: true,
   },
   {
     name: 'casual', reaction: 1.6, pickup: .75, pickupDelay: 2.5, sunflowersPerLane: 1.4,
-    shooterPlan: [[1, 1], [10, 2], [16, 3]], walls: true, bombs: false, mines: false, pines: false, upgrades: true,
+    shooterPlan: [[1, 1], [10, 2], [16, 3]], walls: true, bombs: false, mines: false, auras: false, upgrades: true,
   },
   {
     name: 'careless', reaction: 2.5, pickup: .55, pickupDelay: 4, sunflowersPerLane: 1,
-    shooterPlan: [[3, 1], [12, 2]], walls: false, bombs: false, mines: false, pines: false, upgrades: false,
+    shooterPlan: [[3, 1], [12, 2]], walls: false, bombs: false, mines: false, auras: false, upgrades: false,
   },
 ];
 
@@ -56,7 +56,7 @@ function mulberry32(seed: number): () => number {
 
 function dps(def: PlantDef): number {
   if (def.kind !== 'shooter') return 0;
-  return (def.damage ?? 0) / (def.interval ?? 1) * (def.spread ? 1 : 1) * (1 + (def.splash ?? 0) * .6) * (1 + ((def.pierce ?? 1) - 1) * .3);
+  return (def.damage ?? 0) / (def.interval ?? 1) * (1 + (def.splash ?? 0) * .6) * (1 + ((def.pierce ?? 1) - 1) * .3);
 }
 
 function play(skill: Skill, seed: number): { won: boolean; wave: number } {
@@ -151,7 +151,7 @@ function play(skill: Skill, seed: number): { won: boolean; wave: number } {
       }
     }
     // Extras once the basics are in.
-    if (skill.pines && board.wave >= 10) {
+    if (skill.auras && board.wave >= 10) {
       const lane = lanes.find(candidate => count(candidate, 'aura') === 0 && count(candidate, 'shooter') >= 2);
       if (lane !== undefined && ready('Gentian') && afford('Gentian', 100) && tryPlant('Gentian', lane, 1, 6)) return;
     }

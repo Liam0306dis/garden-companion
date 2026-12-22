@@ -85,11 +85,7 @@ const badThresholds = Object.entries(catalogs.eggs).flatMap(([egg, { pityThresho
 if (badThresholds.length) throw new Error(`Egg pity thresholds look misread: ${badThresholds.join(', ')}`);
 
 /**
- * > garden-companion@0.8.77 build
-> tsx scripts/build.ts --no-sprites
-No captured game bundle in bundles/ - pulling the live one first...
-.....
-Built dist/garden-companion.user.js from bundle-1260-20260924 (1,522,638 characters, 88 abilities, 29 pets, 69 plants, 11 eggs, 82 ability colours, 11 mutations, 60 decor) ships the script without the sprite pipeline: no 485KB WASM
+ * `npm run build -- --no-sprites` ships the script without the sprite pipeline: no 485KB WASM
  * transcoder, no atlas decoding. Only useful for measuring what the sprite loader actually costs
  * on a cold load - the resulting build has no pet, crop or decor artwork.
  */

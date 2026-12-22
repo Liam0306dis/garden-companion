@@ -36,8 +36,22 @@ export const TEAM_CYCLE_KEYS = [
 ] as const;
 
 let activeCapture: (() => void) | null = null;
+
+const TEXT_FIELDS = 'textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])';
+
+/**
+ * The game reads movement and hotkeys from window in the bubble phase, so typing in one of our own
+ * fields is stopped at the document. Key releases still pass, or a key held on the way into a field
+ * would stay down in the game.
+ */
+function keepTypingOutOfGame(event: Event): void {
+  const target = event.target as Element | null;
+  if (target?.matches?.(TEXT_FIELDS) && target.closest('[id^="gc-"]')) event.stopPropagation();
+}
+
 export function initKeybinds(): void {
   installShortcutListener();
+  for (const type of ['keydown', 'keypress']) document.addEventListener(type, keepTypingOutOfGame);
 }
 
 function refreshVisibleKeybindInputs(): void {
@@ -168,8 +182,6 @@ export function cyclePetTeam(step: number): void {
   toast(`Switching to ${next.name}.`, 'success');
   applyPetTeam(next.id);
 }
-
-
 
 export function renderKeybinds() {
   const shortcutRow = (label: string, attribute: string, value: string) => `<label class="gc-shortcut-row"><b>${escapeHtml(label)}</b><input readonly ${attribute} value="${escapeHtml(value)}" placeholder="Click, then press keys"></label>`;

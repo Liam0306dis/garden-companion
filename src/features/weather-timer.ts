@@ -90,7 +90,7 @@ const LUNAR_SLOTS = [0, 48, 96, 144, 192, 240];
 const LUNAR_WEATHER = new Set(['Dawn', 'AmberMoon']);
 
 /**
- * Three weathers open a shop for as long as they last, and the game reads that shop's restock
+ * These weathers open a shop for as long as they last, and the game reads that shop's restock
  * counter as the time until it closes - its own atom for it is named snowShopClosesSeconds. So for
  * these the game is already telling us exactly how long is left, however late we arrived.
  */
@@ -125,9 +125,9 @@ function nextBoundaryMs(now: number): number {
  * What is left, and how sure we are of it.
  *
  * The server's window comes first, then the shop counter where there is one, since both are the
- * game's own answer rather than ours. Then a change we watched. Then Amber Moon, which keeps to fixed slots so its start is known
- * outright. That leaves only Rain, which has no shop and is scheduled at random, so all that can be
- * said is that it began on one of the last two five minute slots - a five minute window rather than
+ * game's own answer rather than ours. Then a change we watched. Then the lunar weathers, which keep to
+ * fixed slots so their start is known outright. Anything else is scheduled at random, so all that can
+ * be said is that it began on one of the last two five minute slots - a five minute window rather than
  * a single number.
  */
 function remaining(now: number): { low: number; high: number } {
@@ -148,16 +148,16 @@ function remaining(now: number): { low: number; high: number } {
       return { low: left, high: left };
     }
   }
-  // Rain has no shop of its own, but the ordinary shops restock on the same five minute slot the
-  // weather is scheduled in, so their countdown is where the next boundary falls - asked for rather
-  // than assumed from the clock. Rain ends on that boundary or the one after it.
+  // The ordinary shops restock on the same five minute slot the weather is scheduled in, so their
+  // countdown is where the next boundary falls - asked for rather than assumed from the clock. The
+  // weather ends on that boundary or the one after it.
   const toBoundary = nextBoundaryMs(now);
   return { low: toBoundary, high: toBoundary + SLOT_MS };
 }
 
 /**
- * How long the running weather has left. Rain is scheduled at random and has no shop counter, so
- * when it started before we arrived the answer is a pair of possible ends rather than one.
+ * How long the running weather has left. Without the server's window or a shop counter to go by, when
+ * it started before we arrived the answer is a pair of possible ends rather than one.
  */
 export function weatherRemainingText(): string {
   const { low, high } = remaining(serverNow());

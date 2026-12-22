@@ -3,6 +3,7 @@ import { slotIsMaxSize } from '../crop-size.js';
 import { createTicker } from '../ticker.js';
 import { quinoaEngine } from '../quinoa-engine.js';
 import type { OverviewRuntimeState } from './garden-overview.js';
+import { serverNow } from '../server-clock.js';
 import { freeName, sharedValue } from '../storage.js';
 
 /**
@@ -331,7 +332,7 @@ export function installPlantFocus(
       return;
     }
     const seen = new Set<any>();
-    const now = Date.now();
+    const now = serverNow();
     views.forEach((view: any, globalIndex: number) => {
       const dirt = typeof dirtMap.get === 'function' ? dirtMap.get(globalIndex) : dirtMap[globalIndex];
       const tile = view?.tileObject;

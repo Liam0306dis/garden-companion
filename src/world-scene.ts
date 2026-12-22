@@ -225,9 +225,16 @@ export function createWorldScene(config: WorldSceneConfig): WorldScene {
       if (node && !node.destroyed) hideNode(node, hiddenTiles);
       // Bundle 1465 moved ground marks (plant and decor shadows) and mutation decals into per-tile
       // ground anchors on the AboveGround layer, outside the tile's own display object.
-      for (const anchor of view?.groundAnchors?.values?.() ?? []) {
+      // Patch plants (clover and the like) keep their back row of crops in an anchor of its own too.
+      for (const anchor of [...(view?.groundAnchors?.values?.() ?? []), view?.backAnchor]) {
         if (anchor && !anchor.destroyed) hideNode(anchor, hiddenTiles);
       }
+    }
+    // Lanterns, string lights and windchimes hang between tiles, in views of their own.
+    const slotIndex = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
+    for (const edge of geometry.system.edgeViewsBySlot?.get?.(slotIndex)?.values?.() ?? []) {
+      const node = edge?.displayObject;
+      if (node && !node.destroyed) hideNode(node, hiddenTiles);
     }
   }
 

@@ -231,14 +231,14 @@ function describeElement(element: Element): string {
   return `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}${classes}`;
 }
 
+/** Set once there is a status to keep current, so a player who never uses the buttons gets no line. */
+let dockNoted = false;
+
 /**
  * Why the buttons are hidden, kept on the diagnostics tab. They give way to the game's own controls
  * often and on purpose, so this is a plain status rather than a problem; it is there so a report from
  * someone whose buttons keep vanishing says which check took them away.
  */
-/** Set once there is a status to keep current, so a player who never uses the buttons gets no line. */
-let dockNoted = false;
-
 function noteDockState(state: string): void {
   dockNoted = true;
   setCheck('Pet food buttons', 'ok', state);
@@ -308,7 +308,6 @@ export function positionPetFood(): void {
   options.style.top = `${Math.round(last.centerY + last.height / 2 + gap)}px`;
   options.style.minWidth = `${size}px`;
 }
-
 
 export function renderPetFoodTab() {
   const produce = feedableProduce();

@@ -149,7 +149,7 @@ function computeCelestialPlan(cells: PlanCell[], side: FarmSide, goal: Celestial
   if (!offSide && plants.length) {
     const met = coverage(currentTypes, rows, columns, goal);
     if (met.every((ok, index) => ok || !currentTypes[index])) {
-      tiles.forEach((cell, index) => {
+      tiles.forEach(cell => {
         const species = celestialOn(cell.tile);
         if (!species) return;
         empty.plan.set(cell.local, species);

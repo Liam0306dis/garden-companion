@@ -1,3 +1,13 @@
+1.0.29
+- Weather alarm countdown keeps ticking
+- Typing in a search box no longer moves your character
+- Overview alarms no longer fire when tracked crops are removed
+- Garden Defence saves your best wave as you play
+- Dragging text out of a dialog no longer closes it
+- Escape always closes the pumpkin carving window
+- Pet team move buttons work again after a failed move
+- Clover and other patch crops no longer show through Fishing and Garden Defence
+
 1.0.28
 - Claim rewards no longer wrongly skips rewards as having no room
 

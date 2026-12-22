@@ -322,8 +322,6 @@ function render(): void {
   applyPlantSearch(body);
   const searchInput = body.querySelector<HTMLInputElement>('[data-cleanser-search]');
   if (searchInput) {
-    // The game reads movement and hotkeys from window, so typing a search must not reach it.
-    for (const type of ['keydown', 'keyup', 'keypress'] as const) searchInput.addEventListener(type, event => event.stopPropagation());
     searchInput.addEventListener('input', () => {
       plantSearch = searchInput.value;
       applyPlantSearch(body);
