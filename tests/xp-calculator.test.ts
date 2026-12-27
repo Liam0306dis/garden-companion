@@ -20,5 +20,5 @@ test('boosters that ignore weather are offered alongside the weather ones', () =
   const host = document.createElement('div');
   host.innerHTML = renderCalculators();
   const options = [...host.querySelectorAll<HTMLOptionElement>('[data-xp-booster] option')].map(option => option.value);
-  assert.ok(options.includes('PetXpBoostII'), options.join());
+  for (const ability of ['PetXpBoostII', 'SnowyPetXpBoost', 'SnowyPetXpBoostII', 'ThunderXpBoost']) assert.ok(options.includes(ability), options.join());
 });

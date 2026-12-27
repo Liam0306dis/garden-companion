@@ -4,7 +4,7 @@ import { mock, test } from 'node:test';
 import { noteGameSocket } from '../src/game-connection.js';
 import {
   abilityXpPerHour, allActivePetsStarving, ensureToolReady, formatEstimate, freeInventorySlots, heldToolCount, holdTool, hungerSecondsRemaining, nightStrengthBonus, petIsStarving,
-  petMetrics, teamXpPerHour, teamXpPerHourAveraged, toolIsHeld,
+  petMetrics, secondsToLevel, teamXpPerHour, teamXpPerHourAveraged, toolIsHeld,
 } from '../src/pets.js';
 import { state } from '../src/state.js';
 import type { Pet, PlayerSlot } from '../src/types.js';
@@ -119,6 +119,12 @@ test('an XP ability rolls every second, not once a minute', () => {
   // each worth 1400 x 1.1 - the ~40 procs a moon players see.
   const perMoon = abilityXpPerHour(110, 90, 1400) / 6;
   assert.ok(Math.abs(perMoon - 44.3 * 1540) < 1500, String(perMoon));
+});
+
+test('levelling runs at the live rate until the weather ends, then at the average', () => {
+  assert.equal(secondsToLevel(1000, 36_000, 3600, 600), 100);
+  assert.equal(secondsToLevel(7000, 36_000, 3600, 600), 600 + 1000);
+  assert.equal(secondsToLevel(1000, 36_000, 3600, 0), 1000);
 });
 
 test('a nocturnal pet gains the strength of the night stage', () => {

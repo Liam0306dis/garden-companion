@@ -155,6 +155,11 @@ function remaining(now: number): { low: number; high: number } {
   return { low: toBoundary, high: toBoundary + SLOT_MS };
 }
 
+/** Milliseconds the running weather has left, the nearer end when it is not known outright; 0 in clear skies. */
+export function weatherMsLeft(): number {
+  return currentWeather() ? remaining(serverNow()).low : 0;
+}
+
 /**
  * How long the running weather has left. Without the server's window or a shop counter to go by, when
  * it started before we arrived the answer is a pair of possible ends rather than one.

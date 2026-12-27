@@ -1,3 +1,8 @@
+1.0.30
+- XP calculator: Snow XP Boost I and II and Thunder XP Boost
+- Active pets: time to max STR counts weather XP boosts while their weather runs
+- Active pets: Snow abilities say they need Snow, not Frost
+
 1.0.29
 - Weather alarm countdown keeps ticking
 - Typing in a search box no longer moves your character

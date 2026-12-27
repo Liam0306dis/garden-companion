@@ -472,7 +472,7 @@ export function teamXpPerHour(pets: Pet[]): number {
  * every stage, a nocturnal one at each stage's night strength, and a lunar one (Dawn, Amber Moon) for
  * its share of the sunrise those events fill, with sunrise's strength. Hydro weather (Rain, Frost,
  * Thunderstorm) comes when the server says, with no schedule to average over, so its boosts are left
- * out and the estimate errs long.
+ * out here and only counted while it runs (secondsToLevel).
  */
 export function teamXpPerHourAveraged(pets: Pet[]): number {
   let total = 3600;
@@ -490,6 +490,15 @@ export function teamXpPerHourAveraged(pets: Pet[]): number {
     }
   }
   return total * crystalXpRateMultiplier();
+}
+
+/**
+ * How long earning `xp` takes: at the rate this minute until the running weather ends, then at the
+ * day's average. So a Snow, Thunder, Dawn or Amber XP boost counts in full while its weather is up.
+ */
+export function secondsToLevel(xp: number, rateNow: number, averageRate: number, weatherSeconds: number): number {
+  const duringWeather = rateNow * weatherSeconds / 3600;
+  return xp <= duringWeather ? xp / rateNow * 3600 : weatherSeconds + (xp - duringWeather) / averageRate * 3600;
 }
 
 export function formatEstimate(seconds: number): string {

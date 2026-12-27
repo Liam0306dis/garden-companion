@@ -4,10 +4,10 @@ import { abilityEffectText } from '../ability-effect.js';
 import { showAlarmBanner, stopAlarm } from '../alarms.js';
 import { feature } from '../config.js';
 import { ABILITY_DETAILS, GRANTER_CHANCES, PASSIVE_REQUIRED_WEATHER, PET_CATALOG, PROC_RULES, STACKED_PASSIVE_BY_ABILITY, XP_PER_POTION } from '../constants.js';
-import { abilityActiveInWeather, activePets, allActivePetsStarving, formatEstimate, heldToolCount, hungerDisplay, petMetrics, petSprite, petSpriteSource, teamXpPerHour, teamXpPerHourAveraged } from '../pets.js';
+import { abilityActiveInWeather, activePets, allActivePetsStarving, formatEstimate, heldToolCount, hungerDisplay, petMetrics, petSprite, petSpriteSource, secondsToLevel, teamXpPerHour, teamXpPerHourAveraged } from '../pets.js';
 import { state } from '../state.js';
 import { escapeHtml, humanize, NUMBER_LOCALE } from '../utils.js';
-import { weatherLabel } from './weather-timer.js';
+import { weatherLabel, weatherMsLeft } from './weather-timer.js';
 
 /** The Active Pets tab, the whole-team hunger alarm and the ability-ready alarm. */
 
@@ -143,7 +143,7 @@ function combinedAbilityRows(pets: Pet[]): string {
     // A weather-gated proc does not fire outside its weather, so show that rather than a live rate
     // the ETA (which gates the same abilities) would disagree with.
     if (baseChance != null && !abilityActiveInWeather(ability)) {
-      chance = `<div class="gc-ability-rate"><b>--</b><small>needs ${escapeHtml(humanize(requiredWeather || ''))}</small></div>`;
+      chance = `<div class="gc-ability-rate"><b>--</b><small>needs ${escapeHtml(weatherLabel(requiredWeather))}</small></div>`;
     } else if (baseChance != null) {
       const tick = details?.trigger ? details.trigger === 'continuous' : proc?.tick !== false;
       if (tick) {
@@ -193,11 +193,12 @@ export function renderAbilities(): string {
   const active = state.slot?.data?.petSlots || [];
   const held = heldToolCount('XPPotion');
   const xpRate = teamXpPerHour(active);
-  // The rate this minute swings with the weather; how long levelling takes wants the day's average.
+  // The rate this minute only holds until the weather ends; past that, levelling wants the day's average.
   const levelRate = teamXpPerHourAveraged(active);
+  const weatherSeconds = weatherMsLeft() / 1000;
   const activeCards = active.map(pet => {
     const metrics = petMetrics(pet);
-    const maxText = metrics ? metrics.xpToMax > 0 ? `${formatEstimate(metrics.xpToMax / levelRate * 3600)} until max STR` : 'Max STR reached' : 'Strength estimate unavailable';
+    const maxText = metrics ? metrics.xpToMax > 0 ? `${formatEstimate(secondsToLevel(metrics.xpToMax, xpRate, levelRate, weatherSeconds))} until max STR` : 'Max STR reached' : 'Strength estimate unavailable';
     const potionsToMax = metrics?.xpToMax ? Math.ceil(metrics.xpToMax / XP_PER_POTION) : 0;
     const potionText = potionsToMax > 0 ? `${potionsToMax.toLocaleString(NUMBER_LOCALE)} XP potion${potionsToMax === 1 ? '' : 's'} to max` : '';
     // The button only appears when a potion is actually held, so it can never send a doomed request.

@@ -623,8 +623,9 @@ export function bindGranterRows(main: HTMLElement): void {
 /**
  * How long it takes to level a pet to its maximum Strength with one or two XP boosters on the team.
  *
- * A weather booster - Amber XP Boost (Red Fox) in Amber Moon, Dawn XP Boost (Ostrich) in Dawn - only
- * rolls while its weather runs, so for those the answer is a count of ten-minute events. The plain
+ * A weather booster - Amber XP Boost (Red Fox) in Amber Moon, Dawn XP Boost (Ostrich) in Dawn, Snow
+ * XP Boost (Snow Fox, Puffin) in Snow, Thunder XP Boost (Platypus) in a Thunderstorm - only rolls
+ * while its weather runs, so for those the answer is a count of ten-minute events. The plain
  * XP Boosts roll whatever the weather, so for those it is a stretch of active play instead. The
  * pet's own 1 XP a second is counted alongside either way. These are averages: the boosts are
  * rolls, so a real run lands either side of them.
@@ -632,11 +633,14 @@ export function bindGranterRows(main: HTMLElement): void {
 const XP_BOOSTER_OPTIONS: Array<{ ability: string; weather?: string }> = ([
   { ability: 'AmberXpBoost', weather: 'AmberMoon' },
   { ability: 'DawnXpBoost', weather: 'Dawn' },
+  { ability: 'SnowyPetXpBoost', weather: 'Frost' },
+  { ability: 'SnowyPetXpBoostII', weather: 'Frost' },
+  { ability: 'ThunderXpBoost', weather: 'Thunderstorm' },
   { ability: 'PetXpBoost' },
   { ability: 'PetXpBoostII' },
   { ability: 'PetXpBoostIII' },
 ] as Array<{ ability: string; weather?: string }>).filter(option => ABILITY_DETAILS[option.ability] && !UNREACHABLE_ABILITIES.has(option.ability));
-/** Both weathers run ten minutes. */
+/** Every weather runs ten minutes. */
 const XP_EVENT_SECONDS = 600;
 const XP_BOOSTERS = 2;
 const XP_CUSTOM = 'custom';
@@ -808,7 +812,7 @@ function renderXpCalculator(): string {
 <label class="gc-xp-field"><span>Booster ability</span><select class="gc-calc-select" data-xp-booster>${boosters}</select></label>
 <label class="gc-xp-field"><span>Pet to level</span><select class="gc-calc-select" data-xp-target>${targets}</select></label>${custom}
 <div class="gc-xp-field"><span>Boosters</span><div class="gc-granter-list">${xpBoosterRows()}</div></div>
-<small class="gc-xp-foot">Amber XP Boost (Red Fox) and Dawn XP Boost (Ostrich) only roll in their weather, so they are counted in events. Lunar events fill sunrise, so a nocturnal booster rolls them +${NIGHT_STRENGTH_BONUS[LUNAR_STAGE]} Strength. XP Boost rolls any time, so it is counted in hours.</small>
+<small class="gc-xp-foot">Amber (Red Fox), Dawn (Ostrich), Snow (Snow Fox, Puffin) and Thunder (Platypus) XP Boosts only roll in their weather, so they are counted in events. Lunar events fill sunrise, so a nocturnal booster rolls them +${NIGHT_STRENGTH_BONUS[LUNAR_STAGE]} Strength. XP Boost rolls any time, so it is counted in hours.</small>
 </div><div class="gc-xp-result" data-xp-results>${xpResults()}</div></section>`;
 }
 
