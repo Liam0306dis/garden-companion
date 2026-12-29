@@ -154,7 +154,7 @@ export const ITEM_KEYS = ['species', 'eggId', 'toolId', 'decorId'] as const;
 
 export const GRANTER_CHANCES: Record<string, number> = {
   RainbowGranter: .72, GoldGranter: .72, AmberlitGranter: 2, DawnlitGranter: 4, FrostGranter: 6,
-  ThunderstruckGranter: 5, SnowGranter: 8, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostII: .4, ProduceScaleBoostIII: .5,
+  ThunderstruckGranter: 5, SnowGranter: 8, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostII: .4,
 };
 
 export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect: (strength: number) => string }> = {

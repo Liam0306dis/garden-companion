@@ -872,7 +872,7 @@ export function initGardenPlanner(): void {
   let stroke = new Set<string>();
 
   function mayDiscard(): boolean {
-    return !unsaved || confirm('Replace the current plan? Your unsaved changes will be lost.');
+    return !unsaved || confirm('Discard this plan? Your unsaved changes will be lost.');
   }
 
   /**
@@ -1026,7 +1026,8 @@ export function initGardenPlanner(): void {
     if (localIndex === null) return;
     if (planner.erasing) {
       if (planner.tiles.has(localIndex)) erase(localIndex);
-    } else if (!stroke.has(localIndex)) {
+    } else if (!stroke.has(localIndex) || (planner.mode === 'decor' && planner.tiles.get(localIndex)?.decorId !== planner.decorId)) {
+      // The second half lets a one-of-a-kind decor be dragged back onto a tile it has already left.
       stroke.add(localIndex);
       // Dragging lays out an area rather than filling one tile, so each tile it crosses gets a
       // whole patch. Building one crop at a time is what clicking a single tile is for.
@@ -1128,7 +1129,7 @@ export function initGardenPlanner(): void {
   }
 
   function close(): void {
-    if (!planner.open) return;
+    if (!planner.open || !mayDiscard()) return;
     planner.open = false;
     backstop.stop();
     // Back to the real weather and time. The draw wrapper stays installed but passes straight through now.

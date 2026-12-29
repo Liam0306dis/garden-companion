@@ -492,12 +492,10 @@ function calculateStats(
     const value = Number(ABILITY_DETAILS[ability]?.baseParameters?.sizeIncrease);
     return Number.isFinite(value) && value > 0 ? value : fallback;
   };
-  // Max Size pools Crop Size Boost II and III with Snowy Crop Size Boost (only while it snows). They
-  // grow a crop by different amounts, so the proc count uses their gains averaged by how often each fires.
-  const { ProduceScaleBoostII, ProduceScaleBoostIII } = GRANTER_CHANCES;
-  const maxSources = procSources({ ProduceScaleBoostII, 'Crop Size Boost II': ProduceScaleBoostII, ProduceScaleBoostIII, SnowyCropSizeBoost: 1.2 });
-  const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8)
-    : ability === 'ProduceScaleBoostIII' ? sizeIncreaseOf(ability, 9) : sizeIncreaseOf('ProduceScaleBoostII', 7);
+  // Max Size pools Crop Size Boost II with Snowy Crop Size Boost (only while it snows). They grow a
+  // crop by different amounts, so the proc count uses their gains averaged by how often each fires.
+  const maxSources = procSources({ ProduceScaleBoostII: GRANTER_CHANCES.ProduceScaleBoostII, 'Crop Size Boost II': GRANTER_CHANCES.ProduceScaleBoostII, SnowyCropSizeBoost: 1.2 });
+  const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8) : sizeIncreaseOf('ProduceScaleBoostII', 7);
   const maxRate = maxSources.reduce((sum, source) => sum + source.perSecond, 0);
   const maxIncrease = maxRate > 0
     ? maxSources.reduce((sum, source) => sum + source.perSecond * increaseOf(source.ability), 0) / maxRate

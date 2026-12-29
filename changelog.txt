@@ -6,7 +6,6 @@
 - Plant swaps no longer say they worked when they did not
 - Garden Defence: endless waves send every pest, and Restart asks first
 - Nocturnal pets' night strength counts in every estimate
-- Overview: Max Size counts Crop Size Boost III
 - Calculators count eggs growing in your garden
 - Planner: dragging repaints matching tiles, and it asks before losing changes
 - Settings changed in two tabs no longer overwrite each other

@@ -819,12 +819,12 @@ export function initPlantDragMove(): void {
         try {
             if (!hasPlanterPot(potsNeeded) && !await ensureToolReady('PlanterPot', potsNeeded, slotsNeeded)) {
                 throw new Error(swap
-                    ? 'A swap needs two Planter Pots - add another to your inventory or Tool Shack.'
-                    : 'No Planter Pot could be taken from the Tool Shack. Make room in your inventory.');
+                    ? 'A swap needs two Planter Pots - add another to your inventory or Tool Shack'
+                    : 'No Planter Pot could be taken from the Tool Shack. Make room in your inventory');
             }
             if (freeInventorySlots() < slotsNeeded) {
                 throw new Error(swap
-                    ? 'A swap needs two free inventory slots for the plants it lifts.'
+                    ? 'A swap needs two free inventory slots for the plants it lifts'
                     : 'Your inventory is full, so the plant has nowhere to go');
             }
 
