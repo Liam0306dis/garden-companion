@@ -211,8 +211,8 @@ function withoutCovered(found: Subject[]): Subject[] {
     && (other.variants.length > subject.variants.length || otherIndex < index)));
 }
 
-function variantChip(variant: string): string {
-  const label = variant === 'Max Weight' ? 'Max Size' : MUTATION_CATALOG[variant]?.name || variant;
+function variantChip(variant: string, journal: Subject['journal']): string {
+  const label = variant === 'Max Weight' ? journal === 'pets' ? 'Max Strength' : 'Max Size' : MUTATION_CATALOG[variant]?.name || variant;
   const icon = mutationSprite(variant);
   return `<span class="gc-cleanser-mutation" title="${escapeHtml(label)}">${icon ? `<img src="${escapeHtml(icon)}" alt="">` : ''}${escapeHtml(label)}</span>`;
 }
@@ -416,7 +416,7 @@ function render(root: HTMLElement): void {
   if (collapsed) { body.innerHTML = ''; return; }
   body.innerHTML = current.map((subject, index) => `<div class="gc-journal-logger-row">
 ${subject.sprite}<span class="gc-journal-logger-name"><b>${escapeHtml(subject.name)}</b><small>${escapeHtml(subject.where)}</small></span>
-<span class="gc-cleanser-mutations">${subject.variants.map(variantChip).join('')}</span>
+<span class="gc-cleanser-mutations">${subject.variants.map(variant => variantChip(variant, subject.journal)).join('')}</span>
 <button data-journal-log="${index}" ${pending.has(subject.key) ? 'disabled' : ''}>${pending.has(subject.key) ? 'Logging' : 'Log'}</button></div>`).join('');
   body.querySelectorAll<HTMLButtonElement>('[data-journal-log]').forEach(button => button.onclick = () => {
     const subject = current[Number(button.dataset.journalLog)];

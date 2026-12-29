@@ -75,7 +75,7 @@ function commandTileIndex(value: string): string | number {
   return Number.isInteger(number) && String(number) === value ? number : value;
 }
 
-/** Every mature, unpreserved crop, whatever is selected. */
+/** Every unpreserved crop, whatever is selected, once a plant that regrows is mature. */
 function cropRows(): CleanserRow[] {
   const rows: CleanserRow[] = [];
   for (const [tileIndex, tile] of Object.entries(state.slot?.data?.garden?.tileObjects || {})) {

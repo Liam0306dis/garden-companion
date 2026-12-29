@@ -4,7 +4,7 @@ import { currentWeather } from './features/weather-timer.js';
 import { GAME_INTERFACES, openGameInterface, type GameInterface } from './game-atoms.js';
 import { page } from './page.js';
 import { panelActions } from './panel-actions.js';
-import { comboFromEvent, overviewShortcut, setOverviewShortcut } from './key-combo.js';
+import { comboFromEvent, comboLabel, overviewShortcut, setOverviewShortcut } from './key-combo.js';
 import { toast } from './toast.js';
 import { escapeHtml } from './utils.js';
 
@@ -56,13 +56,13 @@ export function initKeybinds(): void {
 
 function refreshVisibleKeybindInputs(): void {
   document.querySelectorAll<HTMLInputElement>('#gc-panel [data-team-key]').forEach(field => {
-    field.value = config.teamKeybinds[field.dataset.teamKey!] || '';
+    field.value = comboLabel(config.teamKeybinds[field.dataset.teamKey!]);
   });
   document.querySelectorAll<HTMLInputElement>('#gc-panel [data-interface-key]').forEach(field => {
-    field.value = config.interfaceKeybinds[field.dataset.interfaceKey!] || '';
+    field.value = comboLabel(config.interfaceKeybinds[field.dataset.interfaceKey!]);
   });
   document.querySelectorAll<HTMLInputElement>('#gc-panel [data-overview-key]').forEach(field => {
-    field.value = overviewShortcut();
+    field.value = comboLabel(overviewShortcut());
   });
 }
 export function claimKeybind(owner: string, combo: string): void {
@@ -101,7 +101,7 @@ export function claimKeybind(owner: string, combo: string): void {
 
 export function isTyping() {
   const element = document.activeElement;
-  return Boolean(element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || (element as HTMLElement).isContentEditable));
+  return Boolean(element && (element.matches(`${TEXT_FIELDS},select`) || (element as HTMLElement).isContentEditable));
 }
 
 function installShortcutListener(): void {
@@ -184,7 +184,7 @@ export function cyclePetTeam(step: number): void {
 }
 
 export function renderKeybinds() {
-  const shortcutRow = (label: string, attribute: string, value: string) => `<label class="gc-shortcut-row"><b>${escapeHtml(label)}</b><input readonly ${attribute} value="${escapeHtml(value)}" placeholder="Click, then press keys"></label>`;
+  const shortcutRow = (label: string, attribute: string, value: string) => `<label class="gc-shortcut-row"><b>${escapeHtml(label)}</b><input readonly ${attribute} value="${escapeHtml(comboLabel(value))}" placeholder="Click, then press keys"></label>`;
   const interfaces = [
     shortcutRow('Garden Companion', 'data-interface-key="companionPanel"', config.interfaceKeybinds.companionPanel || ''),
     shortcutRow('Garden Overview', 'data-overview-key', overviewShortcut()),

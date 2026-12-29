@@ -157,7 +157,7 @@ export function procOutcome(ability: string, data: Record<string, unknown>): str
     const saved = `${formatReduction(data.secondsReduced)} reduced`;
     return data.numPlantsAffected != null ? `${countLabel(Number(data.numPlantsAffected), 'plant')} ${ARROW} ${saved}` : saved;
   }
-  if (data.numPlantsAffected != null) return `${Number(data.numPlantsAffected).toLocaleString(NUMBER_LOCALE)} plants`;
+  if (data.numPlantsAffected != null) return countLabel(Number(data.numPlantsAffected), 'plant');
   if (data.hungerRestoreAmount != null) return `${Number(data.hungerRestoreAmount).toLocaleString(NUMBER_LOCALE)} hunger`;
   if (data.sellPrice != null) return `${Number(data.sellPrice).toLocaleString(NUMBER_LOCALE)} coins`;
   if (data.strengthIncrease != null) return `+${Number(data.strengthIncrease).toLocaleString(NUMBER_LOCALE)} STR`;

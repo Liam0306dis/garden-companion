@@ -9,7 +9,7 @@ import { produceSprite, mutationSprite, onSpritesReady } from '../pets.js';
 import { onStateChange, state } from '../state.js';
 import { createTicker } from '../ticker.js';
 import { toast } from '../toast.js';
-import { escapeHtml, NUMBER_LOCALE } from '../utils.js';
+import { clickRowsByKey, escapeHtml, holdByKey, NUMBER_LOCALE } from '../utils.js';
 import { serverNow } from '../server-clock.js';
 
 /**
@@ -77,19 +77,13 @@ let holdFrame = 0;
  * itemType 'Plant', and it carries its own grow slots - the same object the game's own preserve
  * handler reads (Preserve is sent with itemId = that item's id, growSlotIdx = a slot's slotId).
  */
-function heldPlantItem(): { id: string; slots: PlantSlot[] } | null {
-  const id = state.selectedItemId;
-  if (!id) return null;
+function plantItem(id: string): { species: string; slots: PlantSlot[] } | null {
   const items = state.slot?.data?.inventory?.items as
-    | Array<{ id?: string; itemType?: string; slots?: PlantSlot[] }>
+    | Array<{ id?: string; itemType?: string; species?: string; slots?: PlantSlot[] }>
     | undefined;
   if (!Array.isArray(items)) return null;
   const item = items.find(entry => entry?.id === id && entry?.itemType === 'Plant');
-  return item && Array.isArray(item.slots) ? { id, slots: item.slots } : null;
-}
-
-function heldSlots(): PlantSlot[] {
-  return heldPlantItem()?.slots ?? [];
+  return item && Array.isArray(item.slots) ? { species: item.species || '', slots: item.slots } : null;
 }
 
 /**
@@ -124,14 +118,17 @@ function preserveCost(species: string, slot: PlantSlot, mutations: readonly stri
   return Math.round(base * slotScale(crop, slot) * catalogMutationMultiplier(mutations));
 }
 
-/** The ready slots of one plant, in the order they sit on it. Shared by the held button and manager. */
-function eligibleFrom(slots: PlantSlot[]): EligibleSlot[] {
+/**
+ * The ready slots of one plant, in the order they sit on it. Shared by the held button and manager.
+ * The plant's own species is the fallback for a slot that names none.
+ */
+function eligibleFrom({ species: plantSpecies, slots }: { species: string; slots: PlantSlot[] }): EligibleSlot[] {
   const now = serverNow();
   const rows: EligibleSlot[] = [];
   for (const slot of slots) {
     if (!slot || slot.preserved === true || slot.slotId == null) continue;
     if (Number(slot.endTime || 0) > now) continue;
-    const species = slot.species || '';
+    const species = slot.species || plantSpecies;
     if (!species) continue;
     rows.push({ slotId: slot.slotId, species, cost: preserveCost(species, slot, slot.mutations || []) });
   }
@@ -139,7 +136,8 @@ function eligibleFrom(slots: PlantSlot[]): EligibleSlot[] {
 }
 
 function eligibleSlots(): EligibleSlot[] {
-  return eligibleFrom(heldSlots());
+  const held = state.selectedItemId ? plantItem(state.selectedItemId) : null;
+  return held ? eligibleFrom(held) : [];
 }
 
 function coins(): number {
@@ -544,7 +542,7 @@ function runManager(): void {
     const row = rows[index++];
     batchDone = index;
     const liveItem = allPlantItems().find(item => item.id === row.itemId);
-    const stillReady = liveItem && eligibleFrom(liveItem.slots).some(slot => String(slot.slotId) === String(row.slotId));
+    const stillReady = liveItem && eligibleFrom(liveItem).some(slot => String(slot.slotId) === String(row.slotId));
     if (stillReady) {
       try {
         // A slot whose command did not leave keeps its tick, so it is neither lost nor counted.
@@ -666,6 +664,8 @@ function openManager(): void {
     managerStartHold();
   });
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) runButton.addEventListener(type, managerCancelHold);
+  holdByKey(runButton, managerStartHold, managerCancelHold);
+  clickRowsByKey(backdrop);
 
   // Only the list is redrawn on a keystroke and the field lives outside it, so focus and caret hold.
   backdrop.querySelector<HTMLInputElement>('[data-pm-search]')?.addEventListener('input', event => {
@@ -707,6 +707,7 @@ function ensurePanel(): HTMLElement {
     startHold();
   });
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, cancelHold);
+  holdByKey(button, startHold, cancelHold);
   root.querySelector<HTMLButtonElement>('[data-preserve-manage]')!.addEventListener('click', event => {
     event.preventDefault();
     openManager();
@@ -756,7 +757,7 @@ function paintHold(progress: number): void {
  * started with. Coins are checked once against the total up front - the balance the game reports
  * lags far behind requests sent this close together, so a per-slot check would only be reading a
  * stale number. Only the start is guarded: once the batch is away, walking off does not stop it,
- * because each request stands on its own.
+ * because each request names the plant and stands on its own.
  */
 function run(): void {
   if (sending) return;
@@ -799,8 +800,9 @@ function run(): void {
       return;
     }
     const row = rows[index++];
-    const live = eligibleSlots().find(candidate => String(candidate.slotId) === String(row.slotId));
-    if (live && state.selectedItemId === itemId) {
+    // Read from the plant itself rather than the hand, so switching item part way does not cut it short.
+    const plant = plantItem(itemId);
+    if (plant && eligibleFrom(plant).some(slot => String(slot.slotId) === String(row.slotId))) {
       try {
         if (trySendQuinoaCommand({ type: 'Preserve', itemId, growSlotIdx: row.slotId })) sent++;
         else unsent++;

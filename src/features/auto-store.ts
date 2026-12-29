@@ -217,7 +217,8 @@ function flushSignature(): string {
   const ignored = RULES.map(rule => [...ignoredKeys(rule)].join(',')).join('/');
   // Unpinning something has to let it be filed even though the inventory itself has not moved.
   const pinned = [...toolPouchKeys()].join(',');
-  return `${inventory}#${storages}#${paused}#${busyTools}#${ignored}#${pinned}`;
+  const enabled = RULES.map(rule => Number(rule.enabled())).join('');
+  return `${enabled}#${inventory}#${storages}#${paused}#${busyTools}#${ignored}#${pinned}`;
 }
 
 function flush(): void {
@@ -266,7 +267,10 @@ function drain(): void {
     try {
       sendQuinoaCommand({ type: 'MoveItem', from: 'inventory', to: next.rule.storageId, itemId: next.itemId });
       sentAt.set(next.pending, Date.now());
-    } catch { /* nothing was sent, so nothing to hold back */ }
+    } catch {
+      // Nothing was sent, so nothing to hold back, and the same inventory is worth another look.
+      lastQueuedSignature = '';
+    }
   }
   if (!queue.length) return;
   drainTimer = window.setTimeout(() => { drainTimer = 0; drain(); }, SEND_INTERVAL_MS);

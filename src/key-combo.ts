@@ -30,3 +30,8 @@ export function overviewShortcut(): string {
 export function setOverviewShortcut(combo: string): void {
   shortcutStore.save(combo);
 }
+
+/** A combo as shown to the player: a bare space reads as an empty field. */
+export function comboLabel(combo: string | undefined): string {
+  return (combo || '').replace(/ $/, 'Space');
+}

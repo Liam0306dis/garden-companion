@@ -8,7 +8,7 @@ import { pauseAutoStore } from './auto-store.js';
 import { toast } from '../toast.js';
 import type { GardenTile, PlantSlot } from '../types.js';
 import { escapeHtml, waitFor } from '../utils.js';
-import { plantActions } from './plant-drag-move.js';
+import { ownGardenSlot, plantActions } from './plant-drag-move.js';
 import { serverNow } from '../server-clock.js';
 import type { CelestialGoal } from '../celestial-layout.js';
 import {
@@ -133,12 +133,6 @@ function isOpen(): boolean {
   return Boolean(element && !element.hidden);
 }
 
-function ownSlot(): number | null {
-  const captured = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
-  if (typeof captured === 'number') return captured;
-  return state.userSlotIndex ?? state.slotIndex ?? null;
-}
-
 /**
  * Tile positions come from the game's own map, so the grid is laid out exactly as the farm is,
  * gaps and both sides included. Contents come from the reported garden state rather than the
@@ -146,7 +140,7 @@ function ownSlot(): number | null {
  */
 function farmCells(): Cell[] | null {
   const map = page.__gardenCompanionFarmSystems?.tileSystem?.map as Record<string, any> | undefined;
-  const slot = ownSlot();
+  const slot = ownGardenSlot();
   if (!map?.cols || slot === null) return null;
   const garden = state.slot?.data?.garden;
   const cells: Cell[] = [];
@@ -182,9 +176,11 @@ function requestCelestialPlan(force = false): void {
   celCalcTimer = window.setTimeout(() => {
     celCalcTimer = 0;
     requestAnimationFrame(() => {
-      rebuildCelestialPlan(force);
-      celCalculating = false;
-      render();
+      // Cleared even if the search fails, or the tab would say "Calculating layout" for good.
+      try { rebuildCelestialPlan(force); } finally {
+        celCalculating = false;
+        render();
+      }
     });
   }, 0);
 }
@@ -1249,7 +1245,7 @@ async function potFromTile(local: number): Promise<void> {
 }
 
 async function perform(work: Drag, target: Cell): Promise<void> {
-  // Crystals need neither a Planter Pot nor the plant mover, so they run alongside a plant move.
+  // Crystals need neither a Planter Pot nor the plant mover, and wait for a running move themselves.
   if (work.from === 'crystal') return placeCrystal(work.key, target);
   if (work.from === 'placedCrystal') return moveCrystal(work, target);
   const actions = plantActions();

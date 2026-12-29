@@ -1,3 +1,18 @@
+1.0.31
+- The small lunar timer button hides when it should
+- Closed windows no longer jump to the corner when the browser is resized
+- Keybinds work again after clicking a toggle or slider
+- Preserve All finishes if you switch item part way
+- Plant swaps no longer say they worked when they did not
+- Garden Defence: endless waves send every pest, and Restart asks first
+- Nocturnal pets' night strength counts in every estimate
+- Overview: Max Size counts Crop Size Boost III
+- Calculators count eggs growing in your garden
+- Planner: dragging repaints matching tiles, and it asks before losing changes
+- Settings changed in two tabs no longer overwrite each other
+- Lighting: Back to live keeps your lighting sliders
+- Lots of smaller fixes
+
 1.0.30
 - XP calculator: Snow XP Boost I and II and Thunder XP Boost
 - Active pets: time to max STR counts weather XP boosts while their weather runs

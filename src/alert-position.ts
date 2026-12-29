@@ -30,7 +30,8 @@ function applyPosition(element: HTMLElement, position: AlertPosition | null): vo
   const rect = element.getBoundingClientRect();
   const half = rect.width / 2;
   const centre = Math.min(Math.max(half + 4, position.x * window.innerWidth), window.innerWidth - half - 4);
-  const top = Math.min(Math.max(4, position.y * window.innerHeight), window.innerHeight - rect.height - 4);
+  // The top wins when a stack is taller than the window, so it is the oldest alarm that stays in reach.
+  const top = Math.max(4, Math.min(position.y * window.innerHeight, window.innerHeight - rect.height - 4));
   element.style.left = `${Math.round(centre)}px`;
   element.style.top = `${Math.round(top)}px`;
 }
@@ -170,7 +171,8 @@ export function editAlarmPosition(onFinish?: () => void): void {
   function finish(): void {
     if (!editing) return;
     editing = null;
-    // A resize still in hand (Enter or Escape mid-drag) is kept, as it was when every step saved.
+    // A move or resize still in hand (Enter or Escape mid-drag) is kept.
+    onUp();
     onResizeUp();
     element.removeEventListener('pointerdown', onDown);
     element.removeEventListener('pointermove', onMove);

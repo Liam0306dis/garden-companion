@@ -86,8 +86,32 @@ function readConfig(): CompanionConfig {
 }
 
 export const config = readConfig();
+/** The settings as last read or saved here, to tell this tab's changes from another tab's. */
+let synced = structuredClone(config);
+
+const isMap = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** Keeps what this tab changed since `base` and takes the rest from `theirs`, setting by setting. */
+function mergeChanges(mine: unknown, base: unknown, theirs: unknown): unknown {
+  if (JSON.stringify(mine) === JSON.stringify(base)) return theirs;
+  if (!isMap(mine) || !isMap(base) || !isMap(theirs)) return mine;
+  return Object.fromEntries([...new Set([...Object.keys(theirs), ...Object.keys(mine)])]
+    .map(key => [key, mergeChanges(mine[key], base[key], theirs[key])])
+    .filter(([, value]) => value !== undefined));
+}
+
+/** Each tab holds its own copy, so what another tab saved since is taken in before writing over it. */
+function takeOtherTabsChanges(): void {
+  let saved: unknown;
+  try { saved = GM_getValue(STORE_KEY, null); } catch { return; }
+  // Nothing stored means storage was lost, not that every setting was cleared.
+  if (!isMap(saved) || !Object.keys(saved).length) return;
+  Object.assign(config, mergeChanges(config, synced, readConfig()));
+}
 
 export function saveConfig(): void {
+  takeOtherTabsChanges();
+  synced = structuredClone(config);
   // Anything that runs only while a setting is on hears it change here, rather than polling for it.
   notifyStateChange('config');
   try { GM_setValue(STORE_KEY, config); }

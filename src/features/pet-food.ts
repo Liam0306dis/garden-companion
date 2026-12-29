@@ -3,7 +3,7 @@ import type { JotaiAtom, Pet, ProduceItem } from '../types.js';
 import { findAtom } from '../atom-cache.js';
 import { gameStore } from '../game-store.js';
 import { config, saveConfig, feature } from '../config.js';
-import { PET_CATALOG } from '../constants.js';
+import { PET_CATALOG, plantName } from '../constants.js';
 import { sendQuinoaCommand } from '../game-connection.js';
 import { panelActions } from '../panel-actions.js';
 import { activePets, allPets, favouritedIds, heldProduce, heldToolCount, petDiet, produceSprite, produceValue, useReplenishPotion } from '../pets.js';
@@ -173,11 +173,11 @@ export function renderPetFood(): void {
       const ready = Boolean(row.choice) && row.count > 0 && !(row.potion && potionsInFlight.has(row.pet.id));
       const label = !row.choice
         ? `Pick a food for ${humanize(row.pet.petSpecies)} in the Pet Food tab`
-        : row.count === 0 ? `No ${humanize(row.choice)} in your inventory`
-        : row.potion ? `Fill ${name}'s hunger with a ${humanize(row.choice)}`
-        : `Feed ${humanize(row.choice)} to ${name}`;
+        : row.count === 0 ? `No ${plantName(row.choice)} in your inventory`
+        : row.potion ? `Fill ${name}'s hunger with a ${plantName(row.choice)}`
+        : `Feed ${plantName(row.choice)} to ${name}`;
       const icon = row.choice
-        ? sprite ? `<img src="${escapeHtml(sprite)}" alt="${escapeHtml(row.choice)}">` : `<i>${escapeHtml(humanize(row.choice).slice(0, 1))}</i>`
+        ? sprite ? `<img src="${escapeHtml(sprite)}" alt="${escapeHtml(row.choice)}">` : `<i>${escapeHtml(plantName(row.choice).slice(0, 1))}</i>`
         : '<i>?</i>';
       return `<button data-food-row data-feed-pet="${escapeHtml(row.pet.id)}" data-crop-item="${escapeHtml(row.cropItemId)}" data-potion="${row.potion}" title="${escapeHtml(label)}" ${ready ? '' : 'disabled'}>${icon}${row.choice ? `<span class="gc-petfood-count">${row.count}</span>` : ''}</button>`;
     }).join('');
@@ -324,7 +324,7 @@ export function renderPetFoodTab() {
     const option = (id: string, held: number) => {
       const sprite = produceSprite(id);
       // Foods share one row, so the longest names ellipsise and lean on the tooltip.
-      const label = humanize(id);
+      const label = plantName(id);
       return `<button data-food-choice="${escapeHtml(name)}" data-food-crop="${escapeHtml(id)}" data-active="${id === chosen}" title="${escapeHtml(label)} - ${held} held"><span class="gc-shop-sprite">${sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : ''}</span><span><b>${escapeHtml(label)}</b><small>${held} held</small></span></button>`;
     };
     const options = [

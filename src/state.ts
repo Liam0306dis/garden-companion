@@ -52,7 +52,8 @@ export function trimAbilityLogs(logs: AbilityLogRow[], perAbility = LOG_PER_ABIL
 function savedAbilityLog(): AbilityLogRow[] {
   const saved = loadLocal<unknown>(LOG_KEY, []);
   return Array.isArray(saved)
-    ? saved.filter((row): row is AbilityLogRow => !!row && typeof row === 'object' && typeof row.ability === 'string')
+    ? saved.filter((row): row is AbilityLogRow => !!row && typeof row === 'object' && typeof row.ability === 'string'
+      && Number.isFinite(row.at) && !!row.data && typeof row.data === 'object')
     : [];
 }
 

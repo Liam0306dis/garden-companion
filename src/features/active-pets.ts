@@ -4,7 +4,7 @@ import { abilityEffectText } from '../ability-effect.js';
 import { showAlarmBanner, stopAlarm } from '../alarms.js';
 import { feature } from '../config.js';
 import { ABILITY_DETAILS, GRANTER_CHANCES, PASSIVE_REQUIRED_WEATHER, PET_CATALOG, PROC_RULES, STACKED_PASSIVE_BY_ABILITY, XP_PER_POTION } from '../constants.js';
-import { abilityActiveInWeather, activePets, allActivePetsStarving, formatEstimate, heldToolCount, hungerDisplay, petMetrics, petSprite, petSpriteSource, secondsToLevel, teamXpPerHour, teamXpPerHourAveraged } from '../pets.js';
+import { abilityActiveInWeather, abilityStrength, activePets, allActivePetsStarving, formatEstimate, heldToolCount, hungerDisplay, petMetrics, petSprite, petSpriteSource, secondsToLevel, teamXpPerHour, teamXpPerHourAveraged } from '../pets.js';
 import { state } from '../state.js';
 import { escapeHtml, humanize, NUMBER_LOCALE } from '../utils.js';
 import { weatherLabel, weatherMsLeft } from './weather-timer.js';
@@ -132,7 +132,7 @@ function combinedAbilityRows(pets: Pet[]): string {
   return [...groups].map(([, entries]) => {
     const ability = entries[0].ability;
     const owners = entries.map(entry => entry.pet);
-    const strengths = owners.map(pet => petMetrics(pet)?.strength ?? 100);
+    const strengths = owners.map(pet => abilityStrength(pet));
     const averageStrength = strengths.reduce((sum, value) => sum + value, 0) / strengths.length;
     const details = ABILITY_DETAILS[ability];
     const passiveGroup = STACKED_PASSIVE_BY_ABILITY.get(ability);
@@ -164,7 +164,7 @@ function combinedAbilityRows(pets: Pet[]): string {
       const pendingByWeather = new Map<string, number>();
       const total = entries.reduce((sum, entry) => {
         if (entry.pet.hunger <= 0) return sum;
-        const strength = petMetrics(entry.pet)?.strength ?? 100;
+        const strength = abilityStrength(entry.pet);
         const base = Number(ABILITY_DETAILS[entry.ability]?.baseParameters?.[passiveGroup.parameter] || 0);
         const contribution = base * strength / 100;
         if (!abilityActiveInWeather(entry.ability)) {

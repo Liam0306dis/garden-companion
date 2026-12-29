@@ -185,7 +185,7 @@ function teamHungerBoostPercent(team: Pet[]): number {
   let total = 0;
   for (const pet of team) {
     if (Number(pet.hunger) <= 0) continue;
-    const strength = petMetrics(pet)?.strength ?? 100;
+    const strength = abilityStrength(pet);
     for (const ability of pet.abilities ?? []) {
       if (STACKED_PASSIVE_BY_ABILITY.get(ability)?.key !== 'HungerBoost' || !abilityActiveInWeather(ability)) continue;
       total += Number(ABILITY_DETAILS[ability]?.baseParameters?.hungerRefundPercentage || 0) * strength / 100;
@@ -209,7 +209,7 @@ function teamHungerRestore(team: Pet[]): { procsPerSecond: number; capFraction: 
   let weightedCap = 0;
   for (const pet of team) {
     if (Number(pet.hunger) <= 0) continue;
-    const strength = petMetrics(pet)?.strength ?? 100;
+    const strength = abilityStrength(pet);
     for (const ability of pet.abilities ?? []) {
       const restore = ABILITY_DETAILS[ability]?.baseParameters?.hungerRestorePercentage;
       const chance = ABILITY_DETAILS[ability]?.baseProbability;
@@ -449,11 +449,16 @@ export function nightStrengthBonus(pet: Pet, now?: number): number {
   return PET_CATALOG[pet.petSpecies]?.nocturnal ? NIGHT_STRENGTH_BONUS[dayStageAt(now).stage] : 0;
 }
 
+/** The strength a pet's abilities roll at right now, crystal and night included. */
+export function abilityStrength(pet: Pet, unknown = 100): number {
+  return (petMetrics(pet)?.strength ?? unknown) + nightStrengthBonus(pet);
+}
+
 export function teamXpPerHour(pets: Pet[]): number {
   let total = 3600;
   for (const pet of pets) {
     if (pet.hunger <= 0) continue;
-    const strength = (petMetrics(pet)?.strength ?? 100) + nightStrengthBonus(pet);
+    const strength = abilityStrength(pet);
     for (const ability of pet.abilities ?? []) {
       // The weather variants only earn while their weather is running, the same test the passive
       // summary uses - counting them the rest of the time would overstate the rate most of the day.

@@ -49,3 +49,27 @@ test('always-on features cannot be switched off', () => {
   saveConfig();
   assert.equal((gmStore.get(STORE_KEY) as typeof config).dragMove, false);
 });
+
+test('saving keeps what another tab changed since, setting by setting', () => {
+  config.shopAlerts = { 'seed:Carrot': true, 'seed:Beet': true };
+  config.petFood = true;
+  saveConfig();
+  // The other tab turned one alert off, another on, and a toggle off.
+  gmStore.set(STORE_KEY, { ...structuredClone(gmStore.get(STORE_KEY) as object), petFood: false, shopAlerts: { 'seed:Beet': true, 'egg:DawnEgg': true } });
+  config.shopAlerts['tool:WateringCan'] = true;
+  config.turtleTimer = true;
+  saveConfig();
+  const saved = gmStore.get(STORE_KEY) as typeof config;
+  assert.deepEqual(saved.shopAlerts, { 'seed:Beet': true, 'egg:DawnEgg': true, 'tool:WateringCan': true });
+  assert.equal(saved.petFood, false);
+  assert.equal(saved.turtleTimer, true);
+  assert.equal(config.petFood, false, 'and this tab follows');
+});
+
+test('settings survive the stored copy being lost', () => {
+  config.shopAlerts = { 'seed:Carrot': true };
+  saveConfig();
+  gmStore.delete(STORE_KEY);
+  saveConfig();
+  assert.deepEqual((gmStore.get(STORE_KEY) as typeof config).shopAlerts, { 'seed:Carrot': true });
+});

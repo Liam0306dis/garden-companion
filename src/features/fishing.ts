@@ -6,6 +6,7 @@ import { createWorldScene, TILE_SIZE, type WorldBounds, type WorldGeometry } fro
 import { escapeHtml, NUMBER_LOCALE } from '../utils.js';
 import { accountValue, onStorageAccountChange } from '../storage.js';
 import { isTyping } from '../keybinds.js';
+import { toast } from '../toast.js';
 import {
   createFight, FIGHT_PACE, FIGHT_STYLES, FISH, FISH_BY_ID, fishTravelSpeed, LOSE_FLOOR, PERFECT_BONUS, RARITIES, RARITY_ORDER,
   REEL_LIMIT, START_PROGRESS, TROPHY_BONUS, TROPHY_SHARE, ZONE_DRAG, ZONE_GRAVITY,
@@ -128,7 +129,10 @@ function normaliseRecord(stored: Partial<FishingRecord>): FishingRecord {
     caught: finite(stored.caught),
     escaped: finite(stored.escaped),
     perfects: finite(stored.perfects),
-    fish: stored.fish && typeof stored.fish === 'object' ? stored.fish : {},
+    // A half-written entry would otherwise throw when the journal draws it.
+    fish: Object.fromEntries(Object.entries(stored.fish && typeof stored.fish === 'object' ? stored.fish : {})
+      .filter(([, entry]) => entry && typeof entry === 'object')
+      .map(([id, entry]) => [id, { count: finite(entry.count), best: finite(entry.best), first: finite(entry.first) }])),
     coins: finite(stored.coins),
     xp: finite(stored.xp),
     equipment,
@@ -151,12 +155,10 @@ function mergeRecords(savedRaw: Partial<FishingRecord>, incomingRaw: Partial<Fis
   for (const [id, caught] of Object.entries(incoming.fish)) {
     const existing = fish[id];
     if (!existing) { fish[id] = caught; continue; }
-    // Either side can be a hand-edited or half-written entry, so each field is read defensively.
-    const field = (entry: unknown, name: keyof CatchRecord) => Number((entry as Partial<CatchRecord> | null)?.[name]) || 0;
-    const firsts = [field(existing, 'first'), field(caught, 'first')].filter(time => time > 0);
+    const firsts = [existing.first, caught.first].filter(time => time > 0);
     fish[id] = {
-      count: field(existing, 'count') + field(caught, 'count'),
-      best: Math.max(field(existing, 'best'), field(caught, 'best')),
+      count: existing.count + caught.count,
+      best: Math.max(existing.best, caught.best),
       first: firsts.length ? Math.min(...firsts) : 0,
     };
   }
@@ -1697,6 +1699,7 @@ export function initFishing(): void {
     if (page.__gardenCompanionGardenDefenceOpen?.()) page.__gardenCompanionToggleGardenDefence?.();
     host.hidden = false;
     scene.enter();
+    if (!scene.sync()) toast('Your garden has not finished loading. The pond appears once it has.', 'error');
     primeFishingAudio();
     renderChrome();
     if (!draggableReady) {
@@ -1719,6 +1722,7 @@ export function initFishing(): void {
   }
 
   function mount(): void {
+    draggableReady = false;
     injectStyles();
     const host = document.createElement('div');
     host.id = PANEL_ID;

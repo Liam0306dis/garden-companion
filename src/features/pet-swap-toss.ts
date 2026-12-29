@@ -62,7 +62,7 @@ function randomBallKind(): string {
 const STYLE_KEY = 'gardenCompanion.tossStyle.v1';
 const TOSS_EGGS = [
   'CommonEgg', 'UncommonEgg', 'RareEgg', 'LegendaryEgg', 'MythicalEgg',
-  'HorseEgg', 'DawnEgg', 'SnowEgg', 'ThunderEgg',
+  'HorseEgg', 'DawnEgg', 'SnowEgg', 'ThunderEgg', 'AmberEgg', 'SpookyEgg', 'FrostlightEgg', 'WinterEgg',
 ];
 
 const styleStore = sharedValue<string>(STYLE_KEY, 'ball');

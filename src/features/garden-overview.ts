@@ -5,12 +5,13 @@ import { escapeHtml, NAME_OVERRIDES, NUMBER_LOCALE } from '../utils.js';
 import { sharedValue } from '../storage.js';
 import { page } from '../page.js';
 import { comboFromEvent, overviewShortcut } from '../key-combo.js';
-import { catalogMutationMultiplier } from '../mutation-value.js';
+import { isTyping } from '../keybinds.js';
+import { bonusedValue, catalogMutationMultiplier } from '../mutation-value.js';
 import type { GameState, PlantSlot, PlayerSlot, RoomState } from '../types.js';
 import { friendBonusMultiplier } from '../state.js';
 import { ABILITY_DETAILS, GRANTER_CHANCES, MUTATION_CATALOG, MUTATION_GROUP_LABELS, MUTATION_GROUPS, PASSIVE_REQUIRED_WEATHER, PATCH_FAMILY_OF, patchName, PLANT_CATALOG, plantName } from '../constants.js';
 import { currentWeather } from './weather-timer.js';
-import { crystalStrengthBonus, mutationSprite, onSpritesReady, petMetrics, produceSprite } from '../pets.js';
+import { abilityStrength, crystalStrengthBonus, mutationSprite, onSpritesReady, produceSprite } from '../pets.js';
 import { MAX_SIZE, maxSizeMultiplier, slotIsMaxSize, slotScale } from '../crop-size.js';
 import { toast } from '../toast.js';
 import { serverNow } from '../server-clock.js';
@@ -357,7 +358,7 @@ function calculateStats(
       // Only crops that can actually grow count towards "not max size".
       if (maxSizeMultiplier(crop) > 1 && !slotIsMaxSize(slot)) result.notMaxSize++;
       const base = crop?.baseSellPrice ?? 0;
-      const value = Math.round(base * slotScale(crop, slot) * catalogMutationMultiplier(slot.mutations ?? []) * friendMultiplier);
+      const value = bonusedValue(base * slotScale(crop, slot) * catalogMutationMultiplier(slot.mutations ?? []), friendMultiplier);
       result.value += value;
       species.value += value;
     }
@@ -375,12 +376,12 @@ function calculateStats(
    * The shared figure, rather than a second copy of the same arithmetic.
    *
    * This used to repeat petMetrics' formula, which meant a Strength Crystal's ten had to be added in
-   * two places and either could be forgotten. petMetrics returns null for a pet whose catalog entry
+   * two places and either could be forgotten. petMetrics gives nothing for a pet whose catalog entry
    * cannot give a strength, which is what the stand-in below is for - and it carries the crystal's
-   * bonus itself, so the stand-in has to as well.
+   * bonus itself, so the stand-in has to as well. A nocturnal pet's night strength is added to either.
    */
   function petStrength(pet: (typeof activePets)[number]): number {
-    return petMetrics(pet as unknown as Parameters<typeof petMetrics>[0])?.strength ?? 87 + crystalStrengthBonus();
+    return abilityStrength(pet as unknown as Parameters<typeof abilityStrength>[0], 87 + crystalStrengthBonus());
   }
 
   /**
@@ -477,6 +478,8 @@ function calculateStats(
     let maximum = 0;
     for (const candidate of eligibleSlots) {
       if (!mutationConfig.granterAllGarden && !candidate.tracked) continue;
+      // One that cannot grow is not waiting on a boost, as in the "not max size" count.
+      if (maxSizeMultiplier(catalog?.[candidate.species]?.crop) <= 1) continue;
       const size = candidate.slot.size;
       if (size != null && Number(size) < MAX_SIZE) maximum = Math.max(maximum, Math.ceil((MAX_SIZE - Number(size)) / Math.max(1, sizeIncrease)));
     }
@@ -489,10 +492,12 @@ function calculateStats(
     const value = Number(ABILITY_DETAILS[ability]?.baseParameters?.sizeIncrease);
     return Number.isFinite(value) && value > 0 ? value : fallback;
   };
-  // Max Size pools Crop Size Boost II with Snowy Crop Size Boost (only while it snows). They grow a
-  // crop by different amounts, so the proc count uses their gains averaged by how often each fires.
-  const maxSources = procSources({ ProduceScaleBoostII: GRANTER_CHANCES.ProduceScaleBoostII, 'Crop Size Boost II': GRANTER_CHANCES.ProduceScaleBoostII, SnowyCropSizeBoost: 1.2 });
-  const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8) : sizeIncreaseOf('ProduceScaleBoostII', 7);
+  // Max Size pools Crop Size Boost II and III with Snowy Crop Size Boost (only while it snows). They
+  // grow a crop by different amounts, so the proc count uses their gains averaged by how often each fires.
+  const { ProduceScaleBoostII, ProduceScaleBoostIII } = GRANTER_CHANCES;
+  const maxSources = procSources({ ProduceScaleBoostII, 'Crop Size Boost II': ProduceScaleBoostII, ProduceScaleBoostIII, SnowyCropSizeBoost: 1.2 });
+  const increaseOf = (ability: string): number => ability === 'SnowyCropSizeBoost' ? sizeIncreaseOf(ability, 8)
+    : ability === 'ProduceScaleBoostIII' ? sizeIncreaseOf(ability, 9) : sizeIncreaseOf('ProduceScaleBoostII', 7);
   const maxRate = maxSources.reduce((sum, source) => sum + source.perSecond, 0);
   const maxIncrease = maxRate > 0
     ? maxSources.reduce((sum, source) => sum + source.perSecond * increaseOf(source.ability), 0) / maxRate
@@ -616,11 +621,13 @@ export function initGardenOverview(): void {
 
   const applyPlantFocus = installPlantFocus(page, runtime, () => filter, () => focus, () => view.ignorePreserved);
 
+  const byName = (left: string, right: string): number => plantName(left).localeCompare(plantName(right));
+
   function knownSpecies(): string[] {
     const catalog = getCatalog();
-    if (catalog) return Object.keys(catalog).sort();
+    if (catalog) return Object.keys(catalog).sort(byName);
     const tiles = runtime().slot?.data?.garden?.tileObjects ?? {};
-    return [...new Set(Object.values(tiles).flatMap(tile => [tile.species, ...(tile.slots || []).map(slot => slot.species)]).filter((value): value is string => Boolean(value)))].sort();
+    return [...new Set(Object.values(tiles).flatMap(tile => [tile.species, ...(tile.slots || []).map(slot => slot.species)]).filter((value): value is string => Boolean(value)))].sort(byName);
   }
 
   function structureSignature(stats: OverviewStats): string {
@@ -918,8 +925,8 @@ export function initGardenOverview(): void {
       card.style.left = `${bounds.left}px`;
       card.style.top = `${bounds.top}px`;
       const move = (next: PointerEvent) => {
-        card.style.left = `${Math.max(4, Math.min(innerWidth - card.offsetWidth - 4, next.clientX - offsetX))}px`;
-        card.style.top = `${Math.max(4, Math.min(innerHeight - card.offsetHeight - 4, next.clientY - offsetY))}px`;
+        card.style.left = `${Math.max(4, Math.min(innerWidth - bounds.width - 4, next.clientX - offsetX))}px`;
+        card.style.top = `${Math.max(4, Math.min(innerHeight - bounds.height - 4, next.clientY - offsetY))}px`;
       };
       const finish = () => {
         window.removeEventListener('pointermove', move);
@@ -1283,7 +1290,7 @@ export function initGardenOverview(): void {
     // arrival stops the panel sitting on its text fallback for the rest of the session.
     onSpritesReady(() => { if (configMode === 'focus') render(true); });
     window.addEventListener('keydown', event => {
-      if (!shortcut || event.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement as HTMLElement | null)?.tagName || '')) return;
+      if (!shortcut || event.repeat || isTyping()) return;
       if (comboFromEvent(event) !== shortcut) return;
       event.preventDefault(); event.stopImmediatePropagation(); toggle();
     }, true);

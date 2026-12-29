@@ -485,14 +485,19 @@ export function initCompanion(): void {
     if (panel && !panel.hidden) closePanel();
     else openPanel();
   }
+  /** A field of the panel being typed in, a slider being dragged or a colour being picked. */
+  function fieldInUse(panel: HTMLElement): boolean {
+    const focused = document.activeElement;
+    return !!focused && panel.contains(focused) && (isTyping() || focused.matches('[type=range]:active, [type=color]'));
+  }
+
   function panelRefreshBlocked(panel: HTMLElement): boolean {
     const abilityUi = abilityLogUiState();
     // Only a focused text field (a search box, the layout-name field, a keybind capture) must hold
     // off a redraw, since redrawing would drop what is being typed. A focused button - most often
     // the tab the user just clicked to reach this pane - used to count too, which left Active Pets
     // frozen on stale strength until focus happened to leave the panel.
-    const focused = document.activeElement;
-    if (abilityUi.interacting || abilityUi.menuOpen || (isTyping() && focused && panel.contains(focused))) return true;
+    if (abilityUi.interacting || abilityUi.menuOpen || fieldInUse(panel)) return true;
     if (panel.querySelector<HTMLDetailsElement>('[data-ability-filter]')?.open) return true;
     const abilityLog = activeTab === 'abilityLog' ? panel.querySelector<HTMLElement>('.gc-log') : null;
     if (abilityLog && (abilityLog.matches(':hover') || abilityLog.scrollTop > 0)) return true;
@@ -933,8 +938,7 @@ export function initCompanion(): void {
       // once or twice per load. A field being typed in holds it off until focus leaves the panel.
       const panel = document.getElementById('gc-panel');
       if (panel && !panel.hidden) {
-        const focused = document.activeElement;
-        if (isTyping() && focused && panel.contains(focused)) {
+        if (fieldInUse(panel)) {
           panel.addEventListener('focusout', () => setTimeout(() => { if (!panel.hidden) renderPanelPreservingScroll(); }, 0), { once: true });
         } else renderPanelPreservingScroll();
       }

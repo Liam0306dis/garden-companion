@@ -104,7 +104,7 @@ export function initGardenPlanner(): void {
     // Component species (stormcaps) only grow inside another plant's slots, so they get no button.
     return Object.keys(PLANTS)
       .filter(name => !PLANTS[name]?.component)
-      .sort((left, right) => rarityRank(PLANTS[left]?.rarity) - rarityRank(PLANTS[right]?.rarity) || left.localeCompare(right));
+      .sort((left, right) => rarityRank(PLANTS[left]?.rarity) - rarityRank(PLANTS[right]?.rarity) || plantName(left).localeCompare(plantName(right)));
   }
 
   /** One decor on an edge. Edge decor has no rotation, only a mirror. */
@@ -866,12 +866,22 @@ export function initGardenPlanner(): void {
     if (label) label.textContent = `${planner.tiles.size + edgeDecorCount()} planned`;
   }
 
+  /** Set by any edit and cleared by saving, so only work that would be lost is asked about. */
+  let unsaved = false;
+  /** Tiles the current drag has painted. Each takes the brush once, whatever it held before. */
+  let stroke = new Set<string>();
+
+  function mayDiscard(): boolean {
+    return !unsaved || confirm('Replace the current plan? Your unsaved changes will be lost.');
+  }
+
   /**
    * A patch is built up a crop at a time: the first click starts it, each further click on the same
    * tile adds one. `fill` skips straight to a full patch, which is what dragging across tiles and
    * shift-clicking both want. Anything that is not a patch is unchanged and lands whole.
    */
   function place(localIndex: string, fill = false): void {
+    unsaved = true;
     if (planner.mode === 'decor') {
       if (UNIQUE_DECOR.has(planner.decorId)) {
         // Move the one already planned instead of adding a second: clear any other tile holding it.
@@ -912,6 +922,7 @@ export function initGardenPlanner(): void {
   }
 
   function erase(localIndex: string): void {
+    unsaved = true;
     planner.tiles.delete(localIndex);
     applyTile(localIndex);
     updateCount();
@@ -919,6 +930,7 @@ export function initGardenPlanner(): void {
 
   /** Puts the selected decor in its part of the edge, leaving the other part as it was. */
   function placeEdge(key: string): void {
+    unsaved = true;
     const decor: EdgeObject = { objectType: 'decor', decorId: planner.decorId, mirrored: edgeFromRotation(decorRotation()).mirrored };
     planner.edges.set(key, { ...planner.edges.get(key), [selectedEdgePart()]: decor });
     applyEdge(key);
@@ -931,6 +943,7 @@ export function initGardenPlanner(): void {
    * and read as the eraser not working.
    */
   function eraseEdge(key: string): void {
+    unsaved = true;
     planner.edges.delete(key);
     applyEdge(key);
     updateCount();
@@ -982,6 +995,7 @@ export function initGardenPlanner(): void {
       erase(localIndex);
     } else if (event.button === 0) {
       planner.painting = true;
+      stroke = new Set([localIndex]);
       place(localIndex, event.shiftKey);
     }
   }
@@ -1012,9 +1026,8 @@ export function initGardenPlanner(): void {
     if (localIndex === null) return;
     if (planner.erasing) {
       if (planner.tiles.has(localIndex)) erase(localIndex);
-    } else if (planner.mode === 'decor'
-      ? planner.tiles.get(localIndex)?.decorId !== planner.decorId
-      : !sharesPatch(planner.tiles.get(localIndex)?.species ?? '', planner.species)) {
+    } else if (!stroke.has(localIndex)) {
+      stroke.add(localIndex);
       // Dragging lays out an area rather than filling one tile, so each tile it crosses gets a
       // whole patch. Building one crop at a time is what clicking a single tile is for.
       place(localIndex, true);
@@ -1094,6 +1107,7 @@ export function initGardenPlanner(): void {
     page.__gardenCompanionLoadSpriteGroup?.('deferred');
     if (planner.open || !tileSystem()) return;
     planner.open = true;
+    unsaved = false;
     planner.tiles = new Map(Object.entries(liveTiles()).filter(([, tile]) => tile?.objectType === 'plant' || tile?.objectType === 'decor'));
     planner.edges = new Map(Object.entries(liveEdges()));
     rebuildTileIndex();
@@ -1107,6 +1121,7 @@ export function initGardenPlanner(): void {
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('pointermove', onPointerMove, true);
     window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', onPointerUp, true);
     window.addEventListener('contextmenu', blockEvent, true);
     renderPanel();
     backstop.start();
@@ -1128,6 +1143,7 @@ export function initGardenPlanner(): void {
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('pointermove', onPointerMove, true);
     window.removeEventListener('pointerup', onPointerUp, true);
+    window.removeEventListener('pointercancel', onPointerUp, true);
     window.removeEventListener('contextmenu', blockEvent, true);
     document.getElementById('gc-planner')?.remove();
   }
@@ -1477,12 +1493,16 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       if (summary) summary.textContent = mutationSummary();
     });
     panel.querySelector<HTMLButtonElement>('[data-plan-clear]')!.onclick = () => {
+      if (!mayDiscard()) return;
+      unsaved = false;
       planner.tiles.clear();
       planner.edges.clear();
       applyAllTiles();
       updateCount();
     };
     panel.querySelector<HTMLButtonElement>('[data-plan-reset]')!.onclick = () => {
+      if (!mayDiscard()) return;
+      unsaved = false;
       planner.tiles = new Map(Object.entries(liveTiles()).filter(([, tile]) => tile?.objectType === 'plant' || tile?.objectType === 'decor'));
       planner.edges = new Map(Object.entries(liveEdges()));
       applyAllTiles();
@@ -1527,6 +1547,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         showPlannerNotice(`You can keep ${MAX_LAYOUTS} layouts. Delete one first.`);
         return;
       }
+      if (layouts[name] && !confirm(`Replace the saved layout "${name}"?`)) return;
       const recipes: Record<string, TileRecipe> = Object.fromEntries([...planner.tiles].map(([key, tile]) => [key, toRecipe(tile)]));
       for (const [key, parts] of planner.edges) {
         for (const [part, edge] of Object.entries(parts)) {
@@ -1538,20 +1559,27 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         showPlannerNotice(problem);
         return;
       }
+      unsaved = false;
       renderPanel();
     });
     panel.querySelector<HTMLSelectElement>('[data-plan-load]')?.addEventListener('change', event => {
       // Hand the keys back, as the size slider does, or WASD keeps scrolling the list, not the player.
-      (event.target as HTMLSelectElement).blur();
-      const layout = savedLayouts()[(event.target as HTMLSelectElement).value];
+      const select = event.target as HTMLSelectElement;
+      select.blur();
+      const layout = savedLayouts()[select.value];
       if (!layout) return;
+      if (!mayDiscard()) {
+        select.value = '';
+        return;
+      }
+      unsaved = false;
       ({ tiles: planner.tiles, edges: planner.edges } = layoutFromRecipes(layout));
       applyAllTiles();
       updateCount();
     });
     panel.querySelector<HTMLButtonElement>('[data-plan-delete]')?.addEventListener('click', () => {
       const name = panel!.querySelector<HTMLSelectElement>('[data-plan-load]')?.value;
-      if (!name) return;
+      if (!name || !confirm(`Delete the saved layout "${name}"?`)) return;
       const layouts = savedLayouts();
       delete layouts[name];
       storeLayouts(layouts);

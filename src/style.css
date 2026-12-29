@@ -8,7 +8,6 @@
   --gc-surface-2: #222227;
   --gc-surface-3: #2a2a30;
   --gc-input: #0e0e10;
-  --gc-raised: #1a1a1e;
   --gc-soft: rgba(255,255,255,.03);
   --gc-line: rgba(255,255,255,.07);
   --gc-line-strong: rgba(255,255,255,.12);
@@ -58,6 +57,7 @@
 #gc-lunar-head-actions { display:flex;align-items:center;gap:2px;flex:0 0 auto; }
 /* Sits beside the Garden Overview button, which is 32px at left:10px, so this clears it by 8px. */
 #gc-lunar-mini { position:fixed;left:50px;bottom:10px;z-index:99988;width:32px;height:32px;padding:0;display:grid;place-items:center;border:1px solid var(--gc-line-strong);border-radius:var(--gc-radius-md);background:var(--gc-bg);color:var(--gc-text);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45); }
+#gc-lunar-mini[hidden] { display:none; }
 #gc-lunar-mini:hover { background:var(--gc-surface-2); }
 #gc-lunar-mini .gc-lunar-mark { width:16px;height:16px; }
 #gc-lunar-mini .gc-lunar-mark::after { top:1px;left:5px;width:13px;height:13px;background:var(--gc-bg); }

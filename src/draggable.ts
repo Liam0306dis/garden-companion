@@ -9,7 +9,11 @@ interface Point { left: number; top: number }
  * drag - for windows whose bare edges are also a resize grip.
  */
 export function makeDraggable(element: HTMLElement, storageKey: string, options: { handle?: string } = {}): void {
+  /** Where the player left it, before any clamping, so it returns there once there is room again. */
+  let wanted: Point | null = null;
+
   function place(point: Point): void {
+    wanted = point;
     const rect = element.getBoundingClientRect();
     const left = Math.min(Math.max(0, point.left), Math.max(0, window.innerWidth - rect.width));
     const top = Math.min(Math.max(0, point.top), Math.max(0, window.innerHeight - rect.height));
@@ -22,6 +26,7 @@ export function makeDraggable(element: HTMLElement, storageKey: string, options:
   const store = sharedValue<Point | null>(storageKey, null);
   const saved = store.load();
   if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) place(saved);
+  else if (element.style.left) wanted = { left: parseFloat(element.style.left), top: parseFloat(element.style.top) };
 
   let dragging = false;
   let startX = 0, startY = 0, originLeft = 0, originTop = 0;
@@ -53,15 +58,16 @@ export function makeDraggable(element: HTMLElement, storageKey: string, options:
     delete element.dataset.dragging;
     try { element.releasePointerCapture(event.pointerId); } catch {}
     const rect = element.getBoundingClientRect();
-    store.save({ left: rect.left, top: rect.top });
+    wanted = { left: rect.left, top: rect.top };
+    store.save(wanted);
   }
 
   element.addEventListener('pointerup', stop);
   element.addEventListener('pointercancel', stop);
 
-  window.addEventListener('resize', () => {
-    if (!element.style.left) return;
-    const rect = element.getBoundingClientRect();
-    place({ left: rect.left, top: rect.top });
-  });
+  // A hidden element measures nothing, so it is left alone and put right when it is next shown,
+  // which the observer reports as a change of size.
+  const keepOnScreen = () => { if (wanted && !dragging && element.getClientRects().length) place(wanted); };
+  window.addEventListener('resize', keepOnScreen);
+  new ResizeObserver(keepOnScreen).observe(element);
 }

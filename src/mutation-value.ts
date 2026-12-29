@@ -14,3 +14,8 @@ export function catalogMutationMultiplier(mutations: readonly string[]): number 
   const added = others.reduce((sum, id) => sum + MUTATION_CATALOG[id].coinMultiplier, 0);
   return (growth ? MUTATION_CATALOG[growth].coinMultiplier : 1) * (1 + added - others.length);
 }
+
+/** A crop's price with the room bonus. The game rounds the crop first, then the bonused total. */
+export function bonusedValue(price: number, bonus: number): number {
+  return Math.round(Math.round(price) * bonus);
+}

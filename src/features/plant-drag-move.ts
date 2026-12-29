@@ -72,6 +72,11 @@ export function resolveOwnSlot(gameSlot: number | null | undefined, rememberedSl
     return gameSlot ?? rememberedSlot ?? roomSlot ?? null;
 }
 
+/** Our own garden, wherever we stand in the room. */
+export function ownGardenSlot(): number | null {
+    return resolveOwnSlot(state.userSlotIndex, page.__gardenCompanionFarmSystems?.ownUserSlotIdx, state.slotIndex);
+}
+
 export function initPlantDragMove(): void {
     const pageWindow = page as CompanionPage & typeof globalThis;
     const HOLD_MS = 1000;
@@ -728,7 +733,7 @@ export function initPlantDragMove(): void {
     function prepareHeldPlant(activePress: Press) {
         const source = pointToFarmTile(activePress.startX, activePress.startY, activePress.target);
         if (!source || source.object?.objectType !== 'plant') {
-            throw new Error('That is not a Plant!');
+            throw new Error('That is not a plant');
         }
         // Your garden is known from the game's own record of your slot, not only from where you last
         // stood. That one was forgotten each time the game rebuilt its tile map (a room change, a
@@ -843,11 +848,10 @@ export function initPlantDragMove(): void {
 
         // The moved plant takes the destination; on a swap the destination's plant takes the
         // now-empty source tile. Both tiles are empty by now, so neither placement blocks the other.
+        // A first placement that fails has said why, and both plants are recoverable from the inventory.
         const moved = await placePlant(source.object, destination, sourcePlant.id, activePress);
-        if (swap && destPlant) {
-            return await placePlant(destination.object, source, destPlant.id, activePress) && moved;
-        }
-        return moved;
+        if (!moved || !destPlant) return moved;
+        return await placePlant(destination.object, source, destPlant.id, activePress);
     }
 
     /**
@@ -976,6 +980,13 @@ export function initPlantDragMove(): void {
             clearPress(activePress);
             return;
         }
+        // Holding the mouse still on anything else is not an attempt to move a plant.
+        if (live.tapToMove && live.tileSystem
+            && pointToFarmTile(activePress.startX, activePress.startY, activePress.target)?.object?.objectType !== 'plant') {
+            activePress.cancelled = true;
+            clearPress(activePress);
+            return;
+        }
         // Checked here rather than on the press. A move needs a pot; an ordinary click does not, and
         // the press is only a move once it has been held - so testing it any earlier answered every
         // click in the game with a toast about a tool the click was never going to use.
@@ -1036,7 +1047,7 @@ export function initPlantDragMove(): void {
             return;
         }
         if (moveBusy) {
-            showToast('Finish the current plant move before starting another.', 'error', 3500);
+            log('Ignored plant drag input while a plant move is running.');
             return;
         }
         const activePress = {

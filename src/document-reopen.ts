@@ -68,8 +68,12 @@ export function recordingListeners(start: () => void): void {
 /** Runs `mount` once the document is parsed, and again in each document a reopen brings. */
 export function onDocumentReady(mount: () => void): void {
   mounts.push(mount);
-  if (document.readyState !== 'loading') { mount(); return; }
+  // Not recorded: a mount runs again after a reopen and adds its own listeners then, so putting them
+  // back as well would leave two of each.
   const wasRecording = recording;
   recording = false;
-  try { document.addEventListener('DOMContentLoaded', mount, { once: true }); } finally { recording = wasRecording; }
+  try {
+    if (document.readyState !== 'loading') mount();
+    else document.addEventListener('DOMContentLoaded', mount, { once: true });
+  } finally { recording = wasRecording; }
 }

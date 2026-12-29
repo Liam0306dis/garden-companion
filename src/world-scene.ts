@@ -2,6 +2,7 @@ import { page } from './page.js';
 import { state } from './state.js';
 import { pixiSurface } from './pixi.js';
 import { warn } from './diagnostics.js';
+import { ownGardenSlot } from './features/plant-drag-move.js';
 
 /**
  * Shared plumbing for minigames that borrow the player's own farm tiles and draw something else on
@@ -171,7 +172,7 @@ export function createWorldScene(config: WorldSceneConfig): WorldScene {
   function readGeometry(): WorldGeometry | null {
     const systems = page.__gardenCompanionFarmSystems;
     const system = systems?.tileSystem;
-    const slotIndex = systems?.ownUserSlotIdx;
+    const slotIndex = ownGardenSlot();
     const dirtMapping = slotIndex == null ? null : system?.map?.userSlotIdxAndDirtTileIdxToGlobalTileIdx?.[slotIndex];
     const boardwalkMapping = slotIndex == null ? null : system?.map?.userSlotIdxAndBoardwalkTileIdxToGlobalTileIdx?.[slotIndex];
     if (!system?.worldContainer || !dirtMapping) return null;
@@ -231,7 +232,7 @@ export function createWorldScene(config: WorldSceneConfig): WorldScene {
       }
     }
     // Lanterns, string lights and windchimes hang between tiles, in views of their own.
-    const slotIndex = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
+    const slotIndex = ownGardenSlot();
     for (const edge of geometry.system.edgeViewsBySlot?.get?.(slotIndex)?.values?.() ?? []) {
       const node = edge?.displayObject;
       if (node && !node.destroyed) hideNode(node, hiddenTiles);
@@ -312,7 +313,7 @@ export function createWorldScene(config: WorldSceneConfig): WorldScene {
     const borrowed = [...showcaseTiles.keys()];
     showcaseTiles = new Map();
     const system = page.__gardenCompanionFarmSystems?.tileSystem;
-    const slotIndex = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
+    const slotIndex = ownGardenSlot();
     if (!borrowed.length || !system || typeof system.updateTileData !== 'function' || slotIndex == null) return;
     const garden = state.slot?.data?.garden ?? {};
     const real = new Map<number, unknown>();

@@ -312,7 +312,7 @@ function statusLine(sky: SkySettings): string {
   const tuned = lightingChanged(sky);
   if (!locks.length && !tuned) return '<b>Live</b><span>Showing the real weather and time.</span>';
   return `<b>${escapeHtml(locks.length ? locks.join(' · ') : 'Live')}</b><span>${tuned ? 'Lighting adjusted.' : 'Only on your screen.'}</span>`
-    + '<button data-sky-live>Back to live</button>';
+    + (locks.length ? '<button data-sky-live>Back to live</button>' : '');
 }
 
 export function renderSky(): string {
@@ -376,7 +376,7 @@ export function bindSkyEvents(main: HTMLElement, rerender: () => void): void {
   });
   const live = main.querySelector<HTMLButtonElement>('[data-sky-live]');
   if (live) live.onclick = () => {
-    saveSky({ ...DEFAULT_SKY });
+    saveSky({ weather: 'live', time: 'live' });
     rerender();
   };
   const reset = main.querySelector<HTMLButtonElement>('[data-sky-reset]');

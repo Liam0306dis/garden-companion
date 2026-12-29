@@ -6,7 +6,7 @@ import { page } from '../page.js';
 import { mutationSprite, onSpritesReady, produceSprite } from '../pets.js';
 import { onStateChange, state } from '../state.js';
 import { toast } from '../toast.js';
-import { escapeHtml } from '../utils.js';
+import { clickRowsByKey, escapeHtml } from '../utils.js';
 import { serverNow } from '../server-clock.js';
 
 /**
@@ -465,6 +465,8 @@ export function openCropLocks(): void {
       syncSelectionDom(); updateFooter();
     }
   });
+
+  clickRowsByKey(backdrop);
 
   backdrop.querySelectorAll<HTMLButtonElement>('[data-lock-run]').forEach(button => {
     const kind = button.dataset.lockRun === 'lock' ? 'lock' : 'unlock';

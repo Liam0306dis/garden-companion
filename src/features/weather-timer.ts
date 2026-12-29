@@ -94,7 +94,7 @@ const LUNAR_WEATHER = new Set(['Dawn', 'AmberMoon']);
  * counter as the time until it closes - its own atom for it is named snowShopClosesSeconds. So for
  * these the game is already telling us exactly how long is left, however late we arrived.
  */
-const WEATHER_SHOPS: Record<string, string> = { Rain: 'rain', Frost: 'snow', Thunderstorm: 'thunder', Dawn: 'dawn' };
+const WEATHER_SHOPS: Record<string, string> = { Rain: 'rain', Frost: 'snow', Thunderstorm: 'thunder', Dawn: 'dawn', AmberMoon: 'amber' };
 
 function weatherShopSecondsLeft(weather: string): number {
   const shop = WEATHER_SHOPS[weather];

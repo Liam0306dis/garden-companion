@@ -132,9 +132,8 @@ export interface PestDef {
   /** First wave it can turn up in. */
   from: number;
   detail: string;
-  /** Extra health that soaks damage first; losing it speeds the pest up by shellBreakSpeed. */
+  /** Extra health that soaks damage first. */
   shell?: number;
-  shellBreakSpeed?: number;
   /** Jumps clean over the first plant it meets, then walks on at this share of its speed. */
   hops?: boolean;
   hopSpeed?: number;
@@ -178,7 +177,9 @@ export interface Plant {
 }
 export interface Pest {
   def: PestDef; lane: number; x: number; hp: number; maxHp: number; shell: number;
-  slowUntil: number; eating: Plant | null; hopped: boolean; flash: number; stunTimer: number;
+  slowUntil: number;
+  /** Speed multiplier while slowed, from the shot that did it. */
+  slow: number; eating: Plant | null; hopped: boolean; flash: number; stunTimer: number;
   /** The wave it came with, for the early-next-wave rule. */
   wave: number;
   /** Inside a frost aura this step, so the panel can show it. */
@@ -385,7 +386,8 @@ export function createBoard(options: BoardOptions) {
     // Shuffled so a wave mixes its pests; the wolves stay at the front and lead it in.
     const leaders = queue.slice(0, wolves);
     const rest = queue.slice(wolves).sort(() => random() - .5);
-    queue.splice(0, queue.length, ...leaders, ...rest);
+    // Late endless waves come faster than their pests can file in, so whoever is still waiting comes too.
+    queue.splice(0, queue.length, ...leaders, ...board.queued, ...rest);
     board.queued = queue;
     board.waveSize = queue.length;
     board.waveHealth = queue.reduce((sum, entry) => sum + (entry.def.hp + (entry.def.shell ?? 0)) * toughness(), 0);
@@ -406,7 +408,7 @@ export function createBoard(options: BoardOptions) {
   function makePest(def: PestDef, lane: number, x: number, wave = board.wave): Pest {
     return {
       def, lane, x, hp: Math.round(def.hp * toughness(wave)), maxHp: Math.round(def.hp * toughness(wave)), shell: Math.round((def.shell ?? 0) * toughness(wave)),
-      slowUntil: 0, eating: null, hopped: false, flash: 0, stunTimer: def.stun?.every ?? 0, wave, chilled: false,
+      slowUntil: 0, slow: 1, eating: null, hopped: false, flash: 0, stunTimer: def.stun?.every ?? 0, wave, chilled: false,
     };
   }
 
@@ -434,7 +436,10 @@ export function createBoard(options: BoardOptions) {
       if (pest.shell <= 0) events.poof?.(pest.x, pest.lane, 0xd6c7a1, .5);
     }
     pest.hp -= amount;
-    if (slow && slowDuration) pest.slowUntil = Math.max(pest.slowUntil, board.time + slowDuration);
+    if (slow && slowDuration) {
+      pest.slowUntil = Math.max(pest.slowUntil, board.time + slowDuration);
+      pest.slow = slow;
+    }
   }
 
   /** The frost plant chilling this pest's lane, once the pest is on the lawn. */
@@ -583,9 +588,8 @@ export function createBoard(options: BoardOptions) {
         if (blocker.def.thorns) damage(pest, blocker.def.thorns * delta);
         continue;
       }
-      const cracked = pest.def.shell && pest.shell <= 0 ? pest.def.shellBreakSpeed ?? 1 : 1;
       const landed = pest.def.hops && pest.hopped ? pest.def.hopSpeed ?? 1 : 1;
-      const speed = pest.def.speed * cracked * landed * (board.time < pest.slowUntil ? .5 : 1) * cold;
+      const speed = pest.def.speed * landed * (board.time < pest.slowUntil ? pest.slow : 1) * cold;
       pest.x -= speed * delta;
     }
 

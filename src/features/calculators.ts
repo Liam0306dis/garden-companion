@@ -181,10 +181,8 @@ function heldEggs(): Array<{ eggId: string; quantity: number }> {
     counts.set(item.eggId, (counts.get(item.eggId) || 0) + Number(item.quantity || 1));
   }
   for (const tile of Object.values(state.slot?.data?.garden?.tileObjects || {})) {
-    for (const slot of tile?.slots || []) {
-      const species = String(slot?.species || '');
-      if (EGG_CATALOG[species]) counts.set(species, (counts.get(species) || 0) + 1);
-    }
+    const eggId = (tile as { eggId?: string } | undefined)?.eggId;
+    if (eggId) counts.set(eggId, (counts.get(eggId) || 0) + 1);
   }
   return [...counts].map(([eggId, quantity]) => ({ eggId, quantity })).sort((left, right) => right.quantity - left.quantity);
 }
@@ -271,8 +269,8 @@ function formatWeight(weight: number): string {
 
 /** Spells out how the total was reached, so a surprising number can be traced rather than trusted. */
 function valueBreakdown(value: CropValue): string {
-  const parts = [`${value.base.toLocaleString(NUMBER_LOCALE)} base`, `${value.sizePercent}% size`];
-  if (value.mutation !== 1) parts.push(`x${Number(value.mutation.toFixed(2))} mutations`);
+  const parts = [`${value.base.toLocaleString(NUMBER_LOCALE)} base`, `${Number(value.scale.toFixed(2))} size`];
+  if (value.mutation !== 1) parts.push(`${Number(value.mutation.toFixed(2))} mutations`);
   const each = `${parts.join(' x ')} = ${value.each.toLocaleString(NUMBER_LOCALE)}`;
   return value.friend === 1 ? each : `${each} each, x${Number(value.friend.toFixed(2))} for players`;
 }
@@ -366,6 +364,7 @@ function updateDustBoost(main: HTMLElement): void {
 export function calculatorsSignature(): string {
   const pets = allPets().map(pet => [
     pet.id, pet.petSpecies, pet.name, pet.location, pet.targetScale, pet.mutations, pet.abilities,
+    calculatorTab === 'xp' ? petMetrics(pet)?.xpToMax : 0,
   ]);
   return JSON.stringify([calculatorTab, pets, heldEggs()]);
 }
@@ -714,8 +713,10 @@ function xpBoosterPets(): Pet[] {
     .slice(0, XP_BOOSTERS);
 }
 
+/** The pet's own strength: the slider it fills in stops at 100, and a crystal does not last a levelling. */
 function xpBoosterStrength(index: number, pets: Pet[]): number {
-  return xpBoosterStrengths[index] ?? petMetrics(pets[index])?.strength ?? 100;
+  const metrics = petMetrics(pets[index]);
+  return xpBoosterStrengths[index] ?? (metrics ? ownStrength(metrics) : 100);
 }
 
 /**
@@ -908,7 +909,7 @@ function renderFoodCalculator(): string {
     .sort((left, right) => (PET_CATALOG[left]?.name || left).localeCompare(PET_CATALOG[right]?.name || right));
   const slotCards = slots.map((slot, index) => {
     const species = petOptions.map(name => `<option value="${escapeHtml(name)}" ${name === slot.species ? 'selected' : ''}>${escapeHtml(PET_CATALOG[name]?.name || humanize(name))}</option>`).join('');
-    const foods = petDiet(slot.species).map(crop => `<option value="${escapeHtml(crop)}" ${crop === slot.food ? 'selected' : ''}>${escapeHtml(humanize(crop))}</option>`).join('');
+    const foods = petDiet(slot.species).map(crop => `<option value="${escapeHtml(crop)}" ${crop === slot.food ? 'selected' : ''}>${escapeHtml(plantName(crop))}</option>`).join('');
     const minutes = HUNGER_MINUTES[slot.species];
     return `<div class="gc-food-slot"><select data-food-pet="${index}">${species}</select><select data-food-crop="${index}">${foods}</select><small>${minutes ? `Full hunger lasts ${minutes} min` : 'Hunger timing unknown'}</small></div>`;
   }).join('');

@@ -799,6 +799,7 @@ export function bindEggLuckEvents(main: HTMLElement): void {
     panelActions.renderPanelPreservingScroll();
   });
   main.querySelectorAll<HTMLButtonElement>('[data-egg-reset]').forEach(button => button.onclick = () => {
+    if (!confirm('Clear everything recorded for this egg?')) return;
     resetEggLuck(button.dataset.eggReset!);
     panelActions.renderPanelPreservingScroll();
   });

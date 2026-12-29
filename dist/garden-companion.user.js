@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Garden Companion
 // @namespace    https://github.com/Liam0306dis/garden-companion
-// @version      1.0.30
+// @version      1.0.31
 // @description  Manual garden tools, pet teams, alerts, timers, and room browsing
 // @author       Liam
 // @match        https://1227719606223765687.discordsays.com/*
@@ -39,7 +39,7 @@
   var define_ABILITY_DETAILS_default = { CoinFinderI: { name: "Coin Finder I", trigger: "continuous", baseProbability: 35, baseParameters: { baseMaxCoinsFindable: 12e4 } }, CoinFinderII: { name: "Coin Finder II", trigger: "continuous", baseProbability: 13, baseParameters: { baseMaxCoinsFindable: 12e5 } }, CoinFinderIII: { name: "Coin Finder III", trigger: "continuous", baseProbability: 6, baseParameters: { baseMaxCoinsFindable: 1e7 } }, CoinFinderIV: { name: "Coin Finder IV", trigger: "continuous", baseProbability: 3, baseParameters: { baseMaxCoinsFindable: 4e7 } }, SnowyCoinFinder: { name: "Snow Coin Finder I", trigger: "continuous", baseProbability: 25, baseParameters: { baseMaxCoinsFindable: 1e7 } }, SnowyCoinFinderII: { name: "Snow Coin Finder II", trigger: "continuous", baseProbability: 30, baseParameters: { baseMaxCoinsFindable: 3e7 } }, DawnCoinFinder: { name: "Dawn Coin Finder", trigger: "continuous", baseProbability: 45, baseParameters: { baseMaxCoinsFindable: 6e6 } }, ThunderCoinFinder: { name: "Thunder Coin Finder", trigger: "continuous", baseProbability: 35, baseParameters: { baseMaxCoinsFindable: 55e5 } }, SeedFinderI: { name: "Seed Finder I", trigger: "continuous", baseProbability: 40 }, SeedFinderII: { name: "Seed Finder II", trigger: "continuous", baseProbability: 20 }, SeedFinderIII: { name: "Seed Finder III", trigger: "continuous", baseProbability: 10 }, SeedFinderIV: { name: "Seed Finder IV", trigger: "continuous", baseProbability: 0.72 }, DustBoost: { name: "Dust Boost", trigger: "sellPet", baseProbability: 10, baseParameters: { petDustIncreasePercentage: 20 } }, Rebirth: { name: "Rebirth", trigger: "continuous", baseProbability: 20 }, PlantGrowthBoost: { name: "Plant Growth Boost I", trigger: "continuous", baseProbability: 24, baseParameters: { plantGrowthReductionMinutes: 3 } }, PlantGrowthBoostII: { name: "Plant Growth Boost II", trigger: "continuous", baseProbability: 27, baseParameters: { plantGrowthReductionMinutes: 5 } }, PlantGrowthBoostIII: { name: "Plant Growth Boost III", trigger: "continuous", baseProbability: 30, baseParameters: { plantGrowthReductionMinutes: 7 } }, SnowyPlantGrowthBoost: { name: "Snow Plant Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { plantGrowthReductionMinutes: 8 } }, DawnPlantGrowthBoost: { name: "Dawn Plant Growth Boost", trigger: "continuous", baseProbability: 60, baseParameters: { plantGrowthReductionMinutes: 6 } }, AmberPlantGrowthBoost: { name: "Amber Plant Growth Boost", trigger: "continuous", baseProbability: 80, baseParameters: { plantGrowthReductionMinutes: 6 } }, ThunderPlantGrowthBoost: { name: "Thunder Plant Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { plantGrowthReductionMinutes: 6 } }, ProduceEater: { name: "Crop Eater", trigger: "continuous", baseProbability: 60, baseParameters: { cropSellPriceIncreasePercentage: 150 } }, ProduceScaleBoost: { name: "Crop Size Boost I", trigger: "continuous", baseProbability: 0.3, baseParameters: { sizeIncrease: 4 } }, ProduceScaleBoostII: { name: "Crop Size Boost II", trigger: "continuous", baseProbability: 0.4, baseParameters: { sizeIncrease: 7 } }, ProduceScaleBoostIII: { name: "Crop Size Boost III", trigger: "continuous", baseProbability: 0.5, baseParameters: { sizeIncrease: 9 } }, SnowyCropSizeBoost: { name: "Snow Crop Size Boost", trigger: "continuous", baseProbability: 1.2, baseParameters: { sizeIncrease: 8 } }, ProduceMutationBoost: { name: "Weather Mutation Boost I", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 15 } }, ProduceMutationBoostII: { name: "Weather Mutation Boost II", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 20 } }, ProduceMutationBoostIII: { name: "Weather Mutation Boost III", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 25 } }, SnowyCropMutationBoost: { name: "Snow Boost I", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 35 } }, SnowyCropMutationBoostII: { name: "Snow Boost II", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 40 } }, DawnBoost: { name: "Dawn Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 36 } }, AmberMoonBoost: { name: "Amber Moon Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 40 } }, ThunderBoost: { name: "Thunder Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 34 } }, EggGrowthBoost: { name: "Egg Growth Boost I", trigger: "continuous", baseProbability: 21, baseParameters: { eggGrowthTimeReductionMinutes: 7 } }, EggGrowthBoostII_NEW: { name: "Egg Growth Boost II", trigger: "continuous", baseProbability: 24, baseParameters: { eggGrowthTimeReductionMinutes: 9 } }, EggGrowthBoostII: { name: "Egg Growth Boost III", trigger: "continuous", baseProbability: 27, baseParameters: { eggGrowthTimeReductionMinutes: 11 } }, SnowyEggGrowthBoost: { name: "Snow Egg Growth Boost", trigger: "continuous", baseProbability: 60, baseParameters: { eggGrowthTimeReductionMinutes: 20 } }, ThunderEggGrowthBoost: { name: "Thunder Egg Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { eggGrowthTimeReductionMinutes: 10 } }, AmberEggGrowthBoost: { name: "Amber Egg Growth Boost", trigger: "continuous", baseProbability: 90, baseParameters: { eggGrowthTimeReductionMinutes: 16 } }, PetXpBoost: { name: "XP Boost I", trigger: "continuous", baseProbability: 30, baseParameters: { bonusXp: 300 } }, PetXpBoostII: { name: "XP Boost II", trigger: "continuous", baseProbability: 35, baseParameters: { bonusXp: 400 } }, PetXpBoostIII: { name: "XP Boost III", trigger: "continuous", baseProbability: 40, baseParameters: { bonusXp: 500 } }, SnowyPetXpBoost: { name: "Snow XP Boost I", trigger: "continuous", baseProbability: 55, baseParameters: { bonusXp: 550 } }, SnowyPetXpBoostII: { name: "Snow XP Boost II", trigger: "continuous", baseProbability: 65, baseParameters: { bonusXp: 700 } }, DawnXpBoost: { name: "Dawn XP Boost", trigger: "continuous", baseProbability: 75, baseParameters: { bonusXp: 850 } }, ThunderXpBoost: { name: "Thunder XP Boost", trigger: "continuous", baseProbability: 65, baseParameters: { bonusXp: 650 } }, AmberXpBoost: { name: "Amber XP Boost", trigger: "continuous", baseProbability: 90, baseParameters: { bonusXp: 1400 } }, HungerBoost: { name: "Hunger Boost I", trigger: "continuous", baseParameters: { hungerRefundPercentage: 12 } }, HungerBoostII: { name: "Hunger Boost II", trigger: "continuous", baseParameters: { hungerRefundPercentage: 16 } }, HungerBoostIII: { name: "Hunger Boost III", trigger: "continuous", baseParameters: { hungerRefundPercentage: 20 } }, SnowyHungerBoost: { name: "Snow Hunger Boost", trigger: "continuous", baseParameters: { hungerRefundPercentage: 45 } }, HungerRestore: { name: "Hunger Restore I", trigger: "continuous", baseProbability: 12, baseParameters: { hungerRestorePercentage: 30 } }, HungerRestoreII: { name: "Hunger Restore II", trigger: "continuous", baseProbability: 14, baseParameters: { hungerRestorePercentage: 35 } }, HungerRestoreIII: { name: "Hunger Restore III", trigger: "continuous", baseProbability: 16, baseParameters: { hungerRestorePercentage: 40 } }, SnowyHungerRestore: { name: "Snow Hunger Restore", trigger: "continuous", baseProbability: 60, baseParameters: { hungerRestorePercentage: 50 } }, PetMutationBoost: { name: "Pet Mutation Boost I", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 7 } }, PetMutationBoostII: { name: "Pet Mutation Boost II", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 10 } }, PetMutationBoostIII: { name: "Pet Mutation Boost III", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 13 } }, SellBoostI: { name: "Sell Boost I", trigger: "sellAllCrops", baseProbability: 10, baseParameters: { cropSellPriceIncreasePercentage: 20 } }, SellBoostII: { name: "Sell Boost II", trigger: "sellAllCrops", baseProbability: 12, baseParameters: { cropSellPriceIncreasePercentage: 30 } }, SellBoostIII: { name: "Sell Boost III", trigger: "sellAllCrops", baseProbability: 14, baseParameters: { cropSellPriceIncreasePercentage: 40 } }, SellBoostIV: { name: "Sell Boost IV", trigger: "sellAllCrops", baseProbability: 16, baseParameters: { cropSellPriceIncreasePercentage: 50 } }, ProduceRefund: { name: "Crop Refund", trigger: "sellAllCrops", baseProbability: 20 }, DoubleHarvest: { name: "Double Harvest", trigger: "harvest", baseProbability: 5 }, PetAgeBoost: { name: "Hatch XP Boost I", trigger: "hatchEgg", baseProbability: 50, baseParameters: { bonusXp: 8e3 } }, PetAgeBoostII: { name: "Hatch XP Boost II", trigger: "hatchEgg", baseProbability: 60, baseParameters: { bonusXp: 12e3 } }, PetAgeBoostIII: { name: "Hatch XP Boost III", trigger: "hatchEgg", baseProbability: 70, baseParameters: { bonusXp: 16e3 } }, PetHatchSizeBoost: { name: "Max Strength Boost I", trigger: "hatchEgg", baseProbability: 12, baseParameters: { maxStrengthIncreasePercentage: 2.4 } }, PetHatchSizeBoostII: { name: "Max Strength Boost II", trigger: "hatchEgg", baseProbability: 14, baseParameters: { maxStrengthIncreasePercentage: 3.5 } }, PetHatchSizeBoostIII: { name: "Max Strength Boost III", trigger: "hatchEgg", baseProbability: 16, baseParameters: { maxStrengthIncreasePercentage: 4.6 } }, DoubleHatch: { name: "Double Hatch I", trigger: "hatchEgg", baseProbability: 3 }, DoubleHatchII: { name: "Double Hatch II", trigger: "hatchEgg", baseProbability: 5 }, PetRefund: { name: "Pet Refund I", trigger: "sellPet", baseProbability: 5 }, PetRefundII: { name: "Pet Refund II", trigger: "sellPet", baseProbability: 7 }, RainDance: { name: "Rain Granter", trigger: "continuous", baseProbability: 10 }, SnowGranter: { name: "Snow Granter", trigger: "continuous", baseProbability: 8 }, FrostGranter: { name: "Frost Granter", trigger: "continuous", baseProbability: 6 }, DawnlitGranter: { name: "Dawnlit Granter", trigger: "continuous", baseProbability: 4 }, AmberlitGranter: { name: "Amberlit Granter", trigger: "continuous", baseProbability: 2 }, GoldGranter: { name: "Gold Granter", trigger: "continuous", baseProbability: 0.72 }, RainbowGranter: { name: "Rainbow Granter", trigger: "continuous", baseProbability: 0.72 }, DawnbinderBoost: { name: "Dawnbinder Boost", trigger: "continuous", baseParameters: { plantAbilityChanceBoostPercentage: 40 } }, Copycat: { name: "Copycat", trigger: "continuous", baseProbability: 1 }, DawnCapture: { name: "Dawn Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, AmberCapture: { name: "Amber Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, ThunderstruckGranter: { name: "Thunderstruck Granter", trigger: "continuous", baseProbability: 5 }, Thundercharger: { name: "Thundercharger", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, FrostCapture: { name: "Frost Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, MoonKisser: { name: "Amberbinder", baseParameters: { mutationChancePerMinute: 25, tileRadius: 1 } }, DawnKisser: { name: "Dawnbinder", baseParameters: { mutationChancePerMinute: 25, tileRadius: 1 } }, Thunderbloom: { name: "Thunderbloom" } };
 
   // <define:__CHANGELOG__>
-  var define_CHANGELOG_default = [{ version: "1.0.30", notes: ["XP calculator: Snow XP Boost I and II and Thunder XP Boost", "Active pets: time to max STR counts weather XP boosts while their weather runs", "Active pets: Snow abilities say they need Snow, not Frost"] }, { version: "1.0.29", notes: ["Weather alarm countdown keeps ticking", "Typing in a search box no longer moves your character", "Overview alarms no longer fire when tracked crops are removed", "Garden Defence saves your best wave as you play", "Dragging text out of a dialog no longer closes it", "Escape always closes the pumpkin carving window", "Pet team move buttons work again after a failed move", "Clover and other patch crops no longer show through Fishing and Garden Defence"] }, { version: "1.0.28", notes: ["Claim rewards no longer wrongly skips rewards as having no room"] }, { version: "1.0.27", notes: ["Fixed preservation buttons not centred when holding a crop"] }, { version: "1.0.26", notes: ["Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab"] }, { version: "1.0.25", notes: ["Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures", "Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker"] }, { version: "1.0.24", notes: ["Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators", "Bad Luck: Frost Capsule pity (Enoki at 200)", "Shop Alarms: the Snow tab lists the new crops and the Wreath, Winterstar Lamp, Snow Globe and Nutcracker", "Pet hunger: Hedgehog, Puffin and Muskox full-bar times", "Snow ability numbers updated for the new values", "The companion's panels and buttons come back if the game page reloads itself after it starts"] }, { version: "1.0.23", notes: ["Plant drag move works again after the game update"] }, { version: "1.0.22", notes: ["Weather alarm countdown uses the exact end time the game sends, so it no longer jumps or stalls"] }, { version: "1.0.21", notes: ["A closed journal card stays closed after a reload, until the number of rewards changes or something new turns up"] }];
+  var define_CHANGELOG_default = [{ version: "1.0.31", notes: ["The small lunar timer button hides when it should", "Closed windows no longer jump to the corner when the browser is resized", "Keybinds work again after clicking a toggle or slider", "Preserve All finishes if you switch item part way", "Plant swaps no longer say they worked when they did not", "Garden Defence: endless waves send every pest, and Restart asks first", "Nocturnal pets' night strength counts in every estimate", "Overview: Max Size counts Crop Size Boost III", "Calculators count eggs growing in your garden", "Planner: dragging repaints matching tiles, and it asks before losing changes", "Settings changed in two tabs no longer overwrite each other", "Lighting: Back to live keeps your lighting sliders", "Lots of smaller fixes"] }, { version: "1.0.30", notes: ["XP calculator: Snow XP Boost I and II and Thunder XP Boost", "Active pets: time to max STR counts weather XP boosts while their weather runs", "Active pets: Snow abilities say they need Snow, not Frost"] }, { version: "1.0.29", notes: ["Weather alarm countdown keeps ticking", "Typing in a search box no longer moves your character", "Overview alarms no longer fire when tracked crops are removed", "Garden Defence saves your best wave as you play", "Dragging text out of a dialog no longer closes it", "Escape always closes the pumpkin carving window", "Pet team move buttons work again after a failed move", "Clover and other patch crops no longer show through Fishing and Garden Defence"] }, { version: "1.0.28", notes: ["Claim rewards no longer wrongly skips rewards as having no room"] }, { version: "1.0.27", notes: ["Fixed preservation buttons not centred when holding a crop"] }, { version: "1.0.26", notes: ["Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab"] }, { version: "1.0.25", notes: ["Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures", "Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker"] }, { version: "1.0.24", notes: ["Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators", "Bad Luck: Frost Capsule pity (Enoki at 200)", "Shop Alarms: the Snow tab lists the new crops and the Wreath, Winterstar Lamp, Snow Globe and Nutcracker", "Pet hunger: Hedgehog, Puffin and Muskox full-bar times", "Snow ability numbers updated for the new values", "The companion's panels and buttons come back if the game page reloads itself after it starts"] }, { version: "1.0.23", notes: ["Plant drag move works again after the game update"] }, { version: "1.0.22", notes: ["Weather alarm countdown uses the exact end time the game sends, so it no longer jumps or stalls"] }];
 
   // <define:__DECOR_CATALOG__>
   var define_DECOR_CATALOG_default = { SmallRock: { name: "Small Garden Rock", rarity: "Common", rotates: false, sprite: "SmallRock" }, MediumRock: { name: "Medium Garden Rock", rarity: "Common", rotates: false, sprite: "MediumRock" }, LargeRock: { name: "Large Garden Rock", rarity: "Common", rotates: false, sprite: "LargeRock" }, HayBale: { name: "Hay Bale", rarity: "Common", rotates: true, sprite: "HayBale" }, StringLights: { name: "String Lights", rarity: "Common", rotates: false, sprite: "StringLights", edge: "line" }, ColoredStringLights: { name: "Colored String Lights", rarity: "Uncommon", rotates: false, sprite: "ColoredStringLights", edge: "line" }, GreenStringLights: { name: "Green String Lights", rarity: "Rare", rotates: false, sprite: "GreenStringLights", edge: "line" }, BlueStringLights: { name: "Blue String Lights", rarity: "Rare", rotates: false, sprite: "BlueStringLights", edge: "line" }, YellowStringLights: { name: "Yellow String Lights", rarity: "Rare", rotates: false, sprite: "YellowStringLights", edge: "line" }, PurpleStringLights: { name: "Purple String Lights", rarity: "Rare", rotates: false, sprite: "PurpleStringLights", edge: "line" }, RedStringLights: { name: "Pink String Lights", rarity: "Rare", rotates: false, sprite: "RedStringLights", edge: "line" }, PaperLantern: { name: "Paper Lantern", rarity: "Common", rotates: false, sprite: "PaperLantern", edge: "hanging" }, FanousLantern: { name: "Fanous Lantern", rarity: "Common", rotates: false, sprite: "FanousLantern", edge: "hanging" }, SmallGravestone: { name: "Small Gravestone", rarity: "Common", rotates: true, sprite: "SmallGravestone" }, WoodCaribou: { name: "Wood Caribou", rarity: "Common", rotates: false, sprite: "WoodCaribou" }, WoodBench: { name: "Wood Bench", rarity: "Common", rotates: true, sprite: "WoodBench" }, WoodStoolShort: { name: "Short Wood Stool", rarity: "Common", rotates: false, sprite: "WoodStoolShort", mountable: true }, WoodStool: { name: "Tall Wood Stool", rarity: "Common", rotates: false, sprite: "WoodStool", mountable: true }, WoodArch: { name: "Wood Arch", rarity: "Common", rotates: true, sprite: "WoodArch" }, WoodPergola: { name: "Wood Pergola", rarity: "Common", rotates: false, sprite: "WoodPergola" }, WoodBridge: { name: "Wood Bridge", rarity: "Common", rotates: true, sprite: "WoodBridge" }, WoodLampPost: { name: "Wood Lamp Post", rarity: "Common", rotates: false, sprite: "WoodLampPost" }, WoodOwl: { name: "Wood Owl", rarity: "Common", rotates: false, sprite: "WoodOwl" }, WoodFrog: { name: "Wood Frog", rarity: "Common", rotates: false, sprite: "WoodFrog" }, WoodBirdhouse: { name: "Wood Birdhouse", rarity: "Common", rotates: false, sprite: "Birdhouse" }, WoodWindmill: { name: "Wood Windmill", rarity: "Common", rotates: false, sprite: "WoodWindmill" }, MediumGravestone: { name: "Medium Gravestone", rarity: "Uncommon", rotates: true, sprite: "MediumGravestone" }, StoneCaribou: { name: "Stone Caribou", rarity: "Uncommon", rotates: false, sprite: "StoneCaribou" }, StoneBench: { name: "Stone Bench", rarity: "Uncommon", rotates: true, sprite: "StoneBench" }, StoneArch: { name: "Stone Arch", rarity: "Uncommon", rotates: true, sprite: "StoneArch" }, StoneBridge: { name: "Stone Bridge", rarity: "Uncommon", rotates: true, sprite: "StoneBridge" }, StoneLampPost: { name: "Stone Lamp Post", rarity: "Uncommon", rotates: false, sprite: "StoneLampPost" }, StoneGnome: { name: "Stone Gnome", rarity: "Uncommon", rotates: false, sprite: "StoneGnome" }, StoneGnomess: { name: "Stone Gnomess", rarity: "Uncommon", rotates: false, sprite: "StoneGnomess" }, StoneBirdbath: { name: "Stone Birdbath", rarity: "Uncommon", rotates: false, sprite: "StoneBirdBath" }, StonePedestal: { name: "Stone Pedestal", rarity: "Uncommon", rotates: false, sprite: "StonePedestal", mountable: true }, LargeGravestone: { name: "Large Gravestone", rarity: "Rare", rotates: true, sprite: "LargeGravestone" }, MarbleCaribou: { name: "Marble Caribou", rarity: "Rare", rotates: false, sprite: "MarbleCaribou" }, MarbleBench: { name: "Marble Bench", rarity: "Rare", rotates: true, sprite: "MarbleBench" }, MarbleArch: { name: "Marble Arch", rarity: "Rare", rotates: true, sprite: "MarbleArch" }, MarbleBridge: { name: "Marble Bridge", rarity: "Rare", rotates: true, sprite: "MarbleBridge" }, MarblePedestal: { name: "Marble Pedestal", rarity: "Rare", rotates: false, sprite: "MarblePedestal", mountable: true }, MarbleLampPost: { name: "Marble Lamp Post", rarity: "Rare", rotates: false, sprite: "MarbleLampPost" }, MarbleBlobling: { name: "Marble Blobling", rarity: "Rare", rotates: false, sprite: "MarbleBlobling" }, MarbleKnight: { name: "Marble Knight", rarity: "Rare", rotates: false, sprite: "MarbleKnight" }, MarbleFountain: { name: "Marble Fountain", rarity: "Rare", rotates: false, sprite: "MarbleFountain" }, StoneMoonGate: { name: "Stone Moon Gate", rarity: "Legendary", rotates: true, sprite: "StoneMoonGate" }, StoneTorch: { name: "Stone Torch", rarity: "Mythic", rotates: false, sprite: "StoneTorch" }, StoneFirepit: { name: "Stone Firepit", rarity: "Divine", rotates: false, sprite: "StoneFirepit" }, MiniFairyCottage: { name: "Mini Fairy Cottage", rarity: "Rare", rotates: false, sprite: "MiniFairyCottage" }, Cauldron: { name: "Cauldron", rarity: "Legendary", rotates: false, sprite: "Cauldron" }, HauntLamp: { name: "Haunt Lamp", rarity: "Uncommon", rotates: false, sprite: "HauntLamp" }, WinterDecor1: { name: "Wreath", rarity: "Legendary", rotates: false, sprite: "WinterDecor1", edge: "hanging" }, WinterDecor2: { name: "Winterstar Lamp", rarity: "Divine", rotates: false, sprite: "WinterDecor2" }, WinterDecor3: { name: "Snow Globe", rarity: "Legendary", rotates: false, sprite: "WinterDecor3" }, WinterDecor4: { name: "Nutcracker", rarity: "Mythic", rotates: false, sprite: "WinterDecor4" }, CroakwardenLamp: { name: "Croakwarden Lamp", rarity: "Mythic", rotates: false, sprite: "CroakwardenLamp" }, HaySheave: { name: "Hay Sheaf", rarity: "Rare", rotates: false, sprite: "HaySheave" }, Spiderweb: { name: "Spiderweb", rarity: "Legendary", rotates: false, sprite: "Spiderweb", edge: "hanging" }, StoneGargoyle: { name: "Stone Gargoyle", rarity: "Mythic", rotates: false, sprite: "StoneGargoyle" }, WindchimeMoon: { name: "Moon Windchime", rarity: "Rare", rotates: false, sprite: "WindchimeMoon", edge: "hanging" }, WindchimeStar: { name: "Star Windchime", rarity: "Rare", rotates: false, sprite: "WindchimeStar", edge: "hanging" }, WindSpinner: { name: "Wind Spinner", rarity: "Mythic", rotates: false, sprite: "WindSpinner" }, WindTurner: { name: "Wind Turner", rarity: "Divine", rotates: false, sprite: "WindTurner" }, StrawScarecrow: { name: "Straw Scarecrow", rarity: "Legendary", rotates: false, sprite: "StrawScarecrow" }, MiniFairyForge: { name: "Mini Fairy Forge", rarity: "Legendary", rotates: false, sprite: "MiniFairyForge" }, MiniFairyKeep: { name: "Mini Fairy Keep", rarity: "Mythic", rotates: false, sprite: "MiniFairyKeep" }, MiniWizardTower: { name: "Mini Wizard Tower", rarity: "Mythic", rotates: false, sprite: "MiniWizardTower" }, MiniFairyCastle: { name: "Mini Fairy Castle", rarity: "Divine", rotates: false, sprite: "MiniFairyCastle" }, FeedingTrough: { name: "Feeding Trough", rarity: "Rare", rotates: false, sprite: "FeedingTrough" }, DecorShed: { name: "Decor Shed", rarity: "Divine", rotates: false, sprite: "DecorShed" }, PetHutch: { name: "Pet Hutch", rarity: "Divine", rotates: false, sprite: "PetHutch" }, SeedSilo: { name: "Seed Silo", rarity: "Divine", rotates: false, sprite: "SeedSilo" }, ToolShack: { name: "Tool Shack", rarity: "Divine", rotates: false, sprite: "ToolShack" } };
@@ -125,8 +125,10 @@
   __export(utils_exports, {
     NAME_OVERRIDES: () => NAME_OVERRIDES,
     NUMBER_LOCALE: () => NUMBER_LOCALE,
+    clickRowsByKey: () => clickRowsByKey,
     escapeHtml: () => escapeHtml,
     formatDuration: () => formatDuration,
+    holdByKey: () => holdByKey,
     humanize: () => humanize,
     loadLocal: () => loadLocal,
     saveLocal: () => saveLocal,
@@ -201,6 +203,26 @@
         }
       }, intervalMs);
     });
+  }
+  var isPressKey = (event) => event.key === "Enter" || event.key === " ";
+  function clickRowsByKey(root2) {
+    root2.addEventListener("keydown", (event) => {
+      const row = event.target;
+      if (!isPressKey(event) || row.getAttribute("role") !== "button") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) row.click();
+    });
+  }
+  function holdByKey(button, start, cancel) {
+    button.addEventListener("keydown", (event) => {
+      if (!isPressKey(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) start();
+    });
+    button.addEventListener("keyup", cancel);
+    button.addEventListener("blur", cancel);
   }
 
   // src/constants.ts
@@ -356,7 +378,8 @@
     SnowGranter: 8,
     RainDance: 10,
     ProduceScaleBoost: 0.3,
-    ProduceScaleBoostII: 0.4
+    ProduceScaleBoostII: 0.4,
+    ProduceScaleBoostIII: 0.5
   };
   var PROC_RULES = {
     PlantGrowthBoost: { chance: 24, tick: true, effect: (strength) => `Growth reduction: ${(3 * strength / 100).toFixed(1)}m per proc` },
@@ -374,6 +397,7 @@
     ProduceEater: { chance: 60, tick: true, effect: (strength) => `Sell bonus: ${(150 * strength / 100).toFixed(0)}% price` },
     DoubleHarvest: { chance: 5, tick: false, effect: () => "Effect: double harvest" },
     DoubleHatch: { chance: 3, tick: false, effect: () => "Effect: extra pet" },
+    DoubleHatchII: { chance: 5, tick: false, effect: () => "Effect: extra pet" },
     ProduceRefund: { chance: 20, tick: false, effect: () => "Effect: crop refund" },
     SellBoostI: { chance: 10, tick: false, effect: (strength) => `Sell bonus: +${(20 * strength / 100).toFixed(0)}% coins` },
     SellBoostII: { chance: 12, tick: false, effect: (strength) => `Sell bonus: +${(30 * strength / 100).toFixed(0)}% coins` },
@@ -394,7 +418,9 @@
     HungerRestore: { chance: 12, tick: true, effect: (strength) => `Restores ${(30 * strength / 100).toFixed(1)}% hunger` },
     HungerRestoreII: { chance: 14, tick: true, effect: (strength) => `Restores ${(35 * strength / 100).toFixed(1)}% hunger` },
     HungerRestoreIII: { chance: 16, tick: true, effect: (strength) => `Restores ${(40 * strength / 100).toFixed(1)}% hunger` },
-    SnowyHungerRestore: { chance: 60, tick: true, effect: (strength) => `Restores ${(50 * strength / 100).toFixed(1)}% hunger` }
+    SnowyHungerRestore: { chance: 60, tick: true, effect: (strength) => `Restores ${(50 * strength / 100).toFixed(1)}% hunger` },
+    Rebirth: { chance: 20, tick: true, effect: () => "Refills the hunger of a starving pet" },
+    Copycat: { chance: 1, tick: true, effect: () => "Copies an ability of another active pet" }
   };
   var HUNGER_MINUTES = {
     Worm: 30,
@@ -694,14 +720,11 @@
   }
   function onDocumentReady(mount) {
     mounts.push(mount);
-    if (document.readyState !== "loading") {
-      mount();
-      return;
-    }
     const wasRecording = recording;
     recording = false;
     try {
-      document.addEventListener("DOMContentLoaded", mount, { once: true });
+      if (document.readyState !== "loading") mount();
+      else document.addEventListener("DOMContentLoaded", mount, { once: true });
     } finally {
       recording = wasRecording;
     }
@@ -853,7 +876,7 @@
   }
   function savedAbilityLog() {
     const saved = loadLocal(LOG_KEY, []);
-    return Array.isArray(saved) ? saved.filter((row) => !!row && typeof row === "object" && typeof row.ability === "string") : [];
+    return Array.isArray(saved) ? saved.filter((row) => !!row && typeof row === "object" && typeof row.ability === "string" && Number.isFinite(row.at) && !!row.data && typeof row.data === "object") : [];
   }
   var state = {
     version: scriptVersion(),
@@ -1032,7 +1055,26 @@
     }
   }
   var config = readConfig();
+  var synced = structuredClone(config);
+  var isMap = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  function mergeChanges(mine, base, theirs) {
+    if (JSON.stringify(mine) === JSON.stringify(base)) return theirs;
+    if (!isMap(mine) || !isMap(base) || !isMap(theirs)) return mine;
+    return Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(theirs), ...Object.keys(mine)])].map((key) => [key, mergeChanges(mine[key], base[key], theirs[key])]).filter(([, value]) => value !== void 0));
+  }
+  function takeOtherTabsChanges() {
+    let saved;
+    try {
+      saved = GM_getValue(STORE_KEY, null);
+    } catch {
+      return;
+    }
+    if (!isMap(saved) || !Object.keys(saved).length) return;
+    Object.assign(config, mergeChanges(config, synced, readConfig()));
+  }
   function saveConfig() {
+    takeOtherTabsChanges();
+    synced = structuredClone(config);
     notifyStateChange("config");
     try {
       GM_setValue(STORE_KEY, config);
@@ -1156,6 +1198,7 @@
     if (values.mutationChanceIncreasePercentage != null) return `Mutation chance increase: +${percent(scaled("mutationChanceIncreasePercentage"))}%`;
     if (values.sizeIncrease != null) return `Crop size increase: +${percent(Number(values.sizeIncrease || 0))} per proc`;
     if (values.cropSellPriceIncreasePercentage != null) return `Sell bonus: +${percent(scaled("cropSellPriceIncreasePercentage"))}% coins`;
+    if (values.petDustIncreasePercentage != null) return `Magic Dust bonus: +${percent(scaled("petDustIncreasePercentage"))}% per proc`;
     if (values.plantGrowthReductionMinutes != null) return `Growth reduction: ${scaled("plantGrowthReductionMinutes").toFixed(1)}m per proc`;
     if (values.eggGrowthTimeReductionMinutes != null) return `Hatch reduction: ${scaled("eggGrowthTimeReductionMinutes").toFixed(1)}m per proc`;
     if (values.baseMaxCoinsFindable != null) return `Coins found: 1 - ${Math.round(scaled("baseMaxCoinsFindable")).toLocaleString(NUMBER_LOCALE)} per proc`;
@@ -1168,6 +1211,7 @@
       const range = values.tileRadius != null ? ` | Range: ${values.tileRadius} tile${values.tileRadius === 1 ? "" : "s"}` : "";
       return `Cooldown: ${formatDuration(cooldown * 1e3)}${range}`;
     }
+    if (ability === "Thunderbloom") return `Grows extra ${plantName("ThunderCelestialShroomPlant")} crops during Thunderstorm`;
     return humanize(trigger || "Effect details unavailable");
   }
 
@@ -1195,6 +1239,9 @@
     const others = mutations.filter((id) => MUTATION_CATALOG[id] && MUTATION_CATALOG[id].group !== "Growth");
     const added = others.reduce((sum, id) => sum + MUTATION_CATALOG[id].coinMultiplier, 0);
     return (growth ? MUTATION_CATALOG[growth].coinMultiplier : 1) * (1 + added - others.length);
+  }
+  function bonusedValue(price, bonus) {
+    return Math.round(Math.round(price) * bonus);
   }
 
   // src/panel-actions.ts
@@ -1225,6 +1272,7 @@
   __export(pets_exports, {
     STRENGTH_CRYSTAL_BONUS: () => STRENGTH_CRYSTAL_BONUS,
     abilityActiveInWeather: () => abilityActiveInWeather,
+    abilityStrength: () => abilityStrength,
     abilityXpPerHour: () => abilityXpPerHour,
     activePets: () => activePets,
     allActivePetsStarving: () => allActivePetsStarving,
@@ -1863,7 +1911,7 @@
     let total = 0;
     for (const pet of team) {
       if (Number(pet.hunger) <= 0) continue;
-      const strength = petMetrics(pet)?.strength ?? 100;
+      const strength = abilityStrength(pet);
       for (const ability of pet.abilities ?? []) {
         if (STACKED_PASSIVE_BY_ABILITY.get(ability)?.key !== "HungerBoost" || !abilityActiveInWeather(ability)) continue;
         total += Number(ABILITY_DETAILS[ability]?.baseParameters?.hungerRefundPercentage || 0) * strength / 100;
@@ -1876,7 +1924,7 @@
     let weightedCap = 0;
     for (const pet of team) {
       if (Number(pet.hunger) <= 0) continue;
-      const strength = petMetrics(pet)?.strength ?? 100;
+      const strength = abilityStrength(pet);
       for (const ability of pet.abilities ?? []) {
         const restore = ABILITY_DETAILS[ability]?.baseParameters?.hungerRestorePercentage;
         const chance = ABILITY_DETAILS[ability]?.baseProbability;
@@ -2009,11 +2057,14 @@
   function nightStrengthBonus(pet, now) {
     return PET_CATALOG[pet.petSpecies]?.nocturnal ? NIGHT_STRENGTH_BONUS[dayStageAt(now).stage] : 0;
   }
+  function abilityStrength(pet, unknown = 100) {
+    return (petMetrics(pet)?.strength ?? unknown) + nightStrengthBonus(pet);
+  }
   function teamXpPerHour(pets) {
     let total = 3600;
     for (const pet of pets) {
       if (pet.hunger <= 0) continue;
-      const strength = (petMetrics(pet)?.strength ?? 100) + nightStrengthBonus(pet);
+      const strength = abilityStrength(pet);
       for (const ability of pet.abilities ?? []) {
         if (!abilityActiveInWeather(ability)) continue;
         const xpAbility2 = xpAbilityRate(ability);
@@ -2227,7 +2278,7 @@
   var DAY_MS = 24 * 60 * 60 * 1e3;
   var LUNAR_SLOTS = [0, 48, 96, 144, 192, 240];
   var LUNAR_WEATHER = /* @__PURE__ */ new Set(["Dawn", "AmberMoon"]);
-  var WEATHER_SHOPS = { Rain: "rain", Frost: "snow", Thunderstorm: "thunder", Dawn: "dawn" };
+  var WEATHER_SHOPS = { Rain: "rain", Frost: "snow", Thunderstorm: "thunder", Dawn: "dawn", AmberMoon: "amber" };
   function weatherShopSecondsLeft(weather) {
     const shop = WEATHER_SHOPS[weather];
     return shop ? shopSecondsLeft(state.game?.shops?.[shop]) : 0;
@@ -2430,10 +2481,8 @@
       counts.set(item.eggId, (counts.get(item.eggId) || 0) + Number(item.quantity || 1));
     }
     for (const tile of Object.values(state.slot?.data?.garden?.tileObjects || {})) {
-      for (const slot of tile?.slots || []) {
-        const species = String(slot?.species || "");
-        if (EGG_CATALOG[species]) counts.set(species, (counts.get(species) || 0) + 1);
-      }
+      const eggId = tile?.eggId;
+      if (eggId) counts.set(eggId, (counts.get(eggId) || 0) + 1);
     }
     return [...counts].map(([eggId, quantity]) => ({ eggId, quantity })).sort((left, right) => right.quantity - left.quantity);
   }
@@ -2494,8 +2543,8 @@
     return weight.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
   function valueBreakdown(value) {
-    const parts = [`${value.base.toLocaleString(NUMBER_LOCALE)} base`, `${value.sizePercent}% size`];
-    if (value.mutation !== 1) parts.push(`x${Number(value.mutation.toFixed(2))} mutations`);
+    const parts = [`${value.base.toLocaleString(NUMBER_LOCALE)} base`, `${Number(value.scale.toFixed(2))} size`];
+    if (value.mutation !== 1) parts.push(`${Number(value.mutation.toFixed(2))} mutations`);
     const each = `${parts.join(" x ")} = ${value.each.toLocaleString(NUMBER_LOCALE)}`;
     return value.friend === 1 ? each : `${each} each, x${Number(value.friend.toFixed(2))} for players`;
   }
@@ -2575,7 +2624,8 @@
       pet.location,
       pet.targetScale,
       pet.mutations,
-      pet.abilities
+      pet.abilities,
+      calculatorTab === "xp" ? petMetrics(pet)?.xpToMax : 0
     ]);
     return JSON.stringify([calculatorTab, pets, heldEggs()]);
   }
@@ -2830,7 +2880,8 @@ ${groups}
     return allPets().filter((pet) => (pet.abilities || []).includes(xpAbility())).sort((left, right) => (petMetrics(right)?.strength ?? 0) - (petMetrics(left)?.strength ?? 0)).slice(0, XP_BOOSTERS);
   }
   function xpBoosterStrength(index, pets) {
-    return xpBoosterStrengths[index] ?? petMetrics(pets[index])?.strength ?? 100;
+    const metrics = petMetrics(pets[index]);
+    return xpBoosterStrengths[index] ?? (metrics ? ownStrength(metrics) : 100);
   }
   function rollerNocturnal(ability, pet) {
     const species = pet?.petSpecies ? [pet.petSpecies] : Object.keys(PET_CATALOG).filter((id) => PET_CATALOG[id]?.abilities?.includes(ability));
@@ -2992,7 +3043,7 @@ ${groups}
     const petOptions = Object.keys(PET_CATALOG).filter((species) => petDiet(species).length).sort((left, right) => (PET_CATALOG[left]?.name || left).localeCompare(PET_CATALOG[right]?.name || right));
     const slotCards = slots.map((slot, index) => {
       const species = petOptions.map((name) => `<option value="${escapeHtml(name)}" ${name === slot.species ? "selected" : ""}>${escapeHtml(PET_CATALOG[name]?.name || humanize(name))}</option>`).join("");
-      const foods = petDiet(slot.species).map((crop) => `<option value="${escapeHtml(crop)}" ${crop === slot.food ? "selected" : ""}>${escapeHtml(humanize(crop))}</option>`).join("");
+      const foods = petDiet(slot.species).map((crop) => `<option value="${escapeHtml(crop)}" ${crop === slot.food ? "selected" : ""}>${escapeHtml(plantName(crop))}</option>`).join("");
       const minutes = HUNGER_MINUTES[slot.species];
       return `<div class="gc-food-slot"><select data-food-pet="${index}">${species}</select><select data-food-crop="${index}">${foods}</select><small>${minutes ? `Full hunger lasts ${minutes} min` : "Hunger timing unknown"}</small></div>`;
     }).join("");
@@ -3262,7 +3313,7 @@ ${groups}
     const rect = element.getBoundingClientRect();
     const half = rect.width / 2;
     const centre = Math.min(Math.max(half + 4, position2.x * window.innerWidth), window.innerWidth - half - 4);
-    const top = Math.min(Math.max(4, position2.y * window.innerHeight), window.innerHeight - rect.height - 4);
+    const top = Math.max(4, Math.min(position2.y * window.innerHeight, window.innerHeight - rect.height - 4));
     element.style.left = `${Math.round(centre)}px`;
     element.style.top = `${Math.round(top)}px`;
   }
@@ -3388,6 +3439,7 @@ ${groups}
     function finish() {
       if (!editing) return;
       editing = null;
+      onUp();
       onResizeUp();
       element.removeEventListener("pointerdown", onDown);
       element.removeEventListener("pointermove", onMove);
@@ -4264,6 +4316,7 @@ ${filter}
         updateFooter();
       }
     });
+    clickRowsByKey(backdrop);
     backdrop.querySelectorAll("[data-lock-run]").forEach((button) => {
       const kind = button.dataset.lockRun === "lock" ? "lock" : "unlock";
       button.addEventListener("pointerdown", (event) => {
@@ -4753,7 +4806,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
 
   // src/features/crop-estimates.ts
   function petStrength(pet) {
-    return petMetrics(pet)?.strength ?? 87 + crystalStrengthBonus();
+    return abilityStrength(pet, 87 + crystalStrengthBonus());
   }
   function reductionRate(pets, parameter, legacy = {}) {
     let total = 0;
@@ -4805,7 +4858,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
     const lines = [];
     if (feature("cropValues")) {
       const base = Number(page.__gardenCompanionPlantPrice?.(crop.species) || 0);
-      if (base) lines.push(`${VALUE_PREFIX}${Math.round(base * slotScale(PLANT_CATALOG[crop.species ?? ""]?.crop, crop) * catalogMutationMultiplier(crop.mutations || []) * friendBonusMultiplier()).toLocaleString(NUMBER_LOCALE)}`);
+      if (base) lines.push(`${VALUE_PREFIX}${bonusedValue(base * slotScale(PLANT_CATALOG[crop.species ?? ""]?.crop, crop) * catalogMutationMultiplier(crop.mutations || []), friendBonusMultiplier()).toLocaleString(NUMBER_LOCALE)}`);
     }
     if (feature("turtleTimer")) {
       const end = Number(crop.endTime || 0), rate = growthRate(pets), now = serverNow();
@@ -5231,7 +5284,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
       row.ids.push(item.id);
       if (isLocked(item.id, favourites)) row.locked++;
     }
-    return [...bySpecies.values()].sort((left, right) => humanize(left.species).localeCompare(humanize(right.species)));
+    return [...bySpecies.values()].sort((left, right) => plantName(left.species).localeCompare(plantName(right.species)));
   }
   var queue = /* @__PURE__ */ new Map();
   var draining = false;
@@ -5362,7 +5415,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
     signature = next;
     const list = panel4.querySelector(".gc-produce-locks-list");
     list.innerHTML = rows.length ? rows.map((row) => {
-      const name = humanize(row.species);
+      const name = plantName(row.species);
       const sprite = produceSprite(row.species);
       const lockState = row.locked === 0 ? "none" : row.locked === row.ids.length ? "all" : "some";
       const title = `${name} - ${row.ids.length} held, ${row.locked} locked. Right-click to ${lockState === "all" ? "unlock" : "lock"} all.`;
@@ -5511,8 +5564,8 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
         const name = row.pet.name || PET_CATALOG[row.pet.petSpecies]?.name || humanize(row.pet.petSpecies);
         const sprite = produceSprite(row.choice);
         const ready = Boolean(row.choice) && row.count > 0 && !(row.potion && potionsInFlight.has(row.pet.id));
-        const label = !row.choice ? `Pick a food for ${humanize(row.pet.petSpecies)} in the Pet Food tab` : row.count === 0 ? `No ${humanize(row.choice)} in your inventory` : row.potion ? `Fill ${name}'s hunger with a ${humanize(row.choice)}` : `Feed ${humanize(row.choice)} to ${name}`;
-        const icon2 = row.choice ? sprite ? `<img src="${escapeHtml(sprite)}" alt="${escapeHtml(row.choice)}">` : `<i>${escapeHtml(humanize(row.choice).slice(0, 1))}</i>` : "<i>?</i>";
+        const label = !row.choice ? `Pick a food for ${humanize(row.pet.petSpecies)} in the Pet Food tab` : row.count === 0 ? `No ${plantName(row.choice)} in your inventory` : row.potion ? `Fill ${name}'s hunger with a ${plantName(row.choice)}` : `Feed ${plantName(row.choice)} to ${name}`;
+        const icon2 = row.choice ? sprite ? `<img src="${escapeHtml(sprite)}" alt="${escapeHtml(row.choice)}">` : `<i>${escapeHtml(plantName(row.choice).slice(0, 1))}</i>` : "<i>?</i>";
         return `<button data-food-row data-feed-pet="${escapeHtml(row.pet.id)}" data-crop-item="${escapeHtml(row.cropItemId)}" data-potion="${row.potion}" title="${escapeHtml(label)}" ${ready ? "" : "disabled"}>${icon2}${row.choice ? `<span class="gc-petfood-count">${row.count}</span>` : ""}</button>`;
       }).join("");
       positionPetFood();
@@ -5620,7 +5673,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
       const chosen = chosenFood(name);
       const option = (id, held) => {
         const sprite = produceSprite(id);
-        const label = humanize(id);
+        const label = plantName(id);
         return `<button data-food-choice="${escapeHtml(name)}" data-food-crop="${escapeHtml(id)}" data-active="${id === chosen}" title="${escapeHtml(label)} - ${held} held"><span class="gc-shop-sprite">${sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : ""}</span><span><b>${escapeHtml(label)}</b><small>${held} held</small></span></button>`;
       };
       const options = [
@@ -5760,7 +5813,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
       const saved = `${formatReduction(data.secondsReduced)} reduced`;
       return data.numPlantsAffected != null ? `${countLabel(Number(data.numPlantsAffected), "plant")} ${ARROW} ${saved}` : saved;
     }
-    if (data.numPlantsAffected != null) return `${Number(data.numPlantsAffected).toLocaleString(NUMBER_LOCALE)} plants`;
+    if (data.numPlantsAffected != null) return countLabel(Number(data.numPlantsAffected), "plant");
     if (data.hungerRestoreAmount != null) return `${Number(data.hungerRestoreAmount).toLocaleString(NUMBER_LOCALE)} hunger`;
     if (data.sellPrice != null) return `${Number(data.sellPrice).toLocaleString(NUMBER_LOCALE)} coins`;
     if (data.strengthIncrease != null) return `+${Number(data.strengthIncrease).toLocaleString(NUMBER_LOCALE)} STR`;
@@ -6145,7 +6198,8 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
     const busyTools = inventoryItems().filter((item) => item.itemType === "Tool" && item.toolId && shackTools.has(item.toolId) && isBusy(toolRule, item.toolId)).map((item) => item.toolId).join(",");
     const ignored = RULES.map((rule) => [...ignoredKeys(rule)].join(",")).join("/");
     const pinned = [...toolPouchKeys()].join(",");
-    return `${inventory}#${storages}#${paused}#${busyTools}#${ignored}#${pinned}`;
+    const enabled = RULES.map((rule) => Number(rule.enabled())).join("");
+    return `${enabled}#${inventory}#${storages}#${paused}#${busyTools}#${ignored}#${pinned}`;
   }
   function flush() {
     const now = Date.now();
@@ -6183,6 +6237,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
         sendQuinoaCommand({ type: "MoveItem", from: "inventory", to: next.rule.storageId, itemId: next.itemId });
         sentAt.set(next.pending, Date.now());
       } catch {
+        lastQueuedSignature = "";
       }
     }
     if (!queue2.length) return;
@@ -6713,7 +6768,7 @@ ${combos}<button data-ready-add-combo ${rule.combos.some((combo) => !comboIsSet(
     ].filter(Boolean);
     const tuned = lightingChanged(sky);
     if (!locks.length && !tuned) return "<b>Live</b><span>Showing the real weather and time.</span>";
-    return `<b>${escapeHtml(locks.length ? locks.join(" · ") : "Live")}</b><span>${tuned ? "Lighting adjusted." : "Only on your screen."}</span><button data-sky-live>Back to live</button>`;
+    return `<b>${escapeHtml(locks.length ? locks.join(" · ") : "Live")}</b><span>${tuned ? "Lighting adjusted." : "Only on your screen."}</span>` + (locks.length ? "<button data-sky-live>Back to live</button>" : "");
   }
   function renderSky() {
     const sky = skySettings();
@@ -6776,7 +6831,7 @@ ${slider("hue", "Hue", -180, 180, sky.hue)}
     });
     const live = main.querySelector("[data-sky-live]");
     if (live) live.onclick = () => {
-      saveSky({ ...DEFAULT_SKY });
+      saveSky({ weather: "live", time: "live" });
       rerender();
     };
     const reset = main.querySelector("[data-sky-reset]");
@@ -7157,7 +7212,9 @@ ${variantFilterStrip(variants, journalTab)}
     makeDraggable: () => makeDraggable
   });
   function makeDraggable(element, storageKey, options = {}) {
+    let wanted = null;
     function place2(point) {
+      wanted = point;
       const rect = element.getBoundingClientRect();
       const left = Math.min(Math.max(0, point.left), Math.max(0, window.innerWidth - rect.width));
       const top = Math.min(Math.max(0, point.top), Math.max(0, window.innerHeight - rect.height));
@@ -7169,6 +7226,7 @@ ${variantFilterStrip(variants, journalTab)}
     const store2 = sharedValue(storageKey, null);
     const saved = store2.load();
     if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) place2(saved);
+    else if (element.style.left) wanted = { left: parseFloat(element.style.left), top: parseFloat(element.style.top) };
     let dragging = false;
     let startX = 0, startY = 0, originLeft = 0, originTop = 0;
     element.addEventListener("pointerdown", (event) => {
@@ -7201,15 +7259,16 @@ ${variantFilterStrip(variants, journalTab)}
       } catch {
       }
       const rect = element.getBoundingClientRect();
-      store2.save({ left: rect.left, top: rect.top });
+      wanted = { left: rect.left, top: rect.top };
+      store2.save(wanted);
     }
     element.addEventListener("pointerup", stop);
     element.addEventListener("pointercancel", stop);
-    window.addEventListener("resize", () => {
-      if (!element.style.left) return;
-      const rect = element.getBoundingClientRect();
-      place2({ left: rect.left, top: rect.top });
-    });
+    const keepOnScreen = () => {
+      if (wanted && !dragging && element.getClientRects().length) place2(wanted);
+    };
+    window.addEventListener("resize", keepOnScreen);
+    new ResizeObserver(keepOnScreen).observe(element);
   }
 
   // src/features/journal-logger.ts
@@ -7326,8 +7385,8 @@ ${variantFilterStrip(variants, journalTab)}
   function withoutCovered(found) {
     return found.filter((subject, index) => !found.some((other, otherIndex) => otherIndex !== index && other.journal === subject.journal && other.species === subject.species && subject.variants.every((variant) => other.variants.includes(variant)) && (other.variants.length > subject.variants.length || otherIndex < index)));
   }
-  function variantChip2(variant) {
-    const label = variant === "Max Weight" ? "Max Size" : MUTATION_CATALOG[variant]?.name || variant;
+  function variantChip2(variant, journal) {
+    const label = variant === "Max Weight" ? journal === "pets" ? "Max Strength" : "Max Size" : MUTATION_CATALOG[variant]?.name || variant;
     const icon2 = mutationSprite(variant);
     return `<span class="gc-cleanser-mutation" title="${escapeHtml(label)}">${icon2 ? `<img src="${escapeHtml(icon2)}" alt="">` : ""}${escapeHtml(label)}</span>`;
   }
@@ -7509,7 +7568,7 @@ ${variantFilterStrip(variants, journalTab)}
     }
     body.innerHTML = current.map((subject, index) => `<div class="gc-journal-logger-row">
 ${subject.sprite}<span class="gc-journal-logger-name"><b>${escapeHtml(subject.name)}</b><small>${escapeHtml(subject.where)}</small></span>
-<span class="gc-cleanser-mutations">${subject.variants.map(variantChip2).join("")}</span>
+<span class="gc-cleanser-mutations">${subject.variants.map((variant) => variantChip2(variant, subject.journal)).join("")}</span>
 <button data-journal-log="${index}" ${pending.has(subject.key) ? "disabled" : ""}>${pending.has(subject.key) ? "Logging" : "Log"}</button></div>`).join("");
     body.querySelectorAll("[data-journal-log]").forEach((button) => button.onclick = () => {
       const subject = current[Number(button.dataset.journalLog)];
@@ -7831,10 +7890,10 @@ ${subject.sprite}<span class="gc-journal-logger-name"><b>${escapeHtml(subject.na
   }
   function pityRow(eggId, label, sprite, record, key, editMode = false) {
     const threshold = pityThreshold(eggId, key);
-    const { misses, synced } = record.counters[key] ?? emptyCounter();
+    const { misses, synced: synced2 } = record.counters[key] ?? emptyCounter();
     const icon2 = sprite ? `<img src="${escapeHtml(sprite)}" alt="">` : "";
-    const count = editMode && !liveCounters ? `<input type="number" min="0" value="${misses}" data-egg-pity="${escapeHtml(eggId)}" data-key="${escapeHtml(key)}" title="Pulls since ${escapeHtml(label)} last landed"> / ${threshold.toLocaleString(NUMBER_LOCALE)}` : `${synced ? "" : "&#8805;"}${misses.toLocaleString(NUMBER_LOCALE)} / ${threshold.toLocaleString(NUMBER_LOCALE)}`;
-    const title = liveCounters ? `${misses.toLocaleString(NUMBER_LOCALE)} pulls since ${label} last landed, read from the game. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.` : synced ? `${label} last landed ${misses.toLocaleString(NUMBER_LOCALE)} pulls ago. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.` : `At least ${misses.toLocaleString(NUMBER_LOCALE)} pulls - ${label} has not landed since tracking began, so the game's own count may be higher. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.`;
+    const count = editMode && !liveCounters ? `<input type="number" min="0" value="${misses}" data-egg-pity="${escapeHtml(eggId)}" data-key="${escapeHtml(key)}" title="Pulls since ${escapeHtml(label)} last landed"> / ${threshold.toLocaleString(NUMBER_LOCALE)}` : `${synced2 ? "" : "&#8805;"}${misses.toLocaleString(NUMBER_LOCALE)} / ${threshold.toLocaleString(NUMBER_LOCALE)}`;
+    const title = liveCounters ? `${misses.toLocaleString(NUMBER_LOCALE)} pulls since ${label} last landed, read from the game. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.` : synced2 ? `${label} last landed ${misses.toLocaleString(NUMBER_LOCALE)} pulls ago. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.` : `At least ${misses.toLocaleString(NUMBER_LOCALE)} pulls - ${label} has not landed since tracking began, so the game's own count may be higher. Guaranteed at ${threshold.toLocaleString(NUMBER_LOCALE)}.`;
     return barRow(label, icon2, misses, threshold, count, title);
   }
   function barRow(label, icon2, misses, threshold, count, title) {
@@ -8017,6 +8076,7 @@ ${eggs.map(eggCard).join("")}`;
       panelActions.renderPanelPreservingScroll();
     });
     main.querySelectorAll("[data-egg-reset]").forEach((button) => button.onclick = () => {
+      if (!confirm("Clear everything recorded for this egg?")) return;
       resetEggLuck(button.dataset.eggReset);
       panelActions.renderPanelPreservingScroll();
     });
@@ -8568,7 +8628,11 @@ ${eggs.map(eggCard).join("")}`;
     "HorseEgg",
     "DawnEgg",
     "SnowEgg",
-    "ThunderEgg"
+    "ThunderEgg",
+    "AmberEgg",
+    "SpookyEgg",
+    "FrostlightEgg",
+    "WinterEgg"
   ];
   var styleStore = sharedValue(STYLE_KEY, "ball");
   var tossStyle = styleStore.load() === "egg" ? "egg" : "ball";
@@ -8961,6 +9025,27 @@ ${eggs.map(eggCard).join("")}`;
     }
   }
 
+  // src/key-combo.ts
+  function comboFromEvent(event) {
+    const parts = [];
+    if (event.ctrlKey) parts.push("Ctrl");
+    if (event.altKey) parts.push("Alt");
+    if (event.shiftKey) parts.push("Shift");
+    if (event.metaKey) parts.push("Meta");
+    parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
+    return parts.join("+");
+  }
+  var shortcutStore = sharedValue(OVERVIEW_SHORTCUT_KEY, "", { raw: true });
+  function overviewShortcut() {
+    return shortcutStore.load() || "";
+  }
+  function setOverviewShortcut(combo) {
+    shortcutStore.save(combo);
+  }
+  function comboLabel(combo) {
+    return (combo || "").replace(/ $/, "Space");
+  }
+
   // src/features/pet-teams.ts
   function teams() {
     return state.slot?.data?.petTeams || [];
@@ -9172,13 +9257,13 @@ ${eggs.map(eggCard).join("")}`;
     picker.querySelector("[data-save-team]").onclick = () => {
       try {
         const name = picker.querySelector("[data-team-name]").value.trim();
-        const petIds = [...teamPickerSelection ?? []].sort();
+        const petIds = [...teamPickerSelection ?? []];
         const teamId = editingTeamId;
         const emblem = teamPickerEmblem;
         const team = teamId ? teams().find((entry) => entry.id === teamId) ?? null : null;
         const savedId = saveTeam(name, petIds, teamId);
         if (teamId && emblem && emblemKey(emblem) !== emblemKey(team?.emblem)) setPetTeamEmblem(teamId, emblem);
-        pendingTeamSave = { teamId: savedId, name, petIds, emblem: teamId ? null : emblem };
+        pendingTeamSave = { teamId: savedId, name, petIds: [...petIds].sort(), emblem: teamId ? null : emblem };
         toast(teamId ? "Team update requested." : "Team save requested.", "success");
         closeTeamPicker();
         panelActions.renderPanel();
@@ -9246,7 +9331,7 @@ ${eggs.map(eggCard).join("")}`;
         () => '<span class="gc-team-pet is-empty"><i>+</i><span><b>Empty slot</b></span></span>'
       ).join("");
       const deleteControls = confirmDeleteTeamId === team.id ? `<span class="gc-team-delete-confirm"><b>Delete this team?</b><button data-cancel-delete-team>Cancel</button><button class="gc-danger" data-confirm-delete-team="${escapeHtml(team.id)}">Delete team</button></span>` : `<button class="gc-danger" data-delete-team="${escapeHtml(team.id)}">Delete</button>`;
-      const keybind = config.teamKeybinds[team.id];
+      const keybind = comboLabel(config.teamKeybinds[team.id]);
       return `<article class="gc-card gc-team-card" data-team-card="${escapeHtml(team.id)}" data-active="${isActive}"><div class="gc-team-head">${team.emblem ? emblemChip(team.emblem) : '<span class="gc-team-emblem is-empty">--</span>'}<span class="gc-team-title"><h3>${escapeHtml(team.name)}</h3><small>${team.members.length} pet${team.members.length === 1 ? "" : "s"}${keybind ? ` | key ${escapeHtml(keybind)}` : ""}</small></span>${isActive ? '<span class="gc-team-active">Active</span>' : ""}<span class="gc-team-size">${team.members.length}/${MAX_TEAM_PETS}</span><div class="gc-team-actions">${reorder}<button data-edit-team="${escapeHtml(team.id)}">Edit</button><button class="gc-primary" data-apply-team="${escapeHtml(team.id)}" ${isActive ? "disabled" : ""}>${isActive ? "Activated" : "Activate"}</button></div></div><div class="gc-team-pets">${filled}${empty}</div><div class="gc-team-foot">${deleteControls}</div></article>`;
     }).join("");
     const activeName = teams().find((team) => team.id === active)?.name;
@@ -9364,24 +9449,6 @@ ${eggs.map(eggCard).join("")}`;
     });
   }
 
-  // src/key-combo.ts
-  function comboFromEvent(event) {
-    const parts = [];
-    if (event.ctrlKey) parts.push("Ctrl");
-    if (event.altKey) parts.push("Alt");
-    if (event.shiftKey) parts.push("Shift");
-    if (event.metaKey) parts.push("Meta");
-    parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
-    return parts.join("+");
-  }
-  var shortcutStore = sharedValue(OVERVIEW_SHORTCUT_KEY, "", { raw: true });
-  function overviewShortcut() {
-    return shortcutStore.load() || "";
-  }
-  function setOverviewShortcut(combo) {
-    shortcutStore.save(combo);
-  }
-
   // src/keybinds.ts
   var PLANNER_KEY = { id: "layoutPlanner", label: "Layout planner" };
   var CROP_CLEANSER_KEY = { id: "cropCleanserHelper", label: "Crop Cleanser Helper" };
@@ -9410,13 +9477,13 @@ ${eggs.map(eggCard).join("")}`;
   }
   function refreshVisibleKeybindInputs() {
     document.querySelectorAll("#gc-panel [data-team-key]").forEach((field) => {
-      field.value = config.teamKeybinds[field.dataset.teamKey] || "";
+      field.value = comboLabel(config.teamKeybinds[field.dataset.teamKey]);
     });
     document.querySelectorAll("#gc-panel [data-interface-key]").forEach((field) => {
-      field.value = config.interfaceKeybinds[field.dataset.interfaceKey] || "";
+      field.value = comboLabel(config.interfaceKeybinds[field.dataset.interfaceKey]);
     });
     document.querySelectorAll("#gc-panel [data-overview-key]").forEach((field) => {
-      field.value = overviewShortcut();
+      field.value = comboLabel(overviewShortcut());
     });
   }
   function claimKeybind(owner, combo) {
@@ -9452,7 +9519,7 @@ ${eggs.map(eggCard).join("")}`;
   }
   function isTyping() {
     const element = document.activeElement;
-    return Boolean(element && (["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName) || element.isContentEditable));
+    return Boolean(element && (element.matches(`${TEXT_FIELDS},select`) || element.isContentEditable));
   }
   function installShortcutListener() {
     window.addEventListener("keydown", (event) => {
@@ -9528,7 +9595,7 @@ ${eggs.map(eggCard).join("")}`;
     applyPetTeam(next.id);
   }
   function renderKeybinds() {
-    const shortcutRow = (label, attribute, value) => `<label class="gc-shortcut-row"><b>${escapeHtml(label)}</b><input readonly ${attribute} value="${escapeHtml(value)}" placeholder="Click, then press keys"></label>`;
+    const shortcutRow = (label, attribute, value) => `<label class="gc-shortcut-row"><b>${escapeHtml(label)}</b><input readonly ${attribute} value="${escapeHtml(comboLabel(value))}" placeholder="Click, then press keys"></label>`;
     const interfaces = [
       shortcutRow("Garden Companion", 'data-interface-key="companionPanel"', config.interfaceKeybinds.companionPanel || ""),
       shortcutRow("Garden Overview", "data-overview-key", overviewShortcut()),
@@ -9679,7 +9746,7 @@ ${eggs.map(eggCard).join("")}`;
     return [...groups].map(([, entries2]) => {
       const ability = entries2[0].ability;
       const owners = entries2.map((entry) => entry.pet);
-      const strengths = owners.map((pet) => petMetrics(pet)?.strength ?? 100);
+      const strengths = owners.map((pet) => abilityStrength(pet));
       const averageStrength = strengths.reduce((sum, value) => sum + value, 0) / strengths.length;
       const details = ABILITY_DETAILS[ability];
       const passiveGroup = STACKED_PASSIVE_BY_ABILITY.get(ability);
@@ -9706,7 +9773,7 @@ ${eggs.map(eggCard).join("")}`;
         const pendingByWeather = /* @__PURE__ */ new Map();
         const total = entries2.reduce((sum, entry) => {
           if (entry.pet.hunger <= 0) return sum;
-          const strength = petMetrics(entry.pet)?.strength ?? 100;
+          const strength = abilityStrength(entry.pet);
           const base = Number(ABILITY_DETAILS[entry.ability]?.baseParameters?.[passiveGroup.parameter] || 0);
           const contribution = base * strength / 100;
           if (!abilityActiveInWeather(entry.ability)) {
@@ -9745,6 +9812,920 @@ ${eggs.map(eggCard).join("")}`;
     }).join("");
     const abilityRows = combinedAbilityRows(active);
     return `<section class="gc-card gc-team-summary"><b>${active.length} active pet${active.length === 1 ? "" : "s"}</b><span>${Math.round(xpRate).toLocaleString(NUMBER_LOCALE)} XP/hour per pet</span></section><section class="gc-active-pets">${activeCards || '<p class="gc-empty">Waiting for active pet data.</p>'}</section><div class="gc-section-label">Combined abilities</div><section class="gc-stack">${abilityRows || '<p class="gc-empty">No active pet abilities found.</p>'}</section>`;
+  }
+
+  // src/connection-state.ts
+  var connection_state_exports = {};
+  __export(connection_state_exports, {
+    noteRoomSocketClosed: () => noteRoomSocketClosed,
+    noteRoomSocketOpened: () => noteRoomSocketOpened,
+    onRoomConnectionInterrupted: () => onRoomConnectionInterrupted,
+    onRoomSocketReopened: () => onRoomSocketReopened,
+    trackRoomSocket: () => trackRoomSocket
+  });
+  var roomSocketOpens = 0;
+  var listeners5 = /* @__PURE__ */ new Set();
+  var reopenListeners = /* @__PURE__ */ new Set();
+  function emit() {
+    for (const listener of listeners5) {
+      try {
+        listener();
+      } catch (error) {
+        warn("A reconnect listener failed.", error);
+      }
+    }
+  }
+  function noteRoomSocketOpened() {
+    roomSocketOpens++;
+    if (roomSocketOpens <= 1) return;
+    emit();
+    for (const listener of reopenListeners) {
+      try {
+        listener();
+      } catch (error) {
+        warn("A reconnect listener failed.", error);
+      }
+    }
+  }
+  function trackRoomSocket(socket) {
+    if (socket.__gardenCompanionTracked) return;
+    socket.__gardenCompanionTracked = true;
+    if (socket.readyState === WebSocket.OPEN) noteRoomSocketOpened();
+    else socket.addEventListener("open", noteRoomSocketOpened, { once: true });
+    socket.addEventListener("close", noteRoomSocketClosed, { once: true });
+  }
+  function onRoomSocketReopened(listener) {
+    reopenListeners.add(listener);
+  }
+  function noteRoomSocketClosed() {
+    if (roomSocketOpens > 0) emit();
+  }
+  function onRoomConnectionInterrupted(listener) {
+    listeners5.add(listener);
+  }
+
+  // src/features/plant-drag-move.ts
+  var farmPlantActions = null;
+  function plantActions() {
+    return farmPlantActions;
+  }
+  function resolveOwnSlot(gameSlot, rememberedSlot, roomSlot) {
+    return gameSlot ?? rememberedSlot ?? roomSlot ?? null;
+  }
+  function ownGardenSlot() {
+    return resolveOwnSlot(state.userSlotIndex, page.__gardenCompanionFarmSystems?.ownUserSlotIdx, state.slotIndex);
+  }
+  function initPlantDragMove() {
+    const pageWindow = page;
+    const HOLD_MS3 = 1e3;
+    const HOLD_MOVE_TOLERANCE_PX = 12;
+    const POT_TIMEOUT_MS = 1e4;
+    const PLACE_TIMEOUT_MS2 = 12e3;
+    const TILE_SIZE2 = 256;
+    const NATIVE_INPUT_GRACE_MS = 1500;
+    const HOOK_RELEASE_TIMEOUT_MS = 6e4;
+    const WRAPPED_FLAG = "__plantDragMoverWrapped";
+    const live = {
+      tapToMove: null,
+      tileSystem: null,
+      petSystem: null,
+      worldTapRouter: null,
+      gardenInfoCard: null,
+      inventory: null,
+      modals: null,
+      inventoryItems: [],
+      inventoryReady: false,
+      ownUserSlotIdx: null,
+      currentGlobalTile: null,
+      isInMyGarden: false,
+      hudSuppressed: false,
+      nativeActionHolding: false,
+      blockDragUntil: 0,
+      fallbackHighlight: null
+    };
+    let press = null;
+    let toastTimer2 = 0;
+    let moveBusy = false;
+    function isEnabled2() {
+      return pageWindow.__gardenCompanionFeature?.("dragMove") !== false;
+    }
+    function log(message, detail) {
+      if (!(detail instanceof Error)) {
+        try {
+          if (localStorage.getItem("gcPlantDragDebug") !== "1") return;
+        } catch {
+          return;
+        }
+      }
+      if (detail === void 0) console.log(`[PlantDrag] ${message}`);
+      else console.log(`[PlantDrag] ${message}`, detail);
+    }
+    const objectCtor = pageWindow.Object;
+    const objectProto = objectCtor.prototype;
+    const originalDefineProperty = objectCtor.defineProperty;
+    let originalMapSet;
+    let hookReleaseTimer = 0;
+    const armedSystemFields = /* @__PURE__ */ new Set();
+    const capturedSinceArm = /* @__PURE__ */ new Set();
+    const CAPTURED_SYSTEMS = ["tapToMove", "tileObject", "pet", "worldTapRouter", "gardenInfoCard", "inventory", "modals"];
+    const TILE_SYSTEM_NAMES = /* @__PURE__ */ new Set(["tileObject", "gardenObject"]);
+    const isTileSystem = (system) => TILE_SYSTEM_NAMES.has(system?.name);
+    function resetPrivateSystems(reason) {
+      live.fallbackHighlight?.destroy?.();
+      live.tapToMove = null;
+      live.tileSystem = null;
+      live.petSystem = null;
+      live.worldTapRouter = null;
+      live.fallbackHighlight = null;
+      live.ownUserSlotIdx = null;
+      live.isInMyGarden = false;
+      live.hudSuppressed = false;
+      live.nativeActionHolding = false;
+      armPrivateSystemCapture();
+      log(`${reason}; waiting for the rebuilt farm systems.`);
+    }
+    function watchTileSystemTeardown(system) {
+      const originalDestroy = system?.destroy;
+      if (typeof originalDestroy !== "function" || originalDestroy[WRAPPED_FLAG]) return;
+      function watchedDestroy(...args) {
+        if (live.tileSystem === system || live.tileSystem === null) {
+          resetPrivateSystems("Quinoa engine teardown detected");
+        }
+        return originalDestroy.apply(this, args);
+      }
+      watchedDestroy[WRAPPED_FLAG] = true;
+      system.destroy = watchedDestroy;
+    }
+    function disarmPrivateField(key) {
+      armedSystemFields.delete(key);
+      try {
+        delete objectProto[key];
+      } catch {
+      }
+    }
+    function captureNamedSystem(system) {
+      try {
+        if (system?.name === "rightSideRail" || system?.name === "sunsetPrompt" || system?.name === "dayNight") live[system.name] = system;
+        if (typeof system?.name === "string") {
+          if (!(live.allSystems instanceof Map)) live.allSystems = /* @__PURE__ */ new Map();
+          live.allSystems.set(system.name, system);
+        }
+      } catch {
+      }
+      const capturedName = isTileSystem(system) ? "tileObject" : system?.name;
+      if (CAPTURED_SYSTEMS.includes(capturedName)) capturedSinceArm.add(capturedName);
+      if (system?.name === "tapToMove") {
+        if (live.tapToMove === system) return;
+        live.tapToMove = system;
+        disarmPrivateField("lastHoverGridX");
+        log("Native tap-to-move highlight connected.");
+      } else if (isTileSystem(system) && system.tileViews instanceof pageWindow.Map) {
+        if (live.tileSystem === system) return;
+        live.tileSystem = system;
+        live.ownUserSlotIdx = null;
+        refreshOwnUserSlot();
+        watchTileSystemTeardown(system);
+        disarmPrivateField("tileViews");
+        log("Native farm tile map connected.");
+      } else if (system?.name === "pet" && system.views instanceof pageWindow.Map) {
+        live.petSystem = system;
+        log("Native active-pet system connected.");
+      } else if (system?.name === "worldTapRouter" && Array.isArray(system.registeredClaimants)) {
+        if (live.worldTapRouter === system) return;
+        live.worldTapRouter = system;
+        disarmPrivateField("registeredClaimants");
+        log("Native canvas UI hit testing connected.");
+      } else if (system?.name === "gardenInfoCard" && system.view) {
+        if (live.gardenInfoCard === system) return;
+        live.gardenInfoCard = system;
+        publishEngine();
+        log("Native garden info card connected.");
+      } else if (system?.name === "inventory" && system.modalView) {
+        if (live.inventory === system) return;
+        live.inventory = system;
+        publishEngine();
+        log("Native inventory connected.");
+      } else if (system?.name === "modals" && typeof system.built?.get === "function") {
+        if (live.modals === system) return;
+        live.modals = system;
+        publishEngine();
+        log("Native modals connected.");
+      } else return;
+      releaseGlobalHooksIfIdle();
+    }
+    function publishEngine() {
+      setQuinoaEngine({
+        getSystem: (name) => name === "gardenInfoCard" ? live.gardenInfoCard : name === "inventory" ? live.inventory : name === "modals" ? live.modals : void 0
+      });
+    }
+    function capturePrivateSystem(target, key, value) {
+      if (key === "lastHoverGridX" && target?.name === "tapToMove") {
+        captureNamedSystem(target);
+      } else if (key === "tileViews" && isTileSystem(target) && value instanceof pageWindow.Map) {
+        captureNamedSystem(target);
+      } else if (key === "registeredClaimants" && target?.name === "worldTapRouter" && Array.isArray(value)) {
+        captureNamedSystem(target);
+      }
+    }
+    function installDefinePropertyCapture() {
+      if (objectCtor.defineProperty?.[WRAPPED_FLAG]) return;
+      function watchedDefineProperty(target, key, descriptor) {
+        const result = originalDefineProperty.call(this, target, key, descriptor);
+        if (typeof key === "string" && armedSystemFields.has(key)) capturePrivateSystem(target, key, descriptor?.value);
+        return result;
+      }
+      watchedDefineProperty[WRAPPED_FLAG] = true;
+      objectCtor.defineProperty = watchedDefineProperty;
+    }
+    function restoreDefinePropertyCapture() {
+      if (objectCtor.defineProperty?.[WRAPPED_FLAG]) objectCtor.defineProperty = originalDefineProperty;
+    }
+    function restoreSystemRegistryCapture() {
+      const mapProto = pageWindow.Map?.prototype;
+      if (mapProto && mapProto.set?.[WRAPPED_FLAG] && typeof originalMapSet === "function") {
+        mapProto.set = originalMapSet;
+      }
+    }
+    function releaseGlobalHooksIfIdle() {
+      if (armedSystemFields.size === 0) restoreDefinePropertyCapture();
+      if (CAPTURED_SYSTEMS.every((name) => capturedSinceArm.has(name))) {
+        restoreSystemRegistryCapture();
+        if (hookReleaseTimer) {
+          clearTimeout(hookReleaseTimer);
+          hookReleaseTimer = 0;
+        }
+      }
+    }
+    function scheduleHookRelease() {
+      if (hookReleaseTimer) clearTimeout(hookReleaseTimer);
+      hookReleaseTimer = pageWindow.setTimeout(() => {
+        hookReleaseTimer = 0;
+        if (armedSystemFields.size) {
+          for (const key of [...armedSystemFields]) disarmPrivateField(key);
+          log("Gave up waiting for the remaining farm systems; global hooks removed.");
+        }
+        restoreDefinePropertyCapture();
+        restoreSystemRegistryCapture();
+      }, HOOK_RELEASE_TIMEOUT_MS);
+    }
+    function armPrivateSystemCapture() {
+      capturedSinceArm.clear();
+      installDefinePropertyCapture();
+      installSystemRegistryCapture();
+      scheduleHookRelease();
+      for (const key of ["lastHoverGridX", "tileViews", "registeredClaimants"]) {
+        if (armedSystemFields.has(key)) continue;
+        armedSystemFields.add(key);
+        originalDefineProperty.call(objectCtor, objectProto, key, {
+          configurable: true,
+          get() {
+            return void 0;
+          },
+          set(value) {
+            originalDefineProperty.call(objectCtor, this, key, {
+              configurable: true,
+              enumerable: true,
+              writable: true,
+              value
+            });
+            capturePrivateSystem(this, key, value);
+          }
+        });
+      }
+    }
+    armPrivateSystemCapture();
+    pageWindow.__gardenCompanionFarmSystems = live;
+    function installSystemRegistryCapture() {
+      const mapProto = pageWindow.Map?.prototype;
+      const originalSet = mapProto?.set;
+      if (typeof originalSet !== "function" || originalSet[WRAPPED_FLAG]) return;
+      originalMapSet = originalSet;
+      function watchedMapSet(key, value) {
+        const result = originalSet.call(this, key, value);
+        const system = value?.system;
+        if (system?.name === key) captureNamedSystem(system);
+        return result;
+      }
+      watchedMapSet[WRAPPED_FLAG] = true;
+      mapProto.set = watchedMapSet;
+      log("Engine system registry capture installed.");
+    }
+    installSystemRegistryCapture();
+    onRoomSocketReopened(() => {
+      armPrivateSystemCapture();
+      log("Reconnect detected; private farm-system capture armed.");
+    });
+    function ensureToast() {
+      let toast2 = document.getElementById("mg-plant-drag-toast");
+      if (toast2) return toast2;
+      toast2 = document.createElement("div");
+      toast2.id = "mg-plant-drag-toast";
+      toast2.style.cssText = [
+        "position:fixed",
+        "top:18px",
+        "left:50%",
+        "transform:translateX(-50%) translateY(-12px)",
+        "z-index:2147483647",
+        "max-width:min(420px,calc(100vw - 32px))",
+        "padding:9px 13px",
+        "border:1px solid rgba(255,255,255,.2)",
+        "border-radius:6px",
+        "background:rgba(12,18,24,.94)",
+        "box-shadow:0 6px 24px rgba(0,0,0,.45)",
+        "color:#f4f7f8",
+        "font:600 12px/1.35 system-ui,sans-serif",
+        "letter-spacing:0",
+        "text-align:center",
+        "opacity:0",
+        "pointer-events:none",
+        "transition:opacity .16s ease,transform .16s ease"
+      ].join(";");
+      document.documentElement.appendChild(toast2);
+      return toast2;
+    }
+    function showToast(message, tone2 = "normal", duration = 2200) {
+      if (!document.documentElement) return;
+      const toast2 = ensureToast();
+      toast2.textContent = message;
+      toast2.style.borderColor = tone2 === "error" ? "rgba(248,113,113,.65)" : tone2 === "success" ? "rgba(74,222,128,.55)" : "rgba(255,255,255,.2)";
+      toast2.style.color = tone2 === "error" ? "#fecaca" : tone2 === "success" ? "#bbf7d0" : "#f4f7f8";
+      toast2.style.opacity = "1";
+      toast2.style.transform = "translateX(-50%) translateY(0)";
+      clearTimeout(toastTimer2);
+      if (duration > 0) {
+        toastTimer2 = window.setTimeout(() => {
+          toast2.style.opacity = "0";
+          toast2.style.transform = "translateX(-50%) translateY(-12px)";
+        }, duration);
+      }
+    }
+    function hookAtom2(labels, onValue) {
+      const wanted = Array.isArray(labels) ? labels : [labels];
+      const debugLabel = wanted[0];
+      const map = atomMap();
+      if (!map || typeof map.values !== "function") return false;
+      for (const atom of map.values()) {
+        if (!wanted.includes(String(atom?.debugLabel ?? "")) || typeof atom.read !== "function") continue;
+        const flag = `${WRAPPED_FLAG}:${debugLabel}`;
+        if (atom[flag]) return true;
+        if (watchAtom(atom, onValue, debugLabel)) {
+          atom[flag] = true;
+          return true;
+        }
+        const originalRead = atom.read;
+        atom.read = function(get, ...args) {
+          const value = originalRead.call(this, get, ...args);
+          try {
+            onValue(value);
+          } catch (error) {
+            warn("Plant drag move could not read a game value.", error);
+          }
+          return value;
+        };
+        atom[flag] = true;
+        return true;
+      }
+      return false;
+    }
+    function refreshOwnUserSlot() {
+      if (!live.isInMyGarden || typeof live.currentGlobalTile !== "number") return;
+      const map = live.tileSystem?.map;
+      const userSlotIdx = (map?.globalTileIdxToDirtTile?.[live.currentGlobalTile] ?? map?.globalTileIdxToBoardwalk?.[live.currentGlobalTile])?.userSlotIdx;
+      if (userSlotIdx != null) live.ownUserSlotIdx = userSlotIdx;
+    }
+    function installAtomHooks2() {
+      const hooks = [
+        [["myPredictedInventoryItemsAtom"], (value) => {
+          if (Array.isArray(value)) {
+            live.inventoryItems = value;
+            live.inventoryReady = true;
+          }
+        }],
+        ["myCurrentGlobalTileIndexAtom", (value) => {
+          live.currentGlobalTile = value;
+          refreshOwnUserSlot();
+        }],
+        ["isInMyGardenAtom", (value) => {
+          live.isInMyGarden = value === true;
+          refreshOwnUserSlot();
+        }],
+        ["hudSuppressedByOverlayAtom", (value) => {
+          live.hudSuppressed = value === true;
+          if (live.hudSuppressed) {
+            live.blockDragUntil = Math.max(live.blockDragUntil, performance.now() + NATIVE_INPUT_GRACE_MS);
+          }
+        }],
+        ["actionHoldVisualStateAtom", (value) => {
+          live.nativeActionHolding = value?.kind === "holding";
+          if (live.nativeActionHolding) {
+            live.blockDragUntil = Math.max(live.blockDragUntil, performance.now() + NATIVE_INPUT_GRACE_MS);
+          }
+          if (!live.nativeActionHolding || !press) return;
+          const nativePress = press;
+          nativePress.cancelled = true;
+          restoreSourcePlant(nativePress);
+          moveBusy = false;
+          if (nativePress.activated) {
+            showToast("Plant move cancelled for the game action.", "normal", 2200);
+          }
+          clearPress(nativePress);
+          log("Native hold action claimed the pointer; plant drag cancelled.");
+        }]
+      ];
+      let installed = 0;
+      for (const [label, handler] of hooks) {
+        if (hookAtom2(label, handler)) installed++;
+      }
+      return installed === hooks.length;
+    }
+    retryUntil(() => {
+      if (!installAtomHooks2()) return false;
+      log("Native inventory state connected.");
+      return true;
+    }, "plant drag move");
+    function isGameCanvas(target) {
+      return target?.tagName === "CANVAS" && !target.closest?.("[data-gc-ui]");
+    }
+    function clientToGameGlobal(clientX, clientY, canvas) {
+      const renderer = live.worldTapRouter?.renderer ?? live.tapToMove?.renderer;
+      if (!renderer) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return {
+        x: (clientX - rect.left) * renderer.screen.width / rect.width,
+        y: (clientY - rect.top) * renderer.screen.height / rect.height
+      };
+    }
+    function isPointerOverGameUi(event) {
+      const router = live.worldTapRouter;
+      const global = event.target instanceof HTMLCanvasElement ? clientToGameGlobal(event.clientX, event.clientY, event.target) : null;
+      if (!router?.isWorldPointerSuppressed || !global) return false;
+      try {
+        return router.isWorldPointerSuppressed(global, event.pointerType) === true;
+      } catch (error) {
+        log("Native canvas UI hit test failed.", error);
+        return false;
+      }
+    }
+    function pointToFarmTile(clientX, clientY, canvas) {
+      const tapToMove = live.tapToMove;
+      const tileSystem = live.tileSystem;
+      if (!tapToMove?.renderer || !tileSystem?.worldContainer || !tileSystem?.map) return null;
+      const global = clientToGameGlobal(clientX, clientY, canvas);
+      if (!global) return null;
+      const world = tileSystem.worldContainer.toLocal(global);
+      const x = Math.floor(world.x / TILE_SIZE2);
+      const y = Math.floor(world.y / TILE_SIZE2);
+      const map = tileSystem.map;
+      if (x < 0 || y < 0 || x >= map.cols || y >= map.rows) return null;
+      const globalIndex = x + y * map.cols;
+      const dirt = map.globalTileIdxToDirtTile?.[globalIndex];
+      if (!dirt) return null;
+      const tile = { x, y, globalIndex, userSlotIdx: dirt.userSlotIdx, localTileIndex: dirt.dirtTileIdx, object: null };
+      tile.object = tileObjectAt(tile);
+      return tile;
+    }
+    function ensureFallbackHighlight() {
+      if (live.fallbackHighlight) return live.fallbackHighlight;
+      const nativeMarker = live.tapToMove?.hoverMarker;
+      const worldContainer = live.tileSystem?.worldContainer;
+      if (!nativeMarker?.constructor || !worldContainer) return null;
+      try {
+        const marker = new nativeMarker.constructor();
+        marker.eventMode = "none";
+        marker.visible = false;
+        marker.zIndex = 1e6;
+        marker.roundRect(-128, -128, 256, 256, 16).fill({ color: 2278750, alpha: 0.28 }).stroke({ color: 339478, width: 16, alpha: 0.55 });
+        marker.roundRect(-128, -128, 256, 256, 16).stroke({ color: 8843180, width: 8, alpha: 0.9 });
+        worldContainer.addChild(marker);
+        live.fallbackHighlight = marker;
+        return marker;
+      } catch (error) {
+        log("Could not create fallback tile highlight.", error);
+        return null;
+      }
+    }
+    function updateFallbackHighlight(activePress, clientX, clientY) {
+      if (live.tapToMove?.isTapToMoveEnabled !== false) return;
+      const marker = ensureFallbackHighlight();
+      if (!marker) return;
+      const tile = pointToFarmTile(clientX, clientY, activePress.target);
+      const isValid = tile && tile.userSlotIdx === ownSlot() && tile.localTileIndex !== activePress.source?.localTileIndex && (!tile.object || tile.object.objectType === "plant");
+      marker.visible = Boolean(isValid);
+      if (isValid) marker.position.set(tile.x * TILE_SIZE2 + TILE_SIZE2 / 2, tile.y * TILE_SIZE2 + TILE_SIZE2 / 2);
+    }
+    function clearFallbackHighlight() {
+      if (live.fallbackHighlight) live.fallbackHighlight.visible = false;
+    }
+    function fadeSourcePlant(activePress) {
+      const tileView = live.tileSystem?.tileViews?.get(activePress.source.globalIndex);
+      const displayObject = tileView?.displayObject;
+      if (!displayObject) return;
+      activePress.fadedDisplayObject = displayObject;
+      activePress.sourceAlpha = displayObject.alpha;
+      const startedAt2 = performance.now();
+      const fromAlpha = displayObject.alpha;
+      const toAlpha = Math.min(fromAlpha, 0.28);
+      const animate = (now) => {
+        if (activePress.fadedDisplayObject !== displayObject || displayObject.destroyed) return;
+        const progress = Math.min(1, (now - startedAt2) / 180);
+        displayObject.alpha = fromAlpha + (toAlpha - fromAlpha) * progress;
+        if (progress < 1) activePress.fadeFrame = pageWindow.requestAnimationFrame(animate);
+      };
+      activePress.fadeFrame = pageWindow.requestAnimationFrame(animate);
+    }
+    function restoreSourcePlant(activePress) {
+      if (activePress.fadeFrame) pageWindow.cancelAnimationFrame(activePress.fadeFrame);
+      const displayObject = activePress.fadedDisplayObject;
+      if (displayObject && !displayObject.destroyed && activePress.sourceAlpha != null) {
+        displayObject.alpha = activePress.sourceAlpha;
+      }
+      activePress.fadedDisplayObject = null;
+      activePress.sourceAlpha = null;
+      activePress.fadeFrame = 0;
+    }
+    function planterPotCount() {
+      return inventoryItems2().reduce((sum, item) => item?.itemType === "Tool" && item?.toolId === "PlanterPot" ? sum + Math.max(0, item?.quantity ?? 1) : sum, 0);
+    }
+    function hasPlanterPot(amount = 1) {
+      return planterPotCount() >= amount;
+    }
+    function canGetPlanterPot(amount = 1) {
+      return planterPotCount() + shackToolCount("PlanterPot") >= amount;
+    }
+    function inventoryItems2() {
+      const items = state.slot?.data?.inventory?.items;
+      return Array.isArray(items) && items.length ? items : live.inventoryItems;
+    }
+    function isSamePlant(candidate, source) {
+      if (candidate?.species !== source?.species) return false;
+      if (source?.plantedAt != null && candidate?.plantedAt !== source.plantedAt) return false;
+      if (source?.maturedAt != null && candidate?.maturedAt !== source.maturedAt) return false;
+      return true;
+    }
+    function findPottedPlant(plantItemId) {
+      return inventoryItems2().find((item) => item?.itemType === "Plant" && item?.id === plantItemId);
+    }
+    function sendPotPlant(slot, plantItemId) {
+      const requestId = trySendQuinoaCommand({ type: "PotPlant", slot, plantItemId }, { own: true });
+      if (!requestId) throw new Error(`The plant was not picked up: ${NOT_SENT_REASON}`);
+      log(`Sent PotPlant for farm slot ${slot}.`, { requestId });
+    }
+    function sendPlantGardenPlant(slot, itemId2) {
+      const requestId = trySendQuinoaCommand({ type: "PlantGardenPlant", slot, itemId: itemId2 });
+      if (requestId) log(`Sent PlantGardenPlant for farm slot ${slot}.`, { itemId: itemId2, requestId });
+      return requestId !== null;
+    }
+    function prepareHeldPlant(activePress) {
+      const source = pointToFarmTile(activePress.startX, activePress.startY, activePress.target);
+      if (!source || source.object?.objectType !== "plant") {
+        throw new Error("That is not a plant");
+      }
+      if (ownSlot() == null) {
+        throw new Error("Stand on a tile in your own garden first so ownership can be verified");
+      }
+      if (source.userSlotIdx !== ownSlot()) {
+        throw new Error("That plant is not in your garden");
+      }
+      if (!canGetPlanterPot()) throw new Error("No Planter Pot is available in your inventory");
+      activePress.source = source;
+      activePress.phase = "dragging";
+      fadeSourcePlant(activePress);
+      showToast("Drag to a highlighted tile and release - drop on a plant to swap them.", "success", 0);
+    }
+    function getValidDestination(activePress) {
+      const destination = pointToFarmTile(
+        activePress.releaseX,
+        activePress.releaseY,
+        activePress.target
+      );
+      if (!destination) throw new Error("Release over one of your farm tiles");
+      if (destination.userSlotIdx !== ownSlot()) {
+        throw new Error("That tile is not in your garden");
+      }
+      if (destination.localTileIndex === activePress.source.localTileIndex) {
+        throw new Error("That is where the plant already is");
+      }
+      if (destination.object && destination.object.objectType !== "plant") {
+        throw new Error("The destination tile holds something that is not a plant, so there is nothing to swap");
+      }
+      return destination;
+    }
+    async function potPlant(tile) {
+      const plantItemId = pageWindow.crypto.randomUUID();
+      showToast(`Picking up ${tile.object?.species ?? "plant"}...`, "normal", 0);
+      sendPotPlant(tile.localTileIndex, plantItemId);
+      const plantItem2 = await waitFor(() => findPottedPlant(plantItemId), POT_TIMEOUT_MS);
+      if (!plantItem2) throw new Error("The server did not return the potted plant");
+      return plantItem2;
+    }
+    async function commitHeldMove(activePress) {
+      const destination = getValidDestination(activePress);
+      activePress.destination = destination;
+      try {
+        await relocatePlant(activePress.source, destination, activePress);
+      } finally {
+        moveBusy = false;
+      }
+    }
+    async function relocatePlant(source, destination, activePress) {
+      const swap = Boolean(destination.object);
+      activePress.phase = "potting";
+      const potsNeeded = swap ? 2 : 1;
+      const slotsNeeded = swap ? 2 : 1;
+      const releasePot = holdTool("PlanterPot");
+      let sourcePlant;
+      let destPlant = null;
+      try {
+        if (!hasPlanterPot(potsNeeded) && !await ensureToolReady("PlanterPot", potsNeeded, slotsNeeded)) {
+          throw new Error(swap ? "A swap needs two Planter Pots - add another to your inventory or Tool Shack." : "No Planter Pot could be taken from the Tool Shack. Make room in your inventory.");
+        }
+        if (freeInventorySlots() < slotsNeeded) {
+          throw new Error(swap ? "A swap needs two free inventory slots for the plants it lifts." : "Your inventory is full, so the plant has nowhere to go");
+        }
+        sourcePlant = await potPlant(source);
+        restoreSourcePlant(activePress);
+        if (swap) {
+          try {
+            destPlant = await potPlant(destination);
+          } catch {
+            throw new Error(`The swap stopped: ${source.object?.species ?? "your plant"} is safe in your inventory, but the other plant could not be picked up`);
+          }
+        }
+        activePress.plantItem = sourcePlant;
+        activePress.phase = "ready";
+      } finally {
+        releasePot();
+      }
+      const moved2 = await placePlant(source.object, destination, sourcePlant.id, activePress);
+      if (!moved2 || !destPlant) return moved2;
+      return await placePlant(destination.object, source, destPlant.id, activePress);
+    }
+    async function placePlant(plantObject, destination, plantId, activePress, doneMessage = "Plant moved.") {
+      if (activePress.cancelled) return false;
+      const currentObject = tileObjectAt(destination);
+      if (currentObject) {
+        activePress.cancelled = true;
+        showToast("Move stopped: a tile became occupied. Your plants are safe in your inventory.", "error", 5e3);
+        return false;
+      }
+      activePress.phase = "placing";
+      showToast("Placing plant...", "normal", 0);
+      if (!sendPlantGardenPlant(destination.localTileIndex, plantId)) {
+        showToast(`The plant was not placed: ${NOT_SENT_REASON}. It is safe in your inventory.`, "error", 5e3);
+        return false;
+      }
+      const placed = await waitFor(() => {
+        const object = tileObjectAt(destination);
+        const itemStillHeld = inventoryItems2().some((item) => item?.id === plantId);
+        return !itemStillHeld && object?.objectType === "plant" && isSamePlant(object, plantObject ?? void 0);
+      }, PLACE_TIMEOUT_MS2, 150);
+      if (placed) {
+        showToast(doneMessage, "success");
+        log(`Placed ${plantObject?.species ?? "plant"} on slot ${destination.localTileIndex}.`);
+      } else {
+        showToast("Placement was not confirmed. Check your inventory before retrying.", "error", 5e3);
+      }
+      return placed;
+    }
+    function tileObjectAt(tile) {
+      const tileObjects = state.slot?.data?.garden?.tileObjects;
+      if (tileObjects && tile.userSlotIdx === ownSlot()) return tileObjects[String(tile.localTileIndex)] ?? null;
+      return live.tileSystem?.getTileDataAt({ x: tile.x, y: tile.y }) ?? null;
+    }
+    function ownSlot() {
+      return resolveOwnSlot(state.userSlotIndex, live.ownUserSlotIdx, state.slotIndex);
+    }
+    function ownDirtTile(localIndex) {
+      const tileSystem = live.tileSystem;
+      const map = tileSystem?.map;
+      const slot = ownSlot();
+      if (!map || slot == null) return null;
+      const globalIndex = map.userSlotIdxAndDirtTileIdxToGlobalTileIdx?.[slot]?.[localIndex];
+      if (typeof globalIndex !== "number") return null;
+      const x = globalIndex % map.cols;
+      const y = Math.floor(globalIndex / map.cols);
+      const tile = { x, y, globalIndex, userSlotIdx: slot, localTileIndex: localIndex, object: null };
+      tile.object = tileObjectAt(tile);
+      return tile;
+    }
+    async function exclusive(run3) {
+      if (moveBusy) throw new Error("Finish the current plant move first");
+      moveBusy = true;
+      try {
+        return await run3();
+      } finally {
+        moveBusy = false;
+      }
+    }
+    function requireTile(localIndex) {
+      const tile = ownDirtTile(localIndex);
+      if (!tile) throw new Error("The farm has not finished loading");
+      return tile;
+    }
+    farmPlantActions = {
+      busy: () => moveBusy,
+      move: (fromLocal, toLocal) => exclusive(async () => {
+        const source = requireTile(fromLocal);
+        const destination = requireTile(toLocal);
+        if (source.object?.objectType !== "plant") throw new Error("That tile has no plant on it");
+        if (destination.object && destination.object.objectType !== "plant") {
+          throw new Error("The destination tile holds something that is not a plant, so there is nothing to swap");
+        }
+        return Boolean(await relocatePlant(source, destination, { cancelled: false }));
+      }),
+      pot: (localIndex) => exclusive(async () => {
+        const tile = requireTile(localIndex);
+        if (tile.object?.objectType !== "plant") throw new Error("That tile has no plant on it");
+        const releasePot = holdTool("PlanterPot");
+        try {
+          if (!hasPlanterPot() && !await ensureToolReady("PlanterPot", 1, 1)) {
+            throw new Error("No Planter Pot is available in your inventory or Tool Shack");
+          }
+          if (freeInventorySlots() < 1) throw new Error("Your inventory is full, so the plant has nowhere to go");
+          await potPlant(tile);
+          showToast("Plant potted.", "success");
+        } finally {
+          releasePot();
+        }
+      }),
+      replant: (localIndex, plantItemId) => exclusive(async () => {
+        const tile = requireTile(localIndex);
+        const item = findPottedPlant(plantItemId);
+        if (!item) throw new Error("That potted plant is no longer in your inventory");
+        if (tile.object) throw new Error("That tile is not empty");
+        return Boolean(await placePlant(item, tile, plantItemId, { cancelled: false }, "Plant placed."));
+      })
+    };
+    function activatePress(activePress) {
+      if (press !== activePress || activePress.cancelled || activePress.released) return;
+      if (!isEnabled2()) {
+        activePress.cancelled = true;
+        clearPress(activePress);
+        return;
+      }
+      if (live.tapToMove && live.tileSystem && pointToFarmTile(activePress.startX, activePress.startY, activePress.target)?.object?.objectType !== "plant") {
+        activePress.cancelled = true;
+        clearPress(activePress);
+        return;
+      }
+      if (live.inventoryReady && !canGetPlanterPot()) {
+        activePress.cancelled = true;
+        showToast("A Planter Pot is required to move plants.", "error", 4500);
+        log("Move unavailable: no Planter Pot in inventory.");
+        clearPress(activePress);
+        return;
+      }
+      activePress.activated = true;
+      document.documentElement.style.cursor = "grabbing";
+      if (!live.tapToMove || !live.tileSystem) {
+        activePress.cancelled = true;
+        clearPress(activePress);
+        showToast("Move unavailable: waiting for the farm to finish loading.", "error", 4e3);
+        return;
+      }
+      moveBusy = true;
+      try {
+        prepareHeldPlant(activePress);
+      } catch (error) {
+        activePress.cancelled = true;
+        moveBusy = false;
+        restoreSourcePlant(activePress);
+        clearFallbackHighlight();
+        clearPress(activePress);
+        log("Move cancelled.", error);
+        showToast(`Move cancelled: ${error.message}.`, "error", 4500);
+      }
+    }
+    function clearPress(activePress) {
+      clearTimeout(activePress.holdTimer);
+      if (press === activePress) press = null;
+      clearFallbackHighlight();
+      document.documentElement.style.cursor = "";
+    }
+    document.addEventListener("pointerdown", (event) => {
+      if (!isEnabled2() || press || event.button !== 0 || !event.isPrimary || !isGameCanvas(event.target)) return;
+      if (isPointerOverGameUi(event)) {
+        log("Ignored plant drag input over a native canvas control.");
+        return;
+      }
+      if (live.nativeActionHolding) return;
+      if (live.hudSuppressed) {
+        log("Ignored plant drag input while a game overlay is open.");
+        return;
+      }
+      if (performance.now() < live.blockDragUntil) {
+        log("Ignored plant drag input during the native-action grace period.");
+        return;
+      }
+      if (moveBusy) {
+        log("Ignored plant drag input while a plant move is running.");
+        return;
+      }
+      const activePress = {
+        target: event.target,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        releaseX: event.clientX,
+        releaseY: event.clientY,
+        activated: false,
+        released: false,
+        cancelled: false,
+        phase: "holding",
+        holdTimer: 0
+      };
+      activePress.holdTimer = window.setTimeout(() => activatePress(activePress), HOLD_MS3);
+      press = activePress;
+    }, true);
+    document.addEventListener("pointermove", (event) => {
+      const activePress = press;
+      if (!activePress || event.pointerId !== activePress.pointerId) return;
+      if (activePress.cancelled) return;
+      if (!isEnabled2()) {
+        activePress.cancelled = true;
+        restoreSourcePlant(activePress);
+        moveBusy = false;
+        clearPress(activePress);
+        return;
+      }
+      if (live.hudSuppressed) {
+        activePress.cancelled = true;
+        restoreSourcePlant(activePress);
+        moveBusy = false;
+        if (activePress.activated) showToast("Plant move cancelled because a menu opened.", "error", 3e3);
+        clearPress(activePress);
+        return;
+      }
+      if (!activePress.activated) {
+        const distance = Math.hypot(event.clientX - activePress.startX, event.clientY - activePress.startY);
+        if (distance > HOLD_MOVE_TOLERANCE_PX) {
+          activePress.cancelled = true;
+          clearPress(activePress);
+        }
+      } else {
+        updateFallbackHighlight(activePress, event.clientX, event.clientY);
+      }
+    }, true);
+    document.addEventListener("pointerup", (event) => {
+      const activePress = press;
+      if (!activePress || event.pointerId !== activePress.pointerId) return;
+      if (!isEnabled2()) {
+        activePress.cancelled = true;
+        restoreSourcePlant(activePress);
+        moveBusy = false;
+        clearPress(activePress);
+        return;
+      }
+      if (live.hudSuppressed) {
+        activePress.cancelled = true;
+        restoreSourcePlant(activePress);
+        moveBusy = false;
+        if (activePress.activated) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showToast("Plant move cancelled because a menu opened.", "error", 3e3);
+        }
+        clearPress(activePress);
+        return;
+      }
+      activePress.releaseX = event.clientX;
+      activePress.releaseY = event.clientY;
+      activePress.released = true;
+      if (!activePress.activated) {
+        clearPress(activePress);
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (activePress.phase === "dragging") {
+        commitHeldMove(activePress).catch((error) => {
+          activePress.cancelled = true;
+          moveBusy = false;
+          restoreSourcePlant(activePress);
+          log("Move failed.", error);
+          showToast(`Move stopped: ${error.message}.`, "error", 4500);
+        });
+      }
+      clearPress(activePress);
+    }, true);
+    document.addEventListener("pointercancel", (event) => {
+      const activePress = press;
+      if (!activePress || event.pointerId !== activePress.pointerId) return;
+      activePress.cancelled = true;
+      restoreSourcePlant(activePress);
+      if (activePress.activated) {
+        moveBusy = false;
+        showToast("Plant move cancelled.", "error", 3e3);
+      }
+      clearPress(activePress);
+    }, true);
+    document.addEventListener("contextmenu", (event) => {
+      if (!press?.activated) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    log(`Loaded. Hold a plant for ${HOLD_MS3 / 1e3} second before dragging.`);
   }
 
   // src/world-scene.ts
@@ -9810,7 +10791,7 @@ ${eggs.map(eggCard).join("")}`;
     function readGeometry() {
       const systems = page.__gardenCompanionFarmSystems;
       const system = systems?.tileSystem;
-      const slotIndex = systems?.ownUserSlotIdx;
+      const slotIndex = ownGardenSlot();
       const dirtMapping = slotIndex == null ? null : system?.map?.userSlotIdxAndDirtTileIdxToGlobalTileIdx?.[slotIndex];
       const boardwalkMapping = slotIndex == null ? null : system?.map?.userSlotIdxAndBoardwalkTileIdxToGlobalTileIdx?.[slotIndex];
       if (!system?.worldContainer || !dirtMapping) return null;
@@ -9862,7 +10843,7 @@ ${eggs.map(eggCard).join("")}`;
           if (anchor2 && !anchor2.destroyed) hideNode(anchor2, hiddenTiles);
         }
       }
-      const slotIndex = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
+      const slotIndex = ownGardenSlot();
       for (const edge of geometry.system.edgeViewsBySlot?.get?.(slotIndex)?.values?.() ?? []) {
         const node = edge?.displayObject;
         if (node && !node.destroyed) hideNode(node, hiddenTiles);
@@ -9931,7 +10912,7 @@ ${eggs.map(eggCard).join("")}`;
       const borrowed = [...showcaseTiles.keys()];
       showcaseTiles = /* @__PURE__ */ new Map();
       const system = page.__gardenCompanionFarmSystems?.tileSystem;
-      const slotIndex = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
+      const slotIndex = ownGardenSlot();
       if (!borrowed.length || !system || typeof system.updateTileData !== "function" || slotIndex == null) return;
       const garden = state.slot?.data?.garden ?? {};
       const real = /* @__PURE__ */ new Map();
@@ -10214,56 +11195,6 @@ ${eggs.map(eggCard).join("")}`;
       taken.add(targetId);
       toast("Harvest requested.", "success");
     }, true);
-  }
-
-  // src/connection-state.ts
-  var connection_state_exports = {};
-  __export(connection_state_exports, {
-    noteRoomSocketClosed: () => noteRoomSocketClosed,
-    noteRoomSocketOpened: () => noteRoomSocketOpened,
-    onRoomConnectionInterrupted: () => onRoomConnectionInterrupted,
-    onRoomSocketReopened: () => onRoomSocketReopened,
-    trackRoomSocket: () => trackRoomSocket
-  });
-  var roomSocketOpens = 0;
-  var listeners5 = /* @__PURE__ */ new Set();
-  var reopenListeners = /* @__PURE__ */ new Set();
-  function emit() {
-    for (const listener of listeners5) {
-      try {
-        listener();
-      } catch (error) {
-        warn("A reconnect listener failed.", error);
-      }
-    }
-  }
-  function noteRoomSocketOpened() {
-    roomSocketOpens++;
-    if (roomSocketOpens <= 1) return;
-    emit();
-    for (const listener of reopenListeners) {
-      try {
-        listener();
-      } catch (error) {
-        warn("A reconnect listener failed.", error);
-      }
-    }
-  }
-  function trackRoomSocket(socket) {
-    if (socket.__gardenCompanionTracked) return;
-    socket.__gardenCompanionTracked = true;
-    if (socket.readyState === WebSocket.OPEN) noteRoomSocketOpened();
-    else socket.addEventListener("open", noteRoomSocketOpened, { once: true });
-    socket.addEventListener("close", noteRoomSocketClosed, { once: true });
-  }
-  function onRoomSocketReopened(listener) {
-    reopenListeners.add(listener);
-  }
-  function noteRoomSocketClosed() {
-    if (roomSocketOpens > 0) emit();
-  }
-  function onRoomConnectionInterrupted(listener) {
-    listeners5.add(listener);
   }
 
   // src/open-external.ts
@@ -12654,10 +13585,13 @@ ${eggs.map(eggCard).join("")}`;
       if (panel4 && !panel4.hidden) closePanel();
       else openPanel();
     }
+    function fieldInUse(panel4) {
+      const focused = document.activeElement;
+      return !!focused && panel4.contains(focused) && (isTyping() || focused.matches("[type=range]:active, [type=color]"));
+    }
     function panelRefreshBlocked(panel4) {
       const abilityUi = abilityLogUiState();
-      const focused = document.activeElement;
-      if (abilityUi.interacting || abilityUi.menuOpen || isTyping() && focused && panel4.contains(focused)) return true;
+      if (abilityUi.interacting || abilityUi.menuOpen || fieldInUse(panel4)) return true;
       if (panel4.querySelector("[data-ability-filter]")?.open) return true;
       const abilityLog = activeTab === "abilityLog" ? panel4.querySelector(".gc-log") : null;
       if (abilityLog && (abilityLog.matches(":hover") || abilityLog.scrollTop > 0)) return true;
@@ -13049,7 +13983,6 @@ ${eggs.map(eggCard).join("")}`;
   --gc-surface-2: #222227;
   --gc-surface-3: #2a2a30;
   --gc-input: #0e0e10;
-  --gc-raised: #1a1a1e;
   --gc-soft: rgba(255,255,255,.03);
   --gc-line: rgba(255,255,255,.07);
   --gc-line-strong: rgba(255,255,255,.12);
@@ -13099,6 +14032,7 @@ ${eggs.map(eggCard).join("")}`;
 #gc-lunar-head-actions { display:flex;align-items:center;gap:2px;flex:0 0 auto; }
 /* Sits beside the Garden Overview button, which is 32px at left:10px, so this clears it by 8px. */
 #gc-lunar-mini { position:fixed;left:50px;bottom:10px;z-index:99988;width:32px;height:32px;padding:0;display:grid;place-items:center;border:1px solid var(--gc-line-strong);border-radius:var(--gc-radius-md);background:var(--gc-bg);color:var(--gc-text);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45); }
+#gc-lunar-mini[hidden] { display:none; }
 #gc-lunar-mini:hover { background:var(--gc-surface-2); }
 #gc-lunar-mini .gc-lunar-mark { width:16px;height:16px; }
 #gc-lunar-mini .gc-lunar-mark::after { top:1px;left:5px;width:13px;height:13px;background:var(--gc-bg); }
@@ -14325,8 +15259,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       onSpritesReady(() => {
         const panel4 = document.getElementById("gc-panel");
         if (panel4 && !panel4.hidden) {
-          const focused = document.activeElement;
-          if (isTyping() && focused && panel4.contains(focused)) {
+          if (fieldInUse(panel4)) {
             panel4.addEventListener("focusout", () => setTimeout(() => {
               if (!panel4.hidden) renderPanelPreservingScroll();
             }, 0), { once: true });
@@ -15103,7 +16036,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
         const crop = catalog?.[slotSpecies]?.crop;
         if (maxSizeMultiplier(crop) > 1 && !slotIsMaxSize(slot)) result.notMaxSize++;
         const base = crop?.baseSellPrice ?? 0;
-        const value = Math.round(base * slotScale(crop, slot) * catalogMutationMultiplier(slot.mutations ?? []) * friendMultiplier2);
+        const value = bonusedValue(base * slotScale(crop, slot) * catalogMutationMultiplier(slot.mutations ?? []), friendMultiplier2);
         result.value += value;
         species.value += value;
       }
@@ -15115,7 +16048,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
     const storedPets = runtime.slot?.data?.inventory?.storages?.flatMap((storage) => storage.items?.filter((item) => item.itemType === "Pet") ?? []) ?? [];
     const availablePets = [...activePets2, ...inventoryPets, ...storedPets];
     function petStrength2(pet) {
-      return petMetrics(pet)?.strength ?? 87 + crystalStrengthBonus();
+      return abilityStrength(pet, 87 + crystalStrengthBonus());
     }
     const abilityProcSum = (ability, perProcAtFullStrength) => availablePets.filter((pet) => pet.abilities?.includes(ability)).map(petStrength2).sort((left, right) => right - left).slice(0, 3).reduce((sum, strength) => sum + perProcAtFullStrength * strength / 100, 0);
     const pDouble = abilityProcSum("DoubleHarvest", 0.05);
@@ -15173,6 +16106,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       let maximum = 0;
       for (const candidate of eligibleSlots2) {
         if (!mutationConfig.granterAllGarden && !candidate.tracked) continue;
+        if (maxSizeMultiplier(catalog?.[candidate.species]?.crop) <= 1) continue;
         const size = candidate.slot.size;
         if (size != null && Number(size) < MAX_SIZE) maximum = Math.max(maximum, Math.ceil((MAX_SIZE - Number(size)) / Math.max(1, sizeIncrease)));
       }
@@ -15182,8 +16116,9 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       const value = Number(ABILITY_DETAILS[ability]?.baseParameters?.sizeIncrease);
       return Number.isFinite(value) && value > 0 ? value : fallback;
     };
-    const maxSources = procSources({ ProduceScaleBoostII: GRANTER_CHANCES.ProduceScaleBoostII, "Crop Size Boost II": GRANTER_CHANCES.ProduceScaleBoostII, SnowyCropSizeBoost: 1.2 });
-    const increaseOf = (ability) => ability === "SnowyCropSizeBoost" ? sizeIncreaseOf(ability, 8) : sizeIncreaseOf("ProduceScaleBoostII", 7);
+    const { ProduceScaleBoostII, ProduceScaleBoostIII } = GRANTER_CHANCES;
+    const maxSources = procSources({ ProduceScaleBoostII, "Crop Size Boost II": ProduceScaleBoostII, ProduceScaleBoostIII, SnowyCropSizeBoost: 1.2 });
+    const increaseOf = (ability) => ability === "SnowyCropSizeBoost" ? sizeIncreaseOf(ability, 8) : ability === "ProduceScaleBoostIII" ? sizeIncreaseOf(ability, 9) : sizeIncreaseOf("ProduceScaleBoostII", 7);
     const maxRate = maxSources.reduce((sum, source) => sum + source.perSecond, 0);
     const maxIncrease = maxRate > 0 ? maxSources.reduce((sum, source) => sum + source.perSecond * increaseOf(source.ability), 0) / maxRate : increaseOf("ProduceScaleBoostII");
     addEta("Max Size", maxSources, boostsUntilMax(maxIncrease), null, true);
@@ -15287,11 +16222,12 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       return page.__gardenCompanionState ?? {};
     }
     const applyPlantFocus = installPlantFocus(page, runtime, () => filter2, () => focus, () => view.ignorePreserved);
+    const byName = (left, right) => plantName(left).localeCompare(plantName(right));
     function knownSpecies() {
       const catalog = getCatalog();
-      if (catalog) return Object.keys(catalog).sort();
+      if (catalog) return Object.keys(catalog).sort(byName);
       const tiles = runtime().slot?.data?.garden?.tileObjects ?? {};
-      return [...new Set(Object.values(tiles).flatMap((tile) => [tile.species, ...(tile.slots || []).map((slot) => slot.species)]).filter((value) => Boolean(value)))].sort();
+      return [...new Set(Object.values(tiles).flatMap((tile) => [tile.species, ...(tile.slots || []).map((slot) => slot.species)]).filter((value) => Boolean(value)))].sort(byName);
     }
     function structureSignature(stats) {
       return JSON.stringify({
@@ -15531,8 +16467,8 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
         card.style.left = `${bounds.left}px`;
         card.style.top = `${bounds.top}px`;
         const move = (next) => {
-          card.style.left = `${Math.max(4, Math.min(innerWidth - card.offsetWidth - 4, next.clientX - offsetX))}px`;
-          card.style.top = `${Math.max(4, Math.min(innerHeight - card.offsetHeight - 4, next.clientY - offsetY))}px`;
+          card.style.left = `${Math.max(4, Math.min(innerWidth - bounds.width - 4, next.clientX - offsetX))}px`;
+          card.style.top = `${Math.max(4, Math.min(innerHeight - bounds.height - 4, next.clientY - offsetY))}px`;
         };
         const finish = () => {
           window.removeEventListener("pointermove", move);
@@ -15943,7 +16879,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
         if (configMode === "focus") render6(true);
       });
       window.addEventListener("keydown", (event) => {
-        if (!shortcut || event.repeat || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) return;
+        if (!shortcut || event.repeat || isTyping()) return;
         if (comboFromEvent(event) !== shortcut) return;
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -16036,7 +16972,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       return sprite ? `<img src="${sprite}" alt="${name}">` : `<b>${name.slice(0, 2)}</b>`;
     }
     function sortedSpecies() {
-      return Object.keys(PLANTS2).filter((name) => !PLANTS2[name]?.component).sort((left, right) => rarityRank(PLANTS2[left]?.rarity) - rarityRank(PLANTS2[right]?.rarity) || left.localeCompare(right));
+      return Object.keys(PLANTS2).filter((name) => !PLANTS2[name]?.component).sort((left, right) => rarityRank(PLANTS2[left]?.rarity) - rarityRank(PLANTS2[right]?.rarity) || plantName(left).localeCompare(plantName(right)));
     }
     const planner = {
       open: false,
@@ -16577,7 +17513,13 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       const label = document.querySelector("#gc-planner [data-plan-count]");
       if (label) label.textContent = `${planner.tiles.size + edgeDecorCount()} planned`;
     }
+    let unsaved2 = false;
+    let stroke = /* @__PURE__ */ new Set();
+    function mayDiscard() {
+      return !unsaved2 || confirm("Replace the current plan? Your unsaved changes will be lost.");
+    }
     function place2(localIndex, fill = false) {
+      unsaved2 = true;
       if (planner.mode === "decor") {
         if (UNIQUE_DECOR.has(planner.decorId)) {
           for (const key of [...planner.tiles.keys()]) {
@@ -16604,17 +17546,20 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       updateCount();
     }
     function erase(localIndex) {
+      unsaved2 = true;
       planner.tiles.delete(localIndex);
       applyTile(localIndex);
       updateCount();
     }
     function placeEdge(key) {
+      unsaved2 = true;
       const decor = { objectType: "decor", decorId: planner.decorId, mirrored: edgeFromRotation(decorRotation()).mirrored };
       planner.edges.set(key, { ...planner.edges.get(key), [selectedEdgePart()]: decor });
       applyEdge(key);
       updateCount();
     }
     function eraseEdge(key) {
+      unsaved2 = true;
       planner.edges.delete(key);
       applyEdge(key);
       updateCount();
@@ -16659,6 +17604,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
         erase(localIndex);
       } else if (event.button === 0) {
         planner.painting = true;
+        stroke = /* @__PURE__ */ new Set([localIndex]);
         place2(localIndex, event.shiftKey);
       }
     }
@@ -16685,7 +17631,8 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       if (localIndex === null) return;
       if (planner.erasing) {
         if (planner.tiles.has(localIndex)) erase(localIndex);
-      } else if (planner.mode === "decor" ? planner.tiles.get(localIndex)?.decorId !== planner.decorId : !sharesPatch(planner.tiles.get(localIndex)?.species ?? "", planner.species)) {
+      } else if (!stroke.has(localIndex)) {
+        stroke.add(localIndex);
         place2(localIndex, true);
       }
     }
@@ -16752,6 +17699,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       page.__gardenCompanionLoadSpriteGroup?.("deferred");
       if (planner.open || !tileSystem()) return;
       planner.open = true;
+      unsaved2 = false;
       planner.tiles = new Map(Object.entries(liveTiles()).filter(([, tile]) => tile?.objectType === "plant" || tile?.objectType === "decor"));
       planner.edges = new Map(Object.entries(liveEdges()));
       rebuildTileIndex();
@@ -16765,6 +17713,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       window.addEventListener("pointerdown", onPointerDown, true);
       window.addEventListener("pointermove", onPointerMove, true);
       window.addEventListener("pointerup", onPointerUp, true);
+      window.addEventListener("pointercancel", onPointerUp, true);
       window.addEventListener("contextmenu", blockEvent, true);
       renderPanel();
       backstop.start();
@@ -16784,6 +17733,7 @@ button.gc-pet-potions:disabled { opacity:.5;cursor:default; }
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerUp, true);
       window.removeEventListener("contextmenu", blockEvent, true);
       document.getElementById("gc-planner")?.remove();
     }
@@ -17039,12 +17989,16 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         if (summary) summary.textContent = mutationSummary();
       });
       panel4.querySelector("[data-plan-clear]").onclick = () => {
+        if (!mayDiscard()) return;
+        unsaved2 = false;
         planner.tiles.clear();
         planner.edges.clear();
         applyAllTiles();
         updateCount();
       };
       panel4.querySelector("[data-plan-reset]").onclick = () => {
+        if (!mayDiscard()) return;
+        unsaved2 = false;
         planner.tiles = new Map(Object.entries(liveTiles()).filter(([, tile]) => tile?.objectType === "plant" || tile?.objectType === "decor"));
         planner.edges = new Map(Object.entries(liveEdges()));
         applyAllTiles();
@@ -17086,6 +18040,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
           showPlannerNotice(`You can keep ${MAX_LAYOUTS} layouts. Delete one first.`);
           return;
         }
+        if (layouts[name] && !confirm(`Replace the saved layout "${name}"?`)) return;
         const recipes = Object.fromEntries([...planner.tiles].map(([key, tile]) => [key, toRecipe(tile)]));
         for (const [key, parts] of planner.edges) {
           for (const [part, edge] of Object.entries(parts)) {
@@ -17097,19 +18052,26 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
           showPlannerNotice(problem);
           return;
         }
+        unsaved2 = false;
         renderPanel();
       });
       panel4.querySelector("[data-plan-load]")?.addEventListener("change", (event) => {
-        event.target.blur();
-        const layout = savedLayouts()[event.target.value];
+        const select = event.target;
+        select.blur();
+        const layout = savedLayouts()[select.value];
         if (!layout) return;
+        if (!mayDiscard()) {
+          select.value = "";
+          return;
+        }
+        unsaved2 = false;
         ({ tiles: planner.tiles, edges: planner.edges } = layoutFromRecipes(layout));
         applyAllTiles();
         updateCount();
       });
       panel4.querySelector("[data-plan-delete]")?.addEventListener("click", () => {
         const name = panel4.querySelector("[data-plan-load]")?.value;
-        if (!name) return;
+        if (!name || !confirm(`Delete the saved layout "${name}"?`)) return;
         const layouts = savedLayouts();
         delete layouts[name];
         storeLayouts(layouts);
@@ -17619,7 +18581,8 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       caught: finite(stored.caught),
       escaped: finite(stored.escaped),
       perfects: finite(stored.perfects),
-      fish: stored.fish && typeof stored.fish === "object" ? stored.fish : {},
+      // A half-written entry would otherwise throw when the journal draws it.
+      fish: Object.fromEntries(Object.entries(stored.fish && typeof stored.fish === "object" ? stored.fish : {}).filter(([, entry]) => entry && typeof entry === "object").map(([id, entry]) => [id, { count: finite(entry.count), best: finite(entry.best), first: finite(entry.first) }])),
       coins: finite(stored.coins),
       xp: finite(stored.xp),
       equipment,
@@ -17639,11 +18602,10 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         fish[id] = caught;
         continue;
       }
-      const field = (entry, name) => Number(entry?.[name]) || 0;
-      const firsts = [field(existing, "first"), field(caught, "first")].filter((time) => time > 0);
+      const firsts = [existing.first, caught.first].filter((time) => time > 0);
       fish[id] = {
-        count: field(existing, "count") + field(caught, "count"),
-        best: Math.max(field(existing, "best"), field(caught, "best")),
+        count: existing.count + caught.count,
+        best: Math.max(existing.best, caught.best),
         first: firsts.length ? Math.min(...firsts) : 0
       };
     }
@@ -19004,6 +19966,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       if (page.__gardenCompanionGardenDefenceOpen?.()) page.__gardenCompanionToggleGardenDefence?.();
       host.hidden = false;
       scene.enter();
+      if (!scene.sync()) toast("Your garden has not finished loading. The pond appears once it has.", "error");
       primeFishingAudio();
       renderChrome();
       if (!draggableReady) {
@@ -19024,6 +19987,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       if (input) input.hidden = true;
     }
     function mount() {
+      draggableReady = false;
       injectStyles();
       const host = document.createElement("div");
       host.id = PANEL_ID3;
@@ -19315,7 +20279,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       }
       const leaders = queue3.slice(0, wolves);
       const rest = queue3.slice(wolves).sort(() => random() - 0.5);
-      queue3.splice(0, queue3.length, ...leaders, ...rest);
+      queue3.splice(0, queue3.length, ...leaders, ...board.queued, ...rest);
       board.queued = queue3;
       board.waveSize = queue3.length;
       board.waveHealth = queue3.reduce((sum, entry) => sum + (entry.def.hp + (entry.def.shell ?? 0)) * toughness(), 0);
@@ -19339,6 +20303,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         maxHp: Math.round(def.hp * toughness(wave)),
         shell: Math.round((def.shell ?? 0) * toughness(wave)),
         slowUntil: 0,
+        slow: 1,
         eating: null,
         hopped: false,
         flash: 0,
@@ -19367,7 +20332,10 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
         if (pest.shell <= 0) events.poof?.(pest.x, pest.lane, 14075809, 0.5);
       }
       pest.hp -= amount;
-      if (slow && slowDuration) pest.slowUntil = Math.max(pest.slowUntil, board.time + slowDuration);
+      if (slow && slowDuration) {
+        pest.slowUntil = Math.max(pest.slowUntil, board.time + slowDuration);
+        pest.slow = slow;
+      }
     }
     function chillOf(pest) {
       if (pest.x > columns) return void 0;
@@ -19512,9 +20480,8 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
           if (blocker.def.thorns) damage(pest, blocker.def.thorns * delta);
           continue;
         }
-        const cracked = pest.def.shell && pest.shell <= 0 ? pest.def.shellBreakSpeed ?? 1 : 1;
         const landed = pest.def.hops && pest.hopped ? pest.def.hopSpeed ?? 1 : 1;
-        const speed = pest.def.speed * cracked * landed * (board.time < pest.slowUntil ? 0.5 : 1) * cold;
+        const speed = pest.def.speed * landed * (board.time < pest.slowUntil ? pest.slow : 1) * cold;
         pest.x -= speed * delta;
       }
       for (const [lane, can] of board.cans.entries()) {
@@ -19768,8 +20735,9 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
             status = text;
           },
           wave: (wave, huge, final, wolves) => {
-            if (!dev && wave > record.best) {
-              record.best = wave;
+            if (!dev) {
+              if (wave === 1) record.runs++;
+              record.best = Math.max(record.best, wave);
               save2();
             }
             if (huge) {
@@ -19781,10 +20749,6 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
           end: (won) => finishRun(won)
         }
       });
-      if (!dev) {
-        record.runs++;
-        save2();
-      }
     }
     function showBanner(text, kind) {
       if (kind === "info" && banner && wallClock < bannerUntil) {
@@ -19948,6 +20912,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       recordStore2.save(record);
     }
     function restart() {
+      if (playing() && board?.wave && !confirm("Restart? This run will end.")) return;
       paused = false;
       selected3 = null;
       shovel = false;
@@ -20458,7 +21423,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
     function endHtml() {
       if (!board) return "";
       if (board.over) {
-        return `<div class="gd-end" data-kind="lost"><b>The garden was overrun</b><small>You held ${board.wave} wave${board.wave === 1 ? "" : "s"}.${dev ? " Tuning runs are not recorded." : ` Best is ${record.best}.`}</small><div><button data-restart>Try again</button></div></div>`;
+        return `<div class="gd-end" data-kind="lost"><b>The garden was overrun</b><small>You reached wave ${board.wave}.${dev ? " Tuning runs are not recorded." : ` Best is ${record.best}.`}</small><div><button data-restart>Try again</button></div></div>`;
       }
       if (board.won) {
         return `<div class="gd-end" data-kind="won"><b>&#127803; The garden is safe!</b><small>All ${TOTAL_WAVES} waves beaten and the Storm Wolf seen off${dev ? "." : ` - ${record.wins} win${record.wins === 1 ? "" : "s"} so far.`} Keep going for an endless run, or start fresh.</small><div><button data-keep-going>Keep going</button><button data-restart>New run</button></div></div>`;
@@ -20549,6 +21514,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       if (page.__gardenCompanionFishingOpen?.()) page.__gardenCompanionToggleFishing?.();
       host.hidden = false;
       scene.enter();
+      if (!scene.sync()) toast("Your garden has not finished loading. The lawn appears once it has.", "error");
       renderChrome();
       if (!draggableReady) {
         const card = host.querySelector(".gd-card");
@@ -20571,6 +21537,7 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
     }
     function mount() {
       if (panel4()) return;
+      draggableReady = false;
       injectStyles2();
       const host = document.createElement("div");
       host.id = PANEL_ID4;
@@ -20652,864 +21619,6 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
       };
     }
     onDocumentReady(mount);
-  }
-
-  // src/features/plant-drag-move.ts
-  var farmPlantActions = null;
-  function plantActions() {
-    return farmPlantActions;
-  }
-  function resolveOwnSlot(gameSlot, rememberedSlot, roomSlot) {
-    return gameSlot ?? rememberedSlot ?? roomSlot ?? null;
-  }
-  function initPlantDragMove() {
-    const pageWindow = page;
-    const HOLD_MS3 = 1e3;
-    const HOLD_MOVE_TOLERANCE_PX = 12;
-    const POT_TIMEOUT_MS = 1e4;
-    const PLACE_TIMEOUT_MS2 = 12e3;
-    const TILE_SIZE2 = 256;
-    const NATIVE_INPUT_GRACE_MS = 1500;
-    const HOOK_RELEASE_TIMEOUT_MS = 6e4;
-    const WRAPPED_FLAG = "__plantDragMoverWrapped";
-    const live = {
-      tapToMove: null,
-      tileSystem: null,
-      petSystem: null,
-      worldTapRouter: null,
-      gardenInfoCard: null,
-      inventory: null,
-      modals: null,
-      inventoryItems: [],
-      inventoryReady: false,
-      ownUserSlotIdx: null,
-      currentGlobalTile: null,
-      isInMyGarden: false,
-      hudSuppressed: false,
-      nativeActionHolding: false,
-      blockDragUntil: 0,
-      fallbackHighlight: null
-    };
-    let press = null;
-    let toastTimer2 = 0;
-    let moveBusy = false;
-    function isEnabled2() {
-      return pageWindow.__gardenCompanionFeature?.("dragMove") !== false;
-    }
-    function log(message, detail) {
-      if (!(detail instanceof Error)) {
-        try {
-          if (localStorage.getItem("gcPlantDragDebug") !== "1") return;
-        } catch {
-          return;
-        }
-      }
-      if (detail === void 0) console.log(`[PlantDrag] ${message}`);
-      else console.log(`[PlantDrag] ${message}`, detail);
-    }
-    const objectCtor = pageWindow.Object;
-    const objectProto = objectCtor.prototype;
-    const originalDefineProperty = objectCtor.defineProperty;
-    let originalMapSet;
-    let hookReleaseTimer = 0;
-    const armedSystemFields = /* @__PURE__ */ new Set();
-    const capturedSinceArm = /* @__PURE__ */ new Set();
-    const CAPTURED_SYSTEMS = ["tapToMove", "tileObject", "pet", "worldTapRouter", "gardenInfoCard", "inventory", "modals"];
-    const TILE_SYSTEM_NAMES = /* @__PURE__ */ new Set(["tileObject", "gardenObject"]);
-    const isTileSystem = (system) => TILE_SYSTEM_NAMES.has(system?.name);
-    function resetPrivateSystems(reason) {
-      live.fallbackHighlight?.destroy?.();
-      live.tapToMove = null;
-      live.tileSystem = null;
-      live.petSystem = null;
-      live.worldTapRouter = null;
-      live.fallbackHighlight = null;
-      live.ownUserSlotIdx = null;
-      live.isInMyGarden = false;
-      live.hudSuppressed = false;
-      live.nativeActionHolding = false;
-      armPrivateSystemCapture();
-      log(`${reason}; waiting for the rebuilt farm systems.`);
-    }
-    function watchTileSystemTeardown(system) {
-      const originalDestroy = system?.destroy;
-      if (typeof originalDestroy !== "function" || originalDestroy[WRAPPED_FLAG]) return;
-      function watchedDestroy(...args) {
-        if (live.tileSystem === system || live.tileSystem === null) {
-          resetPrivateSystems("Quinoa engine teardown detected");
-        }
-        return originalDestroy.apply(this, args);
-      }
-      watchedDestroy[WRAPPED_FLAG] = true;
-      system.destroy = watchedDestroy;
-    }
-    function disarmPrivateField(key) {
-      armedSystemFields.delete(key);
-      try {
-        delete objectProto[key];
-      } catch {
-      }
-    }
-    function captureNamedSystem(system) {
-      try {
-        if (system?.name === "rightSideRail" || system?.name === "sunsetPrompt" || system?.name === "dayNight") live[system.name] = system;
-        if (typeof system?.name === "string") {
-          if (!(live.allSystems instanceof Map)) live.allSystems = /* @__PURE__ */ new Map();
-          live.allSystems.set(system.name, system);
-        }
-      } catch {
-      }
-      const capturedName = isTileSystem(system) ? "tileObject" : system?.name;
-      if (CAPTURED_SYSTEMS.includes(capturedName)) capturedSinceArm.add(capturedName);
-      if (system?.name === "tapToMove") {
-        if (live.tapToMove === system) return;
-        live.tapToMove = system;
-        disarmPrivateField("lastHoverGridX");
-        log("Native tap-to-move highlight connected.");
-      } else if (isTileSystem(system) && system.tileViews instanceof pageWindow.Map) {
-        if (live.tileSystem === system) return;
-        live.tileSystem = system;
-        live.ownUserSlotIdx = null;
-        refreshOwnUserSlot();
-        watchTileSystemTeardown(system);
-        disarmPrivateField("tileViews");
-        log("Native farm tile map connected.");
-      } else if (system?.name === "pet" && system.views instanceof pageWindow.Map) {
-        live.petSystem = system;
-        log("Native active-pet system connected.");
-      } else if (system?.name === "worldTapRouter" && Array.isArray(system.registeredClaimants)) {
-        if (live.worldTapRouter === system) return;
-        live.worldTapRouter = system;
-        disarmPrivateField("registeredClaimants");
-        log("Native canvas UI hit testing connected.");
-      } else if (system?.name === "gardenInfoCard" && system.view) {
-        if (live.gardenInfoCard === system) return;
-        live.gardenInfoCard = system;
-        publishEngine();
-        log("Native garden info card connected.");
-      } else if (system?.name === "inventory" && system.modalView) {
-        if (live.inventory === system) return;
-        live.inventory = system;
-        publishEngine();
-        log("Native inventory connected.");
-      } else if (system?.name === "modals" && typeof system.built?.get === "function") {
-        if (live.modals === system) return;
-        live.modals = system;
-        publishEngine();
-        log("Native modals connected.");
-      } else return;
-      releaseGlobalHooksIfIdle();
-    }
-    function publishEngine() {
-      setQuinoaEngine({
-        getSystem: (name) => name === "gardenInfoCard" ? live.gardenInfoCard : name === "inventory" ? live.inventory : name === "modals" ? live.modals : void 0
-      });
-    }
-    function capturePrivateSystem(target, key, value) {
-      if (key === "lastHoverGridX" && target?.name === "tapToMove") {
-        captureNamedSystem(target);
-      } else if (key === "tileViews" && isTileSystem(target) && value instanceof pageWindow.Map) {
-        captureNamedSystem(target);
-      } else if (key === "registeredClaimants" && target?.name === "worldTapRouter" && Array.isArray(value)) {
-        captureNamedSystem(target);
-      }
-    }
-    function installDefinePropertyCapture() {
-      if (objectCtor.defineProperty?.[WRAPPED_FLAG]) return;
-      function watchedDefineProperty(target, key, descriptor) {
-        const result = originalDefineProperty.call(this, target, key, descriptor);
-        if (typeof key === "string" && armedSystemFields.has(key)) capturePrivateSystem(target, key, descriptor?.value);
-        return result;
-      }
-      watchedDefineProperty[WRAPPED_FLAG] = true;
-      objectCtor.defineProperty = watchedDefineProperty;
-    }
-    function restoreDefinePropertyCapture() {
-      if (objectCtor.defineProperty?.[WRAPPED_FLAG]) objectCtor.defineProperty = originalDefineProperty;
-    }
-    function restoreSystemRegistryCapture() {
-      const mapProto = pageWindow.Map?.prototype;
-      if (mapProto && mapProto.set?.[WRAPPED_FLAG] && typeof originalMapSet === "function") {
-        mapProto.set = originalMapSet;
-      }
-    }
-    function releaseGlobalHooksIfIdle() {
-      if (armedSystemFields.size === 0) restoreDefinePropertyCapture();
-      if (CAPTURED_SYSTEMS.every((name) => capturedSinceArm.has(name))) {
-        restoreSystemRegistryCapture();
-        if (hookReleaseTimer) {
-          clearTimeout(hookReleaseTimer);
-          hookReleaseTimer = 0;
-        }
-      }
-    }
-    function scheduleHookRelease() {
-      if (hookReleaseTimer) clearTimeout(hookReleaseTimer);
-      hookReleaseTimer = pageWindow.setTimeout(() => {
-        hookReleaseTimer = 0;
-        if (armedSystemFields.size) {
-          for (const key of [...armedSystemFields]) disarmPrivateField(key);
-          log("Gave up waiting for the remaining farm systems; global hooks removed.");
-        }
-        restoreDefinePropertyCapture();
-        restoreSystemRegistryCapture();
-      }, HOOK_RELEASE_TIMEOUT_MS);
-    }
-    function armPrivateSystemCapture() {
-      capturedSinceArm.clear();
-      installDefinePropertyCapture();
-      installSystemRegistryCapture();
-      scheduleHookRelease();
-      for (const key of ["lastHoverGridX", "tileViews", "registeredClaimants"]) {
-        if (armedSystemFields.has(key)) continue;
-        armedSystemFields.add(key);
-        originalDefineProperty.call(objectCtor, objectProto, key, {
-          configurable: true,
-          get() {
-            return void 0;
-          },
-          set(value) {
-            originalDefineProperty.call(objectCtor, this, key, {
-              configurable: true,
-              enumerable: true,
-              writable: true,
-              value
-            });
-            capturePrivateSystem(this, key, value);
-          }
-        });
-      }
-    }
-    armPrivateSystemCapture();
-    pageWindow.__gardenCompanionFarmSystems = live;
-    function installSystemRegistryCapture() {
-      const mapProto = pageWindow.Map?.prototype;
-      const originalSet = mapProto?.set;
-      if (typeof originalSet !== "function" || originalSet[WRAPPED_FLAG]) return;
-      originalMapSet = originalSet;
-      function watchedMapSet(key, value) {
-        const result = originalSet.call(this, key, value);
-        const system = value?.system;
-        if (system?.name === key) captureNamedSystem(system);
-        return result;
-      }
-      watchedMapSet[WRAPPED_FLAG] = true;
-      mapProto.set = watchedMapSet;
-      log("Engine system registry capture installed.");
-    }
-    installSystemRegistryCapture();
-    onRoomSocketReopened(() => {
-      armPrivateSystemCapture();
-      log("Reconnect detected; private farm-system capture armed.");
-    });
-    function ensureToast() {
-      let toast2 = document.getElementById("mg-plant-drag-toast");
-      if (toast2) return toast2;
-      toast2 = document.createElement("div");
-      toast2.id = "mg-plant-drag-toast";
-      toast2.style.cssText = [
-        "position:fixed",
-        "top:18px",
-        "left:50%",
-        "transform:translateX(-50%) translateY(-12px)",
-        "z-index:2147483647",
-        "max-width:min(420px,calc(100vw - 32px))",
-        "padding:9px 13px",
-        "border:1px solid rgba(255,255,255,.2)",
-        "border-radius:6px",
-        "background:rgba(12,18,24,.94)",
-        "box-shadow:0 6px 24px rgba(0,0,0,.45)",
-        "color:#f4f7f8",
-        "font:600 12px/1.35 system-ui,sans-serif",
-        "letter-spacing:0",
-        "text-align:center",
-        "opacity:0",
-        "pointer-events:none",
-        "transition:opacity .16s ease,transform .16s ease"
-      ].join(";");
-      document.documentElement.appendChild(toast2);
-      return toast2;
-    }
-    function showToast(message, tone2 = "normal", duration = 2200) {
-      if (!document.documentElement) return;
-      const toast2 = ensureToast();
-      toast2.textContent = message;
-      toast2.style.borderColor = tone2 === "error" ? "rgba(248,113,113,.65)" : tone2 === "success" ? "rgba(74,222,128,.55)" : "rgba(255,255,255,.2)";
-      toast2.style.color = tone2 === "error" ? "#fecaca" : tone2 === "success" ? "#bbf7d0" : "#f4f7f8";
-      toast2.style.opacity = "1";
-      toast2.style.transform = "translateX(-50%) translateY(0)";
-      clearTimeout(toastTimer2);
-      if (duration > 0) {
-        toastTimer2 = window.setTimeout(() => {
-          toast2.style.opacity = "0";
-          toast2.style.transform = "translateX(-50%) translateY(-12px)";
-        }, duration);
-      }
-    }
-    function hookAtom2(labels, onValue) {
-      const wanted = Array.isArray(labels) ? labels : [labels];
-      const debugLabel = wanted[0];
-      const map = atomMap();
-      if (!map || typeof map.values !== "function") return false;
-      for (const atom of map.values()) {
-        if (!wanted.includes(String(atom?.debugLabel ?? "")) || typeof atom.read !== "function") continue;
-        const flag = `${WRAPPED_FLAG}:${debugLabel}`;
-        if (atom[flag]) return true;
-        if (watchAtom(atom, onValue, debugLabel)) {
-          atom[flag] = true;
-          return true;
-        }
-        const originalRead = atom.read;
-        atom.read = function(get, ...args) {
-          const value = originalRead.call(this, get, ...args);
-          try {
-            onValue(value);
-          } catch (error) {
-            warn("Plant drag move could not read a game value.", error);
-          }
-          return value;
-        };
-        atom[flag] = true;
-        return true;
-      }
-      return false;
-    }
-    function refreshOwnUserSlot() {
-      if (!live.isInMyGarden || typeof live.currentGlobalTile !== "number") return;
-      const map = live.tileSystem?.map;
-      const userSlotIdx = (map?.globalTileIdxToDirtTile?.[live.currentGlobalTile] ?? map?.globalTileIdxToBoardwalk?.[live.currentGlobalTile])?.userSlotIdx;
-      if (userSlotIdx != null) live.ownUserSlotIdx = userSlotIdx;
-    }
-    function installAtomHooks2() {
-      const hooks = [
-        [["myPredictedInventoryItemsAtom"], (value) => {
-          if (Array.isArray(value)) {
-            live.inventoryItems = value;
-            live.inventoryReady = true;
-          }
-        }],
-        ["myCurrentGlobalTileIndexAtom", (value) => {
-          live.currentGlobalTile = value;
-          refreshOwnUserSlot();
-        }],
-        ["isInMyGardenAtom", (value) => {
-          live.isInMyGarden = value === true;
-          refreshOwnUserSlot();
-        }],
-        ["hudSuppressedByOverlayAtom", (value) => {
-          live.hudSuppressed = value === true;
-          if (live.hudSuppressed) {
-            live.blockDragUntil = Math.max(live.blockDragUntil, performance.now() + NATIVE_INPUT_GRACE_MS);
-          }
-        }],
-        ["actionHoldVisualStateAtom", (value) => {
-          live.nativeActionHolding = value?.kind === "holding";
-          if (live.nativeActionHolding) {
-            live.blockDragUntil = Math.max(live.blockDragUntil, performance.now() + NATIVE_INPUT_GRACE_MS);
-          }
-          if (!live.nativeActionHolding || !press) return;
-          const nativePress = press;
-          nativePress.cancelled = true;
-          restoreSourcePlant(nativePress);
-          moveBusy = false;
-          if (nativePress.activated) {
-            showToast("Plant move cancelled for the game action.", "normal", 2200);
-          }
-          clearPress(nativePress);
-          log("Native hold action claimed the pointer; plant drag cancelled.");
-        }]
-      ];
-      let installed = 0;
-      for (const [label, handler] of hooks) {
-        if (hookAtom2(label, handler)) installed++;
-      }
-      return installed === hooks.length;
-    }
-    retryUntil(() => {
-      if (!installAtomHooks2()) return false;
-      log("Native inventory state connected.");
-      return true;
-    }, "plant drag move");
-    function isGameCanvas(target) {
-      return target?.tagName === "CANVAS" && !target.closest?.("[data-gc-ui]");
-    }
-    function clientToGameGlobal(clientX, clientY, canvas) {
-      const renderer = live.worldTapRouter?.renderer ?? live.tapToMove?.renderer;
-      if (!renderer) return null;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-      return {
-        x: (clientX - rect.left) * renderer.screen.width / rect.width,
-        y: (clientY - rect.top) * renderer.screen.height / rect.height
-      };
-    }
-    function isPointerOverGameUi(event) {
-      const router = live.worldTapRouter;
-      const global = event.target instanceof HTMLCanvasElement ? clientToGameGlobal(event.clientX, event.clientY, event.target) : null;
-      if (!router?.isWorldPointerSuppressed || !global) return false;
-      try {
-        return router.isWorldPointerSuppressed(global, event.pointerType) === true;
-      } catch (error) {
-        log("Native canvas UI hit test failed.", error);
-        return false;
-      }
-    }
-    function pointToFarmTile(clientX, clientY, canvas) {
-      const tapToMove = live.tapToMove;
-      const tileSystem = live.tileSystem;
-      if (!tapToMove?.renderer || !tileSystem?.worldContainer || !tileSystem?.map) return null;
-      const global = clientToGameGlobal(clientX, clientY, canvas);
-      if (!global) return null;
-      const world = tileSystem.worldContainer.toLocal(global);
-      const x = Math.floor(world.x / TILE_SIZE2);
-      const y = Math.floor(world.y / TILE_SIZE2);
-      const map = tileSystem.map;
-      if (x < 0 || y < 0 || x >= map.cols || y >= map.rows) return null;
-      const globalIndex = x + y * map.cols;
-      const dirt = map.globalTileIdxToDirtTile?.[globalIndex];
-      if (!dirt) return null;
-      const tile = { x, y, globalIndex, userSlotIdx: dirt.userSlotIdx, localTileIndex: dirt.dirtTileIdx, object: null };
-      tile.object = tileObjectAt(tile);
-      return tile;
-    }
-    function ensureFallbackHighlight() {
-      if (live.fallbackHighlight) return live.fallbackHighlight;
-      const nativeMarker = live.tapToMove?.hoverMarker;
-      const worldContainer = live.tileSystem?.worldContainer;
-      if (!nativeMarker?.constructor || !worldContainer) return null;
-      try {
-        const marker = new nativeMarker.constructor();
-        marker.eventMode = "none";
-        marker.visible = false;
-        marker.zIndex = 1e6;
-        marker.roundRect(-128, -128, 256, 256, 16).fill({ color: 2278750, alpha: 0.28 }).stroke({ color: 339478, width: 16, alpha: 0.55 });
-        marker.roundRect(-128, -128, 256, 256, 16).stroke({ color: 8843180, width: 8, alpha: 0.9 });
-        worldContainer.addChild(marker);
-        live.fallbackHighlight = marker;
-        return marker;
-      } catch (error) {
-        log("Could not create fallback tile highlight.", error);
-        return null;
-      }
-    }
-    function updateFallbackHighlight(activePress, clientX, clientY) {
-      if (live.tapToMove?.isTapToMoveEnabled !== false) return;
-      const marker = ensureFallbackHighlight();
-      if (!marker) return;
-      const tile = pointToFarmTile(clientX, clientY, activePress.target);
-      const isValid = tile && tile.userSlotIdx === ownSlot2() && tile.localTileIndex !== activePress.source?.localTileIndex && (!tile.object || tile.object.objectType === "plant");
-      marker.visible = Boolean(isValid);
-      if (isValid) marker.position.set(tile.x * TILE_SIZE2 + TILE_SIZE2 / 2, tile.y * TILE_SIZE2 + TILE_SIZE2 / 2);
-    }
-    function clearFallbackHighlight() {
-      if (live.fallbackHighlight) live.fallbackHighlight.visible = false;
-    }
-    function fadeSourcePlant(activePress) {
-      const tileView = live.tileSystem?.tileViews?.get(activePress.source.globalIndex);
-      const displayObject = tileView?.displayObject;
-      if (!displayObject) return;
-      activePress.fadedDisplayObject = displayObject;
-      activePress.sourceAlpha = displayObject.alpha;
-      const startedAt2 = performance.now();
-      const fromAlpha = displayObject.alpha;
-      const toAlpha = Math.min(fromAlpha, 0.28);
-      const animate = (now) => {
-        if (activePress.fadedDisplayObject !== displayObject || displayObject.destroyed) return;
-        const progress = Math.min(1, (now - startedAt2) / 180);
-        displayObject.alpha = fromAlpha + (toAlpha - fromAlpha) * progress;
-        if (progress < 1) activePress.fadeFrame = pageWindow.requestAnimationFrame(animate);
-      };
-      activePress.fadeFrame = pageWindow.requestAnimationFrame(animate);
-    }
-    function restoreSourcePlant(activePress) {
-      if (activePress.fadeFrame) pageWindow.cancelAnimationFrame(activePress.fadeFrame);
-      const displayObject = activePress.fadedDisplayObject;
-      if (displayObject && !displayObject.destroyed && activePress.sourceAlpha != null) {
-        displayObject.alpha = activePress.sourceAlpha;
-      }
-      activePress.fadedDisplayObject = null;
-      activePress.sourceAlpha = null;
-      activePress.fadeFrame = 0;
-    }
-    function planterPotCount() {
-      return inventoryItems2().reduce((sum, item) => item?.itemType === "Tool" && item?.toolId === "PlanterPot" ? sum + Math.max(0, item?.quantity ?? 1) : sum, 0);
-    }
-    function hasPlanterPot(amount = 1) {
-      return planterPotCount() >= amount;
-    }
-    function canGetPlanterPot(amount = 1) {
-      return planterPotCount() + shackToolCount("PlanterPot") >= amount;
-    }
-    function inventoryItems2() {
-      const items = state.slot?.data?.inventory?.items;
-      return Array.isArray(items) && items.length ? items : live.inventoryItems;
-    }
-    function isSamePlant(candidate, source) {
-      if (candidate?.species !== source?.species) return false;
-      if (source?.plantedAt != null && candidate?.plantedAt !== source.plantedAt) return false;
-      if (source?.maturedAt != null && candidate?.maturedAt !== source.maturedAt) return false;
-      return true;
-    }
-    function findPottedPlant(plantItemId) {
-      return inventoryItems2().find((item) => item?.itemType === "Plant" && item?.id === plantItemId);
-    }
-    function sendPotPlant(slot, plantItemId) {
-      const requestId = trySendQuinoaCommand({ type: "PotPlant", slot, plantItemId }, { own: true });
-      if (!requestId) throw new Error(`The plant was not picked up: ${NOT_SENT_REASON}`);
-      log(`Sent PotPlant for farm slot ${slot}.`, { requestId });
-    }
-    function sendPlantGardenPlant(slot, itemId2) {
-      const requestId = trySendQuinoaCommand({ type: "PlantGardenPlant", slot, itemId: itemId2 });
-      if (requestId) log(`Sent PlantGardenPlant for farm slot ${slot}.`, { itemId: itemId2, requestId });
-      return requestId !== null;
-    }
-    function prepareHeldPlant(activePress) {
-      const source = pointToFarmTile(activePress.startX, activePress.startY, activePress.target);
-      if (!source || source.object?.objectType !== "plant") {
-        throw new Error("That is not a Plant!");
-      }
-      if (ownSlot2() == null) {
-        throw new Error("Stand on a tile in your own garden first so ownership can be verified");
-      }
-      if (source.userSlotIdx !== ownSlot2()) {
-        throw new Error("That plant is not in your garden");
-      }
-      if (!canGetPlanterPot()) throw new Error("No Planter Pot is available in your inventory");
-      activePress.source = source;
-      activePress.phase = "dragging";
-      fadeSourcePlant(activePress);
-      showToast("Drag to a highlighted tile and release - drop on a plant to swap them.", "success", 0);
-    }
-    function getValidDestination(activePress) {
-      const destination = pointToFarmTile(
-        activePress.releaseX,
-        activePress.releaseY,
-        activePress.target
-      );
-      if (!destination) throw new Error("Release over one of your farm tiles");
-      if (destination.userSlotIdx !== ownSlot2()) {
-        throw new Error("That tile is not in your garden");
-      }
-      if (destination.localTileIndex === activePress.source.localTileIndex) {
-        throw new Error("That is where the plant already is");
-      }
-      if (destination.object && destination.object.objectType !== "plant") {
-        throw new Error("The destination tile holds something that is not a plant, so there is nothing to swap");
-      }
-      return destination;
-    }
-    async function potPlant(tile) {
-      const plantItemId = pageWindow.crypto.randomUUID();
-      showToast(`Picking up ${tile.object?.species ?? "plant"}...`, "normal", 0);
-      sendPotPlant(tile.localTileIndex, plantItemId);
-      const plantItem = await waitFor(() => findPottedPlant(plantItemId), POT_TIMEOUT_MS);
-      if (!plantItem) throw new Error("The server did not return the potted plant");
-      return plantItem;
-    }
-    async function commitHeldMove(activePress) {
-      const destination = getValidDestination(activePress);
-      activePress.destination = destination;
-      try {
-        await relocatePlant(activePress.source, destination, activePress);
-      } finally {
-        moveBusy = false;
-      }
-    }
-    async function relocatePlant(source, destination, activePress) {
-      const swap = Boolean(destination.object);
-      activePress.phase = "potting";
-      const potsNeeded = swap ? 2 : 1;
-      const slotsNeeded = swap ? 2 : 1;
-      const releasePot = holdTool("PlanterPot");
-      let sourcePlant;
-      let destPlant = null;
-      try {
-        if (!hasPlanterPot(potsNeeded) && !await ensureToolReady("PlanterPot", potsNeeded, slotsNeeded)) {
-          throw new Error(swap ? "A swap needs two Planter Pots - add another to your inventory or Tool Shack." : "No Planter Pot could be taken from the Tool Shack. Make room in your inventory.");
-        }
-        if (freeInventorySlots() < slotsNeeded) {
-          throw new Error(swap ? "A swap needs two free inventory slots for the plants it lifts." : "Your inventory is full, so the plant has nowhere to go");
-        }
-        sourcePlant = await potPlant(source);
-        restoreSourcePlant(activePress);
-        if (swap) {
-          try {
-            destPlant = await potPlant(destination);
-          } catch {
-            throw new Error(`The swap stopped: ${source.object?.species ?? "your plant"} is safe in your inventory, but the other plant could not be picked up`);
-          }
-        }
-        activePress.plantItem = sourcePlant;
-        activePress.phase = "ready";
-      } finally {
-        releasePot();
-      }
-      const moved2 = await placePlant(source.object, destination, sourcePlant.id, activePress);
-      if (swap && destPlant) {
-        return await placePlant(destination.object, source, destPlant.id, activePress) && moved2;
-      }
-      return moved2;
-    }
-    async function placePlant(plantObject, destination, plantId, activePress, doneMessage = "Plant moved.") {
-      if (activePress.cancelled) return false;
-      const currentObject = tileObjectAt(destination);
-      if (currentObject) {
-        activePress.cancelled = true;
-        showToast("Move stopped: a tile became occupied. Your plants are safe in your inventory.", "error", 5e3);
-        return false;
-      }
-      activePress.phase = "placing";
-      showToast("Placing plant...", "normal", 0);
-      if (!sendPlantGardenPlant(destination.localTileIndex, plantId)) {
-        showToast(`The plant was not placed: ${NOT_SENT_REASON}. It is safe in your inventory.`, "error", 5e3);
-        return false;
-      }
-      const placed = await waitFor(() => {
-        const object = tileObjectAt(destination);
-        const itemStillHeld = inventoryItems2().some((item) => item?.id === plantId);
-        return !itemStillHeld && object?.objectType === "plant" && isSamePlant(object, plantObject ?? void 0);
-      }, PLACE_TIMEOUT_MS2, 150);
-      if (placed) {
-        showToast(doneMessage, "success");
-        log(`Placed ${plantObject?.species ?? "plant"} on slot ${destination.localTileIndex}.`);
-      } else {
-        showToast("Placement was not confirmed. Check your inventory before retrying.", "error", 5e3);
-      }
-      return placed;
-    }
-    function tileObjectAt(tile) {
-      const tileObjects = state.slot?.data?.garden?.tileObjects;
-      if (tileObjects && tile.userSlotIdx === ownSlot2()) return tileObjects[String(tile.localTileIndex)] ?? null;
-      return live.tileSystem?.getTileDataAt({ x: tile.x, y: tile.y }) ?? null;
-    }
-    function ownSlot2() {
-      return resolveOwnSlot(state.userSlotIndex, live.ownUserSlotIdx, state.slotIndex);
-    }
-    function ownDirtTile(localIndex) {
-      const tileSystem = live.tileSystem;
-      const map = tileSystem?.map;
-      const slot = ownSlot2();
-      if (!map || slot == null) return null;
-      const globalIndex = map.userSlotIdxAndDirtTileIdxToGlobalTileIdx?.[slot]?.[localIndex];
-      if (typeof globalIndex !== "number") return null;
-      const x = globalIndex % map.cols;
-      const y = Math.floor(globalIndex / map.cols);
-      const tile = { x, y, globalIndex, userSlotIdx: slot, localTileIndex: localIndex, object: null };
-      tile.object = tileObjectAt(tile);
-      return tile;
-    }
-    async function exclusive(run3) {
-      if (moveBusy) throw new Error("Finish the current plant move first");
-      moveBusy = true;
-      try {
-        return await run3();
-      } finally {
-        moveBusy = false;
-      }
-    }
-    function requireTile(localIndex) {
-      const tile = ownDirtTile(localIndex);
-      if (!tile) throw new Error("The farm has not finished loading");
-      return tile;
-    }
-    farmPlantActions = {
-      busy: () => moveBusy,
-      move: (fromLocal, toLocal) => exclusive(async () => {
-        const source = requireTile(fromLocal);
-        const destination = requireTile(toLocal);
-        if (source.object?.objectType !== "plant") throw new Error("That tile has no plant on it");
-        if (destination.object && destination.object.objectType !== "plant") {
-          throw new Error("The destination tile holds something that is not a plant, so there is nothing to swap");
-        }
-        return Boolean(await relocatePlant(source, destination, { cancelled: false }));
-      }),
-      pot: (localIndex) => exclusive(async () => {
-        const tile = requireTile(localIndex);
-        if (tile.object?.objectType !== "plant") throw new Error("That tile has no plant on it");
-        const releasePot = holdTool("PlanterPot");
-        try {
-          if (!hasPlanterPot() && !await ensureToolReady("PlanterPot", 1, 1)) {
-            throw new Error("No Planter Pot is available in your inventory or Tool Shack");
-          }
-          if (freeInventorySlots() < 1) throw new Error("Your inventory is full, so the plant has nowhere to go");
-          await potPlant(tile);
-          showToast("Plant potted.", "success");
-        } finally {
-          releasePot();
-        }
-      }),
-      replant: (localIndex, plantItemId) => exclusive(async () => {
-        const tile = requireTile(localIndex);
-        const item = findPottedPlant(plantItemId);
-        if (!item) throw new Error("That potted plant is no longer in your inventory");
-        if (tile.object) throw new Error("That tile is not empty");
-        return Boolean(await placePlant(item, tile, plantItemId, { cancelled: false }, "Plant placed."));
-      })
-    };
-    function activatePress(activePress) {
-      if (press !== activePress || activePress.cancelled || activePress.released) return;
-      if (!isEnabled2()) {
-        activePress.cancelled = true;
-        clearPress(activePress);
-        return;
-      }
-      if (live.inventoryReady && !canGetPlanterPot()) {
-        activePress.cancelled = true;
-        showToast("A Planter Pot is required to move plants.", "error", 4500);
-        log("Move unavailable: no Planter Pot in inventory.");
-        clearPress(activePress);
-        return;
-      }
-      activePress.activated = true;
-      document.documentElement.style.cursor = "grabbing";
-      if (!live.tapToMove || !live.tileSystem) {
-        activePress.cancelled = true;
-        clearPress(activePress);
-        showToast("Move unavailable: waiting for the farm to finish loading.", "error", 4e3);
-        return;
-      }
-      moveBusy = true;
-      try {
-        prepareHeldPlant(activePress);
-      } catch (error) {
-        activePress.cancelled = true;
-        moveBusy = false;
-        restoreSourcePlant(activePress);
-        clearFallbackHighlight();
-        clearPress(activePress);
-        log("Move cancelled.", error);
-        showToast(`Move cancelled: ${error.message}.`, "error", 4500);
-      }
-    }
-    function clearPress(activePress) {
-      clearTimeout(activePress.holdTimer);
-      if (press === activePress) press = null;
-      clearFallbackHighlight();
-      document.documentElement.style.cursor = "";
-    }
-    document.addEventListener("pointerdown", (event) => {
-      if (!isEnabled2() || press || event.button !== 0 || !event.isPrimary || !isGameCanvas(event.target)) return;
-      if (isPointerOverGameUi(event)) {
-        log("Ignored plant drag input over a native canvas control.");
-        return;
-      }
-      if (live.nativeActionHolding) return;
-      if (live.hudSuppressed) {
-        log("Ignored plant drag input while a game overlay is open.");
-        return;
-      }
-      if (performance.now() < live.blockDragUntil) {
-        log("Ignored plant drag input during the native-action grace period.");
-        return;
-      }
-      if (moveBusy) {
-        showToast("Finish the current plant move before starting another.", "error", 3500);
-        return;
-      }
-      const activePress = {
-        target: event.target,
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        releaseX: event.clientX,
-        releaseY: event.clientY,
-        activated: false,
-        released: false,
-        cancelled: false,
-        phase: "holding",
-        holdTimer: 0
-      };
-      activePress.holdTimer = window.setTimeout(() => activatePress(activePress), HOLD_MS3);
-      press = activePress;
-    }, true);
-    document.addEventListener("pointermove", (event) => {
-      const activePress = press;
-      if (!activePress || event.pointerId !== activePress.pointerId) return;
-      if (activePress.cancelled) return;
-      if (!isEnabled2()) {
-        activePress.cancelled = true;
-        restoreSourcePlant(activePress);
-        moveBusy = false;
-        clearPress(activePress);
-        return;
-      }
-      if (live.hudSuppressed) {
-        activePress.cancelled = true;
-        restoreSourcePlant(activePress);
-        moveBusy = false;
-        if (activePress.activated) showToast("Plant move cancelled because a menu opened.", "error", 3e3);
-        clearPress(activePress);
-        return;
-      }
-      if (!activePress.activated) {
-        const distance = Math.hypot(event.clientX - activePress.startX, event.clientY - activePress.startY);
-        if (distance > HOLD_MOVE_TOLERANCE_PX) {
-          activePress.cancelled = true;
-          clearPress(activePress);
-        }
-      } else {
-        updateFallbackHighlight(activePress, event.clientX, event.clientY);
-      }
-    }, true);
-    document.addEventListener("pointerup", (event) => {
-      const activePress = press;
-      if (!activePress || event.pointerId !== activePress.pointerId) return;
-      if (!isEnabled2()) {
-        activePress.cancelled = true;
-        restoreSourcePlant(activePress);
-        moveBusy = false;
-        clearPress(activePress);
-        return;
-      }
-      if (live.hudSuppressed) {
-        activePress.cancelled = true;
-        restoreSourcePlant(activePress);
-        moveBusy = false;
-        if (activePress.activated) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          showToast("Plant move cancelled because a menu opened.", "error", 3e3);
-        }
-        clearPress(activePress);
-        return;
-      }
-      activePress.releaseX = event.clientX;
-      activePress.releaseY = event.clientY;
-      activePress.released = true;
-      if (!activePress.activated) {
-        clearPress(activePress);
-        return;
-      }
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (activePress.phase === "dragging") {
-        commitHeldMove(activePress).catch((error) => {
-          activePress.cancelled = true;
-          moveBusy = false;
-          restoreSourcePlant(activePress);
-          log("Move failed.", error);
-          showToast(`Move stopped: ${error.message}.`, "error", 4500);
-        });
-      }
-      clearPress(activePress);
-    }, true);
-    document.addEventListener("pointercancel", (event) => {
-      const activePress = press;
-      if (!activePress || event.pointerId !== activePress.pointerId) return;
-      activePress.cancelled = true;
-      restoreSourcePlant(activePress);
-      if (activePress.activated) {
-        moveBusy = false;
-        showToast("Plant move cancelled.", "error", 3e3);
-      }
-      clearPress(activePress);
-    }, true);
-    document.addEventListener("contextmenu", (event) => {
-      if (!press?.activated) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, true);
-    log(`Loaded. Hold a plant for ${HOLD_MS3 / 1e3} second before dragging.`);
   }
 
   // src/features/planter-pot-selection.ts
@@ -22364,14 +22473,9 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
     const element = root();
     return Boolean(element && !element.hidden);
   }
-  function ownSlot() {
-    const captured = page.__gardenCompanionFarmSystems?.ownUserSlotIdx;
-    if (typeof captured === "number") return captured;
-    return state.userSlotIndex ?? state.slotIndex ?? null;
-  }
   function farmCells() {
     const map = page.__gardenCompanionFarmSystems?.tileSystem?.map;
-    const slot = ownSlot();
+    const slot = ownGardenSlot();
     if (!map?.cols || slot === null) return null;
     const garden = state.slot?.data?.garden;
     const cells = [];
@@ -22397,9 +22501,12 @@ ${layoutNames.length ? `<div class="gc-planner-row"><select data-plan-load><opti
     celCalcTimer = window.setTimeout(() => {
       celCalcTimer = 0;
       requestAnimationFrame(() => {
-        rebuildCelestialPlan(force);
-        celCalculating = false;
-        render4();
+        try {
+          rebuildCelestialPlan(force);
+        } finally {
+          celCalculating = false;
+          render4();
+        }
       });
     }, 0);
   }
@@ -23562,16 +23669,11 @@ Click to place on empty tiles, or drag onto one"`,
   var lastSignature2 = "";
   var holdStartedAt = 0;
   var holdFrame2 = 0;
-  function heldPlantItem() {
-    const id = state.selectedItemId;
-    if (!id) return null;
+  function plantItem(id) {
     const items = state.slot?.data?.inventory?.items;
     if (!Array.isArray(items)) return null;
     const item = items.find((entry) => entry?.id === id && entry?.itemType === "Plant");
-    return item && Array.isArray(item.slots) ? { id, slots: item.slots } : null;
-  }
-  function heldSlots() {
-    return heldPlantItem()?.slots ?? [];
+    return item && Array.isArray(item.slots) ? { species: item.species || "", slots: item.slots } : null;
   }
   function favouritedItemIds() {
     const ids = state.slot?.data?.inventory?.favoritedItemIds;
@@ -23594,20 +23696,21 @@ Click to place on empty tiles, or drag onto one"`,
     const base = Number(crop?.baseSellPrice) || 0;
     return Math.round(base * slotScale(crop, slot) * catalogMutationMultiplier(mutations));
   }
-  function eligibleFrom(slots) {
+  function eligibleFrom({ species: plantSpecies, slots }) {
     const now = serverNow();
     const rows = [];
     for (const slot of slots) {
       if (!slot || slot.preserved === true || slot.slotId == null) continue;
       if (Number(slot.endTime || 0) > now) continue;
-      const species = slot.species || "";
+      const species = slot.species || plantSpecies;
       if (!species) continue;
       rows.push({ slotId: slot.slotId, species, cost: preserveCost(species, slot, slot.mutations || []) });
     }
     return rows;
   }
   function eligibleSlots() {
-    return eligibleFrom(heldSlots());
+    const held = state.selectedItemId ? plantItem(state.selectedItemId) : null;
+    return held ? eligibleFrom(held) : [];
   }
   function coins() {
     return Number(state.slot?.data?.coinsCount) || 0;
@@ -23882,7 +23985,7 @@ Click to place on empty tiles, or drag onto one"`,
       const row = rows[index++];
       batchDone = index;
       const liveItem = allPlantItems().find((item) => item.id === row.itemId);
-      const stillReady = liveItem && eligibleFrom(liveItem.slots).some((slot) => String(slot.slotId) === String(row.slotId));
+      const stillReady = liveItem && eligibleFrom(liveItem).some((slot) => String(slot.slotId) === String(row.slotId));
       if (stillReady) {
         try {
           if (trySendQuinoaCommand({ type: "Preserve", itemId: row.itemId, growSlotIdx: row.slotId })) {
@@ -23996,6 +24099,8 @@ Click to place on empty tiles, or drag onto one"`,
       managerStartHold();
     });
     for (const type of ["pointerup", "pointercancel", "pointerleave"]) runButton.addEventListener(type, managerCancelHold);
+    holdByKey(runButton, managerStartHold, managerCancelHold);
+    clickRowsByKey(backdrop);
     backdrop.querySelector("[data-pm-search]")?.addEventListener("input", (event) => {
       managerSearch = event.target.value.toLowerCase();
       refreshManagerModal();
@@ -24027,6 +24132,7 @@ Click to place on empty tiles, or drag onto one"`,
       startHold2();
     });
     for (const type of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(type, cancelHold2);
+    holdByKey(button, startHold2, cancelHold2);
     root2.querySelector("[data-preserve-manage]").addEventListener("click", (event) => {
       event.preventDefault();
       openManager();
@@ -24102,8 +24208,8 @@ Click to place on empty tiles, or drag onto one"`,
         return;
       }
       const row = rows[index++];
-      const live = eligibleSlots().find((candidate) => String(candidate.slotId) === String(row.slotId));
-      if (live && state.selectedItemId === itemId2) {
+      const plant = plantItem(itemId2);
+      if (plant && eligibleFrom(plant).some((slot) => String(slot.slotId) === String(row.slotId))) {
         try {
           if (trySendQuinoaCommand({ type: "Preserve", itemId: itemId2, growSlotIdx: row.slotId })) sent++;
           else unsent++;

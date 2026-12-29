@@ -154,7 +154,7 @@ export const ITEM_KEYS = ['species', 'eggId', 'toolId', 'decorId'] as const;
 
 export const GRANTER_CHANCES: Record<string, number> = {
   RainbowGranter: .72, GoldGranter: .72, AmberlitGranter: 2, DawnlitGranter: 4, FrostGranter: 6,
-  ThunderstruckGranter: 5, SnowGranter: 8, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostII: .4,
+  ThunderstruckGranter: 5, SnowGranter: 8, RainDance: 10, ProduceScaleBoost: .3, ProduceScaleBoostII: .4, ProduceScaleBoostIII: .5,
 };
 
 export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect: (strength: number) => string }> = {
@@ -173,6 +173,7 @@ export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect:
   ProduceEater: { chance: 60, tick: true, effect: strength => `Sell bonus: ${(150 * strength / 100).toFixed(0)}% price` },
   DoubleHarvest: { chance: 5, tick: false, effect: () => 'Effect: double harvest' },
   DoubleHatch: { chance: 3, tick: false, effect: () => 'Effect: extra pet' },
+  DoubleHatchII: { chance: 5, tick: false, effect: () => 'Effect: extra pet' },
   ProduceRefund: { chance: 20, tick: false, effect: () => 'Effect: crop refund' },
   SellBoostI: { chance: 10, tick: false, effect: strength => `Sell bonus: +${(20 * strength / 100).toFixed(0)}% coins` },
   SellBoostII: { chance: 12, tick: false, effect: strength => `Sell bonus: +${(30 * strength / 100).toFixed(0)}% coins` },
@@ -194,6 +195,8 @@ export const PROC_RULES: Record<string, { chance: number; tick: boolean; effect:
   HungerRestoreII: { chance: 14, tick: true, effect: strength => `Restores ${(35 * strength / 100).toFixed(1)}% hunger` },
   HungerRestoreIII: { chance: 16, tick: true, effect: strength => `Restores ${(40 * strength / 100).toFixed(1)}% hunger` },
   SnowyHungerRestore: { chance: 60, tick: true, effect: strength => `Restores ${(50 * strength / 100).toFixed(1)}% hunger` },
+  Rebirth: { chance: 20, tick: true, effect: () => 'Refills the hunger of a starving pet' },
+  Copycat: { chance: 1, tick: true, effect: () => 'Copies an ability of another active pet' },
 };
 
 // Minutes a full hunger bar lasts per species. Not present in the game bundle, so these come from

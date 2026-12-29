@@ -15,14 +15,21 @@ actions. It does not perform unattended gameplay.
 - Joinable public room browser for rooms with four or five players, showing each players Discord profile picture
 - Calculators tab with dust, crop value, granter, and food estimates driven by your own pets, eggs, and garden data
 - Bad Luck tab with Pets, Plants, and Capsules views showing how close every egg, crop, and capsule is to its guaranteed outcome, read from the game, plus your hatch tally per egg against the listed odds
-- Searchable shop alarms grouped into Seeds, Dawn, Thunder, Snow, Eggs, Tools, and Decor tabs
+- Searchable shop alarms grouped into Seeds, Spooky, Amber, Dawn, Thunder, Snow, Rain, Eggs, Tools, and Decor tabs
 - Shop alarm item icons, explicit Buy all and Stop buttons, persistent siren audio, and queued alerts when several items trigger together, firing whenever a shop restocks rather than only when an item reappears
+- Weather alarms for each weather and for night, with the time left counted down
 - Crop values and pet-adjusted crop or egg growth estimates (Turtle-Timer)
 - Pet food buttons docked beside the games own pet panel, one per active pet, with per-species preferred foods, held produce counts on each food icon, one-click feeding, and automatic hiding while a pet card is open
 - Crop Protection tab that blocks harvests on protected crops, chosen by mutation, maximum size, or species, with a padlock shown on the game's own crop card
+- Produce locks docked above the open inventory: right-click a species to lock or unlock every crop of it
 - Preserve All button at the preservation station that preserves every ready slot on the held plant, showing the total coin cost before you commit
 - Crop Cleanser helper for finding mature crops by mutation and cleansing individual slots
-- Optional auto-store moving seeds into the Seed Silo and decor into the Decor Shed, only where the storage already holds a matching stack; anything pinned in the Tool Pouch stays in your bag
+- Optional auto-store moving seeds into the Seed Silo, decor into the Decor Shed, and tools into the Tool Shack, only where the storage already holds a matching stack; anything pinned in the Tool Pouch stays in your bag
+- Journal logger listing the crops and pets you could log and have not yet, each logged with a click and no Camera
+- Lighting tab for your own screen: lock the weather or time of day, and adjust night strength, glow, and colours
+- Pumpkin carving import from a picture
+- Fishing and Garden Defence minigames drawn over your own garden
+- Optional throw animation when pets are swapped
 - Layout planner for arranging plants and decor on your own tiles, with mutations, crop sizes, and saved layouts
 - Celestial layout guide for arranging Moonbinder, Dawnbinder, Dawnbreaker, and Starweaver plants on either farm side, with game-rendered plant overlays, Amberbound, Dawnbound, or combined coverage, and live red or green placement feedback
 - Farm Manager window with a top-down map of your garden for moving plants by drag and drop, potting them into your inventory, and planting potted plants or seeds from your inventory or Seed Silo
@@ -97,7 +104,19 @@ the complete source tree is checked by TypeScript before release builds.
 ## Safety model
 
 Commands that change game state are only sent from a visible button, a configured
-keybind, the drag gesture, or the instant-harvest keypress.
+keybind, the drag gesture, or the instant-harvest keypress. Two options, both off
+by default, send commands of their own: auto-store moves matching items from your
+inventory into storage, and the Planter Pot keeper selects the pot again after you
+pick up a plant with it.
 
 Garden Companion does not automatically purchase shop items. A shop alarm only
 sends purchase requests after the user presses its Buy all button.
+
+## Network use
+
+Once a day the script sends your player id and the script version to
+`stats.liammg.workers.dev`, so the number of people using it can be counted.
+Nothing else is included. The sprite libraries are fetched from
+`unpkg.com` at fixed versions. The Rooms tab reads its room list from the public
+AriesMod API at `ariesmod-api.ariedam.fr`, and the update indicator reads the
+published userscript to compare versions.

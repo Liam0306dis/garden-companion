@@ -2,8 +2,8 @@ import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { config } from '../src/config.js';
-import { overviewShortcut } from '../src/key-combo.js';
-import { beginKeybindCapture, claimKeybind, initKeybinds } from '../src/keybinds.js';
+import { comboLabel, overviewShortcut } from '../src/key-combo.js';
+import { beginKeybindCapture, claimKeybind, initKeybinds, isTyping } from '../src/keybinds.js';
 import { page } from '../src/page.js';
 import { setPanelActions } from '../src/panel-actions.js';
 
@@ -59,4 +59,18 @@ test('a bound key toggles the panel, but not while typing in a field', () => {
   press({ key: 'g', altKey: true });
   assert.equal(toggles, 1);
   field.remove();
+});
+
+test('a toggle or slider in focus is not typing, a text field or list is', () => {
+  document.body.innerHTML = '<input type="checkbox"><input type="range"><input type="text"><select></select><textarea></textarea>';
+  const typing = [...document.body.children].map(field => { (field as HTMLElement).focus(); return isTyping(); });
+  assert.deepEqual(typing, [false, false, true, true, true]);
+  document.body.innerHTML = '';
+});
+
+test('a Space keybind is named rather than shown blank', () => {
+  assert.equal(comboLabel(' '), 'Space');
+  assert.equal(comboLabel('Ctrl+ '), 'Ctrl+Space');
+  assert.equal(comboLabel('Ctrl+K'), 'Ctrl+K');
+  assert.equal(comboLabel(undefined), '');
 });

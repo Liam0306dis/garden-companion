@@ -1,4 +1,4 @@
-import { mutationName, PROC_RULES } from './constants.js';
+import { mutationName, plantName, PROC_RULES } from './constants.js';
 import { formatDuration, humanize, NUMBER_LOCALE } from './utils.js';
 
 /**
@@ -33,6 +33,7 @@ export function abilityEffectText(ability: string, strength: number, trigger: st
   // how often it procs, not how much each one gives, so this is not scaled.
   if (values.sizeIncrease != null) return `Crop size increase: +${percent(Number(values.sizeIncrease || 0))} per proc`;
   if (values.cropSellPriceIncreasePercentage != null) return `Sell bonus: +${percent(scaled('cropSellPriceIncreasePercentage'))}% coins`;
+  if (values.petDustIncreasePercentage != null) return `Magic Dust bonus: +${percent(scaled('petDustIncreasePercentage'))}% per proc`;
   if (values.plantGrowthReductionMinutes != null) return `Growth reduction: ${scaled('plantGrowthReductionMinutes').toFixed(1)}m per proc`;
   if (values.eggGrowthTimeReductionMinutes != null) return `Hatch reduction: ${scaled('eggGrowthTimeReductionMinutes').toFixed(1)}m per proc`;
   if (values.baseMaxCoinsFindable != null) return `Coins found: 1 - ${Math.round(scaled('baseMaxCoinsFindable')).toLocaleString(NUMBER_LOCALE)} per proc`;
@@ -45,5 +46,6 @@ export function abilityEffectText(ability: string, strength: number, trigger: st
     const range = values.tileRadius != null ? ` | Range: ${values.tileRadius} tile${values.tileRadius === 1 ? '' : 's'}` : '';
     return `Cooldown: ${formatDuration(cooldown * 1000)}${range}`;
   }
+  if (ability === 'Thunderbloom') return `Grows extra ${plantName('ThunderCelestialShroomPlant')} crops during Thunderstorm`;
   return humanize(trigger || 'Effect details unavailable');
 }

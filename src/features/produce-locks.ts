@@ -1,11 +1,12 @@
 import { createTicker } from '../ticker.js';
 import { feature } from '../config.js';
 import { sendQuinoaCommandAwaitingResult } from '../game-connection.js';
+import { plantName } from '../constants.js';
 import { favouritedIds, heldProduce, produceSprite } from '../pets.js';
 import { pixiNodeVisible, pixiSurface } from '../pixi.js';
 import { quinoaEngine } from '../quinoa-engine.js';
 import { toast } from '../toast.js';
-import { escapeHtml, humanize } from '../utils.js';
+import { escapeHtml } from '../utils.js';
 
 /**
  * A row of produce sprites docked along the top edge of the game's inventory while it is open,
@@ -46,7 +47,7 @@ function speciesRows(): SpeciesRow[] {
     row.ids.push(item.id);
     if (isLocked(item.id, favourites)) row.locked++;
   }
-  return [...bySpecies.values()].sort((left, right) => humanize(left.species).localeCompare(humanize(right.species)));
+  return [...bySpecies.values()].sort((left, right) => plantName(left.species).localeCompare(plantName(right.species)));
 }
 
 /**
@@ -222,7 +223,7 @@ function render(panel: HTMLElement): void {
   signature = next;
   const list = panel.querySelector('.gc-produce-locks-list')!;
   list.innerHTML = rows.length ? rows.map(row => {
-    const name = humanize(row.species);
+    const name = plantName(row.species);
     const sprite = produceSprite(row.species);
     const lockState = row.locked === 0 ? 'none' : row.locked === row.ids.length ? 'all' : 'some';
     const title = `${name} - ${row.ids.length} held, ${row.locked} locked. Right-click to ${lockState === 'all' ? 'unlock' : 'lock'} all.`;

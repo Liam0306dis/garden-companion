@@ -3,9 +3,9 @@ import { feature } from '../config.js';
 import { ABILITY_DETAILS, PLANT_CATALOG } from '../constants.js';
 import { slotScale } from '../crop-size.js';
 import { protectionReason } from './crop-protection.js';
-import { catalogMutationMultiplier } from '../mutation-value.js';
+import { bonusedValue, catalogMutationMultiplier } from '../mutation-value.js';
 import { page } from '../page.js';
-import { abilityActiveInWeather, crystalStrengthBonus, petMetrics } from '../pets.js';
+import { abilityActiveInWeather, abilityStrength, crystalStrengthBonus } from '../pets.js';
 import { findPixiCard } from '../pixi.js';
 import { onQuinoaEngine, quinoaEngine } from '../quinoa-engine.js';
 import { friendBonusMultiplier, onStateChange, state } from '../state.js';
@@ -26,10 +26,10 @@ import { serverNow } from '../server-clock.js';
  * This used to repeat the formula with its own per-species constants - a turtle's 12000 and 2.5 are
  * just floor(3600 * hoursToMature / 30) and maxScale read out of the catalog by hand - which meant a
  * Strength Crystal's ten had to be remembered in three places, and the turtle timer was the one that
- * got missed. petMetrics carries the bonus, so nothing here has to know about crystals at all.
+ * got missed. abilityStrength carries that and the night bonus, so nothing here has to know about either.
  */
 function petStrength(pet: Pet): number {
-  return petMetrics(pet)?.strength ?? 87 + crystalStrengthBonus();
+  return abilityStrength(pet, 87 + crystalStrengthBonus());
 }
 
 /**
@@ -110,7 +110,7 @@ function estimateLines(): string[] {
   const lines = [];
   if (feature('cropValues')) {
     const base = Number(page.__gardenCompanionPlantPrice?.(crop.species) || 0);
-    if (base) lines.push(`${VALUE_PREFIX}${Math.round(base * slotScale(PLANT_CATALOG[crop.species ?? '']?.crop, crop) * catalogMutationMultiplier(crop.mutations || []) * friendBonusMultiplier()).toLocaleString(NUMBER_LOCALE)}`);
+    if (base) lines.push(`${VALUE_PREFIX}${bonusedValue(base * slotScale(PLANT_CATALOG[crop.species ?? '']?.crop, crop) * catalogMutationMultiplier(crop.mutations || []), friendBonusMultiplier()).toLocaleString(NUMBER_LOCALE)}`);
   }
   if (feature('turtleTimer')) {
     const end = Number(crop.endTime || 0), rate = growthRate(pets), now = serverNow();

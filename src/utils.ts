@@ -86,3 +86,28 @@ export function waitFor<T>(condition: () => T, timeoutMs: number, intervalMs = 1
     }, intervalMs);
   });
 }
+
+const isPressKey = (event: KeyboardEvent): boolean => event.key === 'Enter' || event.key === ' ';
+
+/** Lets Enter and Space click the `role="button"` rows inside an element, as they would a real button. */
+export function clickRowsByKey(root: HTMLElement): void {
+  root.addEventListener('keydown', event => {
+    const row = event.target as HTMLElement;
+    if (!isPressKey(event) || row.getAttribute('role') !== 'button') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) row.click();
+  });
+}
+
+/** Holding Enter or Space on a press-and-hold button, for `start` and `cancel` bound to a pointer. */
+export function holdByKey(button: HTMLElement, start: () => void, cancel: () => void): void {
+  button.addEventListener('keydown', event => {
+    if (!isPressKey(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) start();
+  });
+  button.addEventListener('keyup', cancel);
+  button.addEventListener('blur', cancel);
+}

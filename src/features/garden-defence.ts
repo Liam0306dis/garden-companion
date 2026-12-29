@@ -2,6 +2,7 @@ import { page } from '../page.js';
 import { onDocumentReady } from '../document-reopen.js';
 import { makeDraggable } from '../draggable.js';
 import { isTyping } from '../keybinds.js';
+import { toast } from '../toast.js';
 import { createWorldScene, readyImage, type WorldBounds, type WorldGeometry } from '../world-scene.js';
 import { PLANT_CATALOG } from '../constants.js';
 import { escapeHtml, NUMBER_LOCALE } from '../utils.js';
@@ -279,7 +280,12 @@ export function initGardenDefence(): void {
         say: text => { status = text; },
         wave: (wave, huge, final, wolves) => {
           // Saved as each wave starts, so a restart or reload mid-run still counts.
-          if (!dev && wave > record.best) { record.best = wave; save(); }
+          if (!dev) {
+            // A run counts from its first wave, not from the lawn being drawn.
+            if (wave === 1) record.runs++;
+            record.best = Math.max(record.best, wave);
+            save();
+          }
           if (huge) {
             showBanner(final ? 'The final wave - and the Storm Wolf leads it!'
               : wolves > 1 ? `A huge wave, led by ${wolves} Storm Wolves!`
@@ -292,10 +298,6 @@ export function initGardenDefence(): void {
         end: won => finishRun(won),
       },
     });
-    if (!dev) {
-      record.runs++;
-      save();
-    }
   }
 
   /**
@@ -486,6 +488,7 @@ export function initGardenDefence(): void {
   function save(): void { recordStore.save(record); }
 
   function restart(): void {
+    if (playing() && board?.wave && !confirm('Restart? This run will end.')) return;
     paused = false;
     selected = null;
     shovel = false;
@@ -1057,7 +1060,7 @@ export function initGardenDefence(): void {
   function endHtml(): string {
     if (!board) return '';
     if (board.over) {
-      return `<div class="gd-end" data-kind="lost"><b>The garden was overrun</b><small>You held ${board.wave} wave${board.wave === 1 ? '' : 's'}.${dev ? ' Tuning runs are not recorded.' : ` Best is ${record.best}.`}</small><div><button data-restart>Try again</button></div></div>`;
+      return `<div class="gd-end" data-kind="lost"><b>The garden was overrun</b><small>You reached wave ${board.wave}.${dev ? ' Tuning runs are not recorded.' : ` Best is ${record.best}.`}</small><div><button data-restart>Try again</button></div></div>`;
     }
     if (board.won) {
       return `<div class="gd-end" data-kind="won"><b>&#127803; The garden is safe!</b><small>All ${TOTAL_WAVES} waves beaten and the Storm Wolf seen off${dev ? '.' : ` - ${record.wins} win${record.wins === 1 ? '' : 's'} so far.`} Keep going for an endless run, or start fresh.</small><div><button data-keep-going>Keep going</button><button data-restart>New run</button></div></div>`;
@@ -1163,6 +1166,7 @@ export function initGardenDefence(): void {
     if (page.__gardenCompanionFishingOpen?.()) page.__gardenCompanionToggleFishing?.();
     host.hidden = false;
     scene.enter();
+    if (!scene.sync()) toast('Your garden has not finished loading. The lawn appears once it has.', 'error');
     renderChrome();
     if (!draggableReady) {
       const card = host.querySelector<HTMLElement>('.gd-card');
@@ -1188,6 +1192,7 @@ export function initGardenDefence(): void {
 
   function mount(): void {
     if (panel()) return;
+    draggableReady = false;
     injectStyles();
     const host = document.createElement('div');
     host.id = PANEL_ID;

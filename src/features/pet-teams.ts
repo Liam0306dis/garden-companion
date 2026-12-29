@@ -9,6 +9,7 @@ import { page } from '../page.js';
 import { panelActions } from '../panel-actions.js';
 import { activePets, allPets, petMetrics, petSprite, petSpriteSource } from '../pets.js';
 import { state } from '../state.js';
+import { comboLabel } from '../key-combo.js';
 import { toast } from '../toast.js';
 import { escapeHtml, humanize } from '../utils.js';
 
@@ -31,6 +32,7 @@ let teamPickerSelection: Set<string> | null = null;
 let teamPickerEmblem: PetTeamEmblem | null = null;
 let teamPickerEmblemKind: 'number' | 'icon' | 'pet' = 'number';
 let editingTeamId: string | null = null;
+/** `petIds` is sorted, for comparing with what the server reports. */
 let pendingTeamSave: { teamId: string; name: string; petIds: string[]; emblem?: PetTeamEmblem | null } | null = null;
 let confirmDeleteTeamId: string | null = null;
 let pendingTeamDeleteId: string | null = null;
@@ -251,13 +253,13 @@ function bindTeamPickerEvents(picker: HTMLElement): void {
   picker.querySelector<HTMLButtonElement>('[data-save-team]')!.onclick = () => {
     try {
       const name = picker.querySelector<HTMLInputElement>('[data-team-name]')!.value.trim();
-      const petIds = [...(teamPickerSelection ?? [])].sort();
+      const petIds = [...(teamPickerSelection ?? [])];
       const teamId = editingTeamId;
       const emblem = teamPickerEmblem;
       const team = teamId ? teams().find(entry => entry.id === teamId) ?? null : null;
       const savedId = saveTeam(name, petIds, teamId);
       if (teamId && emblem && emblemKey(emblem) !== emblemKey(team?.emblem)) setPetTeamEmblem(teamId, emblem);
-      pendingTeamSave = { teamId: savedId, name, petIds, emblem: teamId ? null : emblem };
+      pendingTeamSave = { teamId: savedId, name, petIds: [...petIds].sort(), emblem: teamId ? null : emblem };
       toast(teamId ? 'Team update requested.' : 'Team save requested.', 'success');
       closeTeamPicker();
       panelActions.renderPanel();
@@ -349,7 +351,7 @@ export function renderTeams(): string {
     const deleteControls = confirmDeleteTeamId === team.id
       ? `<span class="gc-team-delete-confirm"><b>Delete this team?</b><button data-cancel-delete-team>Cancel</button><button class="gc-danger" data-confirm-delete-team="${escapeHtml(team.id)}">Delete team</button></span>`
       : `<button class="gc-danger" data-delete-team="${escapeHtml(team.id)}">Delete</button>`;
-    const keybind = config.teamKeybinds[team.id];
+    const keybind = comboLabel(config.teamKeybinds[team.id]);
     return `<article class="gc-card gc-team-card" data-team-card="${escapeHtml(team.id)}" data-active="${isActive}"><div class="gc-team-head">${team.emblem ? emblemChip(team.emblem) : '<span class="gc-team-emblem is-empty">--</span>'}<span class="gc-team-title"><h3>${escapeHtml(team.name)}</h3><small>${team.members.length} pet${team.members.length === 1 ? '' : 's'}${keybind ? ` | key ${escapeHtml(keybind)}` : ''}</small></span>${isActive ? '<span class="gc-team-active">Active</span>' : ''}<span class="gc-team-size">${team.members.length}/${MAX_TEAM_PETS}</span><div class="gc-team-actions">${reorder}<button data-edit-team="${escapeHtml(team.id)}">Edit</button><button class="gc-primary" data-apply-team="${escapeHtml(team.id)}" ${isActive ? 'disabled' : ''}>${isActive ? 'Activated' : 'Activate'}</button></div></div><div class="gc-team-pets">${filled}${empty}</div><div class="gc-team-foot">${deleteControls}</div></article>`;
   }).join('');
   const activeName = teams().find(team => team.id === active)?.name;
