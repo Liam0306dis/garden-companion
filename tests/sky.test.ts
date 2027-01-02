@@ -35,7 +35,7 @@ test('the colour blend matches the game: per channel, rounded', () => {
 });
 
 test('at the defaults the game values go through untouched', () => {
-  assert.equal(tunedToneCurve(0.6, -0.05, DEFAULTS), null);
+  assert.equal(tunedToneCurve(0.6, -0.05, 0.1, DEFAULTS), null);
   assert.equal(tunedNightColour(123, 0.4, at(225), DEFAULTS), null);
 });
 
@@ -43,11 +43,12 @@ test('darkness scales the blend away from no change, the same as scaling brightn
   // The game's grade at full night: contrast -45 -> gain 0.55, brightness -71 -> lift .5 - .5*.55 - 71/255.
   const gain = 0.55;
   const lift = 0.5 - 0.5 * 0.55 - 71 / 255;
-  const [g, l] = tunedToneCurve(gain, lift, sky({ night: 50 }))!;
+  const [g, l, h] = tunedToneCurve(gain, lift, 0.1, sky({ night: 50 }))!;
   // Brightness -35.5 and contrast -22.5, worked out the way the game does.
   assert.ok(Math.abs(g - 0.775) < 1e-9);
   assert.ok(Math.abs(l - (0.5 - 0.5 * 0.775 - 35.5 / 255)) < 1e-9);
-  const [none, noLift] = tunedToneCurve(gain, lift, sky({ night: 0 }))!;
+  assert.ok(Math.abs(h - 0.05) < 1e-9);
+  const [none, noLift] = tunedToneCurve(gain, lift, 0.1, sky({ night: 0 }))!;
   assert.equal(none, 1);
   assert.ok(noLift === 0);
 });

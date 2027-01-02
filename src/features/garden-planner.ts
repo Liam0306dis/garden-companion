@@ -5,6 +5,7 @@ import { STAGE_MIDDLE } from '../day-stage.js';
 import { maxSizeMultiplier, sizeFromScale, slotScale } from '../crop-size.js';
 import { edgeKey, nearestEdge, type Side } from './planner-edges.js';
 import { glowScale, onSkyChange, skyNeedsFrameHook, skyPhase, skySettings, skyWeather, stageAt } from './sky.js';
+import { setSystemMethod, systemMethod } from '../system-hooks.js';
 import { createTicker } from '../ticker.js';
 import { guarded } from '../safe-hook.js';
 import { NUMBER_LOCALE, escapeHtml } from '../utils.js';
@@ -285,24 +286,24 @@ export function initGardenPlanner(): void {
         // The lighting system draws its lamps and glows in lateDraw, after the scene. Only its own:
         // the other lateDraws (cursor, overlays) have no business seeing a locked time of day.
         for (const method of name === 'lighting' ? ['draw', 'update', 'lateDraw'] : ['draw', 'update']) {
-          const original = system[method];
-          if (typeof original !== 'function') continue;
-          system[method] = function(this: unknown, ...args: unknown[]) {
+          const original = systemMethod(system, method);
+          if (!original) continue;
+          setSystemMethod(system, method, function(this: unknown, ...args: unknown[]) {
             sceneDrawDepth++;
             try { return original.apply(this, args); } finally { sceneDrawDepth--; }
-          };
+          });
         }
       }
     }
     for (const [name, method] of REAL_VIEW_SYSTEMS) {
       const system = systems()?.[name] as Record<string, any> | undefined;
-      if (!system || typeof system[method] !== 'function' || system.__gcRealViewPatched) continue;
-      const original = system[method];
+      const original = system && systemMethod(system, method);
+      if (!system || !original || system.__gcRealViewPatched) continue;
       system.__gcRealViewPatched = true;
-      system[method] = function(this: unknown, ...args: unknown[]) {
+      setSystemMethod(system, method, function(this: unknown, ...args: unknown[]) {
         realViewDepth++;
         try { return original.apply(this, args); } finally { realViewDepth--; }
-      };
+      });
     }
   }
 
@@ -347,16 +348,16 @@ export function initGardenPlanner(): void {
   function patchWeatherDraw(): void {
     patchRealViewSystems();
     const system = tileSystem() as Record<string, any> | null;
-    if (!system || typeof system.draw !== 'function' || system.__gcPlannerWeatherPatched) return;
-    const original = system.draw;
+    const original = system && systemMethod(system, 'draw');
+    if (!system || !original || system.__gcPlannerWeatherPatched) return;
     system.__gcPlannerWeatherPatched = true;
-    system.draw = function(this: unknown, context: any, ...rest: unknown[]) {
+    setSystemMethod(system, 'draw', function(this: unknown, context: any, ...rest: unknown[]) {
       if (context && typeof context === 'object' && context !== weatherContext) {
         try { overrideContextWeather(context); } catch {}
       }
       sceneDrawDepth++;
       try { return original.call(this, context, ...rest); } finally { sceneDrawDepth--; }
-    };
+    });
   }
 
   // The Lighting tab needs the same hook with the planner closed. The garden system is rebuilt when
@@ -391,13 +392,13 @@ export function initGardenPlanner(): void {
 
   function patchPetDraw(): void {
     const system = systems()?.petSystem;
-    if (!system || system[PET_DRAW_FLAG] || typeof system.draw !== 'function') return;
-    const originalDraw = system.draw;
-    system.draw = function(...args: any[]) {
+    const originalDraw = system && systemMethod(system, 'draw');
+    if (!system || !originalDraw || system[PET_DRAW_FLAG]) return;
+    setSystemMethod(system, 'draw', function(this: Record<string, any>, ...args: any[]) {
       const result = originalDraw.apply(this, args);
       try { hidePetViews(this); } catch {}
       return result;
-    };
+    });
     system[PET_DRAW_FLAG] = true;
   }
 

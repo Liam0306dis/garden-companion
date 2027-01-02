@@ -2,11 +2,10 @@ import { page } from './page.js';
 import { VENDOR_URLS } from './vendor-urls.js';
 
 /**
- * Third-party files the sprite loader needs - the texture transcoder's wasm and the Rive runtimes -
- * fetched only when sprites actually have to be built, and kept in IndexedDB afterwards. They used
- * to travel inside the userscript, which carried and parsed them on every page load for the sake of
- * the rare load that decodes anything. Each URL pins an exact version, and the wasm is also checked
- * against the hash of the copy the script was built and tested with.
+ * The one third-party file the sprite loader needs - the texture transcoder's wasm - fetched only when
+ * a sheet needs it, and kept in IndexedDB afterwards. It used to travel inside the userscript, which
+ * carried it on every page load for the sake of the rare load that decodes anything. Its URL pins an
+ * exact version, and it is checked against the hash of the copy the script was built and tested with.
  */
 const DB_NAME = 'gardenCompanionVendor';
 const STORE = 'files';
@@ -39,7 +38,7 @@ async function readStored<T>(url: string): Promise<T | null> {
 }
 
 /** Stores a file and drops any whose URL is no longer one we use - an older pinned version. */
-async function store(url: string, value: string | ArrayBuffer): Promise<void> {
+async function store(url: string, value: ArrayBuffer): Promise<void> {
   const db = await openDb();
   if (!db) return;
   try {
@@ -53,26 +52,24 @@ async function store(url: string, value: string | ArrayBuffer): Promise<void> {
 }
 
 /**
- * The page's own content policy can forbid the host these live on - a Discord activity allows its
+ * The page's own content policy can forbid the host it lives on - a Discord activity allows its
  * own origin and nothing else. The userscript runs outside that policy, so it fetches on the page's
- * behalf. Binary files come back base64 encoded, so only a string crosses between the two.
+ * behalf. The file comes back base64 encoded, so only a string crosses between the two.
  */
-function viaUserscript(url: string, binary: boolean): Promise<string> {
+function viaUserscript(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const bridge = page.__gardenCompanionVendorSource;
     if (typeof bridge !== 'function') { reject(new Error('No way to fetch outside the page policy.')); return; }
-    bridge(url, text => (text ? resolve(text) : reject(new Error(`${url} could not be fetched.`))), binary);
+    bridge(url, text => (text ? resolve(text) : reject(new Error(`${url} could not be fetched.`))));
   });
 }
 
-async function download(url: string, binary: boolean): Promise<string | ArrayBuffer> {
+async function download(url: string): Promise<ArrayBuffer> {
   try {
     const response = await fetch(url);
-    if (response.ok) return binary ? await response.arrayBuffer() : await response.text();
+    if (response.ok) return await response.arrayBuffer();
   } catch {}
-  const text = await viaUserscript(url, binary);
-  if (!binary) return text;
-  const raw = atob(text);
+  const raw = atob(await viaUserscript(url));
   const bytes = new Uint8Array(raw.length);
   for (let index = 0; index < raw.length; index++) bytes[index] = raw.charCodeAt(index);
   return bytes.buffer;
@@ -85,17 +82,16 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
   return btoa(raw);
 }
 
-const inflight = new Map<string, Promise<string | ArrayBuffer>>();
+const inflight = new Map<string, Promise<ArrayBuffer>>();
 
-function load(url: string, binary: boolean, expectedHash?: string): Promise<string | ArrayBuffer> {
+export function vendorBytes(url: string, expectedHash: string): Promise<ArrayBuffer> {
   let pending = inflight.get(url);
   if (pending) return pending;
   pending = (async () => {
-    const check = async (value: string | ArrayBuffer) =>
-      !expectedHash || (value instanceof ArrayBuffer && await sha256(value) === expectedHash);
-    const stored = await readStored<string | ArrayBuffer>(url);
+    const check = async (value: ArrayBuffer) => value instanceof ArrayBuffer && await sha256(value) === expectedHash;
+    const stored = await readStored<ArrayBuffer>(url);
     if (stored != null && await check(stored)) return stored;
-    const fresh = await download(url, binary);
+    const fresh = await download(url);
     if (!await check(fresh)) throw new Error(`${url} did not match the expected file.`);
     void store(url, fresh);
     return fresh;
@@ -104,12 +100,4 @@ function load(url: string, binary: boolean, expectedHash?: string): Promise<stri
   pending.catch(() => inflight.delete(url));
   inflight.set(url, pending);
   return pending;
-}
-
-export function vendorText(url: string): Promise<string> {
-  return load(url, false) as Promise<string>;
-}
-
-export function vendorBytes(url: string, expectedHash: string): Promise<ArrayBuffer> {
-  return load(url, true, expectedHash) as Promise<ArrayBuffer>;
 }

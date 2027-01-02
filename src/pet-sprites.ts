@@ -1,7 +1,8 @@
 import { page } from './page.js';
 import { BasisUniversal, TranscoderTextureFormat } from '@h00w/basis-universal-transcoder';
-import { BASIS_WASM_URL, RIVE_LOW_LEVEL_URL, RIVE_RUNTIME_URL } from './vendor-urls.js';
-import { vendorBytes, vendorText } from './vendor-assets.js';
+import { BASIS_WASM_URL } from './vendor-urls.js';
+import { vendorBytes } from './vendor-assets.js';
+import { drawPets } from './pet-rig.js';
 import { blobToDataUrl, drawFrame, frameLayout, rawKtx2Pixels, SHEET_TTL_MS, type AtlasFrame, type CropJob, type CropResult } from './sprite-crop.js';
 import { TOOL_IDS } from './tool-ids.js';
 
@@ -18,19 +19,6 @@ interface BasisTranscoder {
 
 interface BasisInstance {
   createKTX2Transcoder(): BasisTranscoder;
-}
-
-interface RiveRuntime {
-  Rive: new (options: Record<string, unknown>) => {
-    resizeDrawingSurfaceToCanvas(): void;
-    play(): void;
-    cleanup(): void;
-  };
-  /** Absent on older runtimes; the loader then falls back to handing each pet the raw bytes. */
-  RiveFile?: new (options: { buffer: ArrayBuffer }) => { init(): Promise<void>; getInstance(): unknown; cleanup(): void };
-  Layout: new (options: Record<string, unknown>) => unknown;
-  Fit: { Contain: unknown };
-  Alignment: { Center: unknown };
 }
 
 type ManifestSource = string | { src?: string; resolution?: number };
@@ -215,26 +203,10 @@ async function detectAssetBases(): Promise<string[]> {
 }
 
 /**
- * A Rive file of pets. `species` is set for a file that holds one pet, drawn from an artboard named
- * after it; a file without it holds many, each found by its artboard name.
+ * `petFiles` is every pet rig and sheet by alias; `manifest` names the asset list that answered;
+ * `problem` says why none did, for the diagnostics.
  */
-interface PetRiveFile { url: string; species: string | null }
-
-/** `manifest` names the asset list that answered; `problem` says why none did, for the diagnostics. */
-interface AssetSources { atlasPaths: string[]; petRive: PetRiveFile[]; manifest?: string; problem?: string }
-
-/**
- * Files holding many pets, `rive/pets` first. Build 1598 put the Haunt event's pets (Moth, Snake, Toad)
- * in a file of their own, `rive/halloween-pets`, so only reading `rive/pets` left them without art.
- */
-const PET_RIVE_ALIAS = /^rive\/(?:[\w-]+-)?pets(?:\.riv)?$/;
-
-/**
- * Build 1940 split them up: one file per pet, `rive/pets/<species>`, whose single artboard is named
- * after the species id itself - the game asks for `rive/pets/${species}` with that artboard. Reading
- * only the combined file's alias found nothing at all, and every current pet went without art.
- */
-const SINGLE_PET_RIVE_ALIAS = /^rive\/pets\/(\w+?)(?:\.riv)?$/;
+interface AssetSources { atlasPaths: string[]; petFiles: Record<string, string>; manifest?: string; problem?: string }
 
 /**
  * Build 1973 replaced `manifest.json` with one manifest per GPU texture format, each pointing at
@@ -278,102 +250,25 @@ async function assetSources(assetsBase: string): Promise<AssetSources> {
       if (response?.ok) { manifestName = name; break; }
       if (response) tried.push(`${name} answered ${response.status}`);
     }
-    if (!response?.ok) return { atlasPaths: [], petRive: [], problem: tried.join(', ') };
+    if (!response?.ok) return { atlasPaths: [], petFiles: {}, problem: tried.join(', ') };
     const manifest = await response.json() as AssetManifest;
     // Sources resolve against the asset base, as the game's loader does with its basePath; an
     // absolute `/runtime-assets/...` source resolves to itself. Atlases are kept as full urls.
     const paths = new Set<string>();
-    const petRive: PetRiveFile[] = [];
+    const petFiles: Record<string, string> = {};
     for (const bundle of manifest.bundles ?? []) {
       for (const asset of bundle.assets ?? []) {
         const source = bestSource(asset.src ?? []);
         if (!source) continue;
         if (isAtlas(source, asset.alias)) paths.add(new URL(source, assetsBase).href);
-        const single = asset.alias?.map(alias => alias.match(SINGLE_PET_RIVE_ALIAS)?.[1]).find(Boolean);
-        if (single) petRive.push({ url: new URL(source, assetsBase).href, species: single });
-        else if (asset.alias?.some(alias => PET_RIVE_ALIAS.test(alias))) {
-          const file = { url: new URL(source, assetsBase).href, species: null };
-          if (asset.alias.some(alias => alias.startsWith('rive/pets'))) petRive.unshift(file);
-          else petRive.push(file);
-        }
+        for (const alias of asset.alias ?? []) if (alias.startsWith('mcro/pets/')) petFiles[alias] = new URL(source, assetsBase).href;
       }
     }
-    return { atlasPaths: [...paths], petRive, manifest: manifestName };
+    return { atlasPaths: [...paths], petFiles, manifest: manifestName };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return { atlasPaths: [], petRive: [], problem: [...tried, `failed: ${reason}`].join(', ') };
+    return { atlasPaths: [], petFiles: {}, problem: [...tried, `failed: ${reason}`].join(', ') };
   }
-}
-
-let riveRuntimePromise: Promise<RiveRuntime> | null = null;
-
-function riveFrom(source: string): Promise<RiveRuntime> {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = source;
-    script.onload = () => {
-      const runtime = (window as unknown as { rive?: RiveRuntime }).rive;
-      runtime?.Rive ? resolve(runtime) : reject(new Error('Rive runtime did not initialise.'));
-    };
-    script.onerror = () => reject(new Error('Rive runtime could not be loaded.'));
-    (document.head || document.documentElement).appendChild(script);
-  });
-}
-
-/**
- * The main-thread Rive runtime, for pages that refuse the worker. It comes from the stored copy
- * through a blob url - the route a strict content policy allows where loading from unpkg is not -
- * and falls back to unpkg directly if blob scripts are the thing refused.
- */
-function riveRuntime(): Promise<RiveRuntime> {
-  const existing = (window as unknown as { rive?: RiveRuntime }).rive;
-  if (existing?.Rive) return Promise.resolve(existing);
-  return riveRuntimePromise ??= (async () => {
-    try {
-      const url = URL.createObjectURL(new Blob([await vendorText(RIVE_RUNTIME_URL)], { type: 'text/javascript' }));
-      try { return await riveFrom(url); } finally { URL.revokeObjectURL(url); }
-    } catch {
-      return riveFrom(RIVE_RUNTIME_URL);
-    }
-  })().catch(error => { riveRuntimePromise = null; throw error; });
-}
-
-/**
- * Crops a rendered pet to its opaque pixels, padded and centred on a square. Read straight from the
- * render canvas, so the frame is never encoded to a PNG and decoded again just to be measured.
- * Null when nothing has been drawn yet.
- */
-function trimToContent(source: HTMLCanvasElement): HTMLCanvasElement | null {
-  const scan = document.createElement('canvas');
-  scan.width = source.width;
-  scan.height = source.height;
-  const context = scan.getContext('2d', { willReadFrequently: true });
-  if (!context) return null;
-  context.drawImage(source, 0, 0);
-  const pixels = context.getImageData(0, 0, scan.width, scan.height).data;
-  let minX = scan.width;
-  let minY = scan.height;
-  let maxX = -1;
-  let maxY = -1;
-  for (let y = 0; y < scan.height; y++) {
-    for (let x = 0; x < scan.width; x++) {
-      if (pixels[(y * scan.width + x) * 4 + 3] < 8) continue;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-  if (maxX < minX || maxY < minY) return null;
-  const width = maxX - minX + 1;
-  const height = maxY - minY + 1;
-  const padding = Math.max(4, Math.ceil(Math.max(width, height) * 0.06));
-  const size = Math.max(width, height) + padding * 2;
-  const output = document.createElement('canvas');
-  output.width = size;
-  output.height = size;
-  output.getContext('2d')?.drawImage(scan, minX, minY, width, height, (size - width) / 2, (size - height) / 2, width, height);
-  return output;
 }
 
 /**
@@ -389,178 +284,21 @@ function canvasToDataUrl(canvas: HTMLCanvasElement): Promise<string> {
   });
 }
 
-/**
- * Pets whose artboard in a combined Rive file is not named after the species. The game kept the same
- * table - a single entry, `{RedFox: 'Red Fox'}` - so this follows it rather than guessing at a spacing
- * rule. A file of one pet names its artboard after the species id, Red Fox included.
- */
-const PET_ARTBOARD_NAMES: Record<string, string> = { RedFox: 'Red Fox' };
-
-/** The pets to draw from one Rive file, by species and the artboard each is drawn from. */
-type PetArtboards = Array<[species: string, artboard: string]>;
-
-/**
- * One Rive file to draw from. `own` marks a file that is a single pet's own, so drawing nothing from
- * it means the file failed; a combined file is asked for every pet still missing, and holding none of
- * them is an answer, not a failure.
- */
-interface PetFileJob { url: string; pets: PetArtboards; own: boolean }
-
-/** Where a pet is drawn from: the file parsed once, or the raw bytes on runtimes without RiveFile. */
-type RiveSource = { riveFile: unknown } | { buffer: ArrayBuffer };
-
-async function renderRivePet(runtime: RiveRuntime, source: RiveSource, canvas: HTMLCanvasElement, artboard: string): Promise<string | null> {
-  const trimmed = await new Promise<HTMLCanvasElement | null>(resolve => {
-    let settled = false;
-    let instance: InstanceType<RiveRuntime['Rive']> | null = null;
-    // The frame is cropped off the canvas before the instance lets go of it, which is the last
-    // moment the drawing is guaranteed to still be there.
-    const capture = (): HTMLCanvasElement | null => { try { return trimToContent(canvas); } catch { return null; } };
-    const finish = (result: HTMLCanvasElement | null) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeout);
-      try { instance?.cleanup(); } catch {}
-      resolve(result);
-    };
-    const timeout = window.setTimeout(() => finish(null), 4_000);
-    try {
-      instance = new runtime.Rive({
-        ...('buffer' in source ? { buffer: source.buffer.slice(0) } : source),
-        canvas,
-        artboard,
-        stateMachines: 'Pet State Machine',
-        // Not played: an icon needs one still frame, and a playing pet re-renders every frame while
-        // we wait for it. Paused, resizing the surface draws that frame on the spot.
-        autoplay: false,
-        layout: new runtime.Layout({ fit: runtime.Fit.Contain, alignment: runtime.Alignment.Center }),
-        onLoad: () => {
-          instance?.resizeDrawingSurfaceToCanvas();
-          const still = capture();
-          if (still) { finish(still); return; }
-          // Nothing drawn yet: play it briefly and capture as before.
-          try { instance?.play(); } catch {}
-          window.setTimeout(() => finish(capture()), 100);
-        },
-        onLoadError: () => finish(null),
-      });
-    } catch {
-      finish(null);
-    }
-  });
-  return trimmed ? canvasToDataUrl(trimmed) : null;
-}
-
-async function riveBytes(url: string): Promise<ArrayBuffer> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
-  return response.arrayBuffer();
-}
-
-/**
- * The pet files, a few at a time. This runs while the game is still downloading its own assets, and
- * a file per pet is a few dozen requests to put in front of those all at once.
- */
-async function fetchRiveFiles(urls: string[], limit = 6): Promise<Array<ArrayBuffer | null>> {
-  const results: Array<ArrayBuffer | null> = new Array(urls.length).fill(null);
-  let next = 0;
-  let failed = 0;
-  let firstError: unknown;
-  const lane = async () => {
-    while (next < urls.length) {
-      const index = next++;
-      try { results[index] = await riveBytes(urls[index]); }
-      catch (error) { failed++; firstError ??= error; }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, urls.length) }, lane));
-  if (failed) warn(`${failed} pet animation file${failed === 1 ? '' : 's'} could not be downloaded.`, firstError);
-  return results;
-}
-
-/**
- * Current pets, drawn in the sprite worker where it will run - none of Rive's work then touches the
- * game's thread - and on the main thread otherwise.
- *
- * Every file is handed to the worker in one request. Since build 1940 that is a file per pet, and one
- * request per file would have sent the worker Rive's runtime source each time. A file the worker
- * could not parse is drawn here instead, as the whole request used to be. `complete` is false when
- * any file failed outright, so a load with pets missing is not cached.
- */
-async function petFrames(files: PetFileJob[]): Promise<{ frames: Map<string, string>; complete: boolean }> {
-  const frames = new Map<string, string>();
-  const fetched = await fetchRiveFiles(files.map(file => file.url));
-  let complete = fetched.every(Boolean);
-  let loaded = fetched.flatMap((bytes, index) => (bytes ? [{ bytes, pets: files[index].pets, own: files[index].own }] : []));
-  if (!loaded.length) return { frames, complete };
-  const worker = await spriteWorker();
-  if (worker) {
-    try {
-      // Copies go over, so the bytes are still here for the fallback if the worker fails.
-      const drawn = await worker.rive(await vendorText(RIVE_LOW_LEVEL_URL), loaded.map(({ bytes, pets }) => ({ file: bytes.slice(0), pets })));
-      if (drawn) {
-        for (const [name, image] of drawn.pets) frames.set(normaliseKey(`sprite/pet/${name}`), image);
-        loaded = loaded.filter((_, index) => drawn.failed.includes(index));
-      }
-    } catch (error) {
-      warn('Pets could not be drawn in the worker; drawing them here instead.', error);
-    }
-  }
-  for (const { bytes, pets, own } of loaded) {
-    try {
-      const drawn = await loadRivePetFrames(bytes, pets);
-      // Rive reports an unreadable file one pet at a time, as pets that never load, so a pet's own
-      // file that gave nothing is the file failing - not a load worth caching.
-      if (own && !drawn.size) throw new Error('No pet could be drawn from a pet animation file.');
-      for (const [key, image] of drawn) frames.set(key, image);
-    } catch (error) {
-      complete = false;
-      warn('Current pet animations could not be rendered.', error);
-    }
-  }
-  return { frames, complete };
-}
-
-/**
- * The pets in one Rive file, drawn on the main thread - the fallback for a page that refuses the
- * worker, or a file the worker could not parse. The file is parsed once and shared by its pets:
- * handing each pet the raw bytes made Rive parse the whole file, images and all, once per pet, which
- * mattered when one file held every pet and still saves a parse per pet in a combined file. One
- * hidden canvas serves every pet, and the thread is handed back between pets so the game gets a frame
- * in between each one.
- */
-async function loadRivePetFrames(buffer: ArrayBuffer, pets: PetArtboards): Promise<Map<string, string>> {
-  const runtime = await riveRuntime();
-  let riveFile: { init(): Promise<void>; getInstance(): unknown; cleanup(): void } | null = null;
-  if (runtime.RiveFile) {
-    try {
-      riveFile = new runtime.RiveFile({ buffer });
-      await riveFile.init();
-      // The file is reference counted, and each pet's cleanup gives its reference back. Without one
-      // of our own the count hit zero after the first pet and the file was freed under the rest.
-      if (!riveFile.getInstance()) throw new Error('Pet animation file did not parse.');
-    } catch {
-      riveFile = null;
-    }
-  }
-  const source: RiveSource = riveFile ? { riveFile } : { buffer };
-  const canvas = document.createElement('canvas');
-  canvas.width = 360;
-  canvas.height = 510;
-  canvas.style.cssText = 'position:fixed;left:-10000px;top:0;width:180px;height:255px;opacity:0;pointer-events:none';
-  (document.body || document.documentElement).appendChild(canvas);
-  const frames = new Map<string, string>();
-  try {
-    for (const [name, artboard] of pets) {
-      const image = await renderRivePet(runtime, source, canvas, artboard);
-      if (image) frames.set(normaliseKey(`sprite/pet/${name}`), image);
+/** Current pets, drawn in the sprite worker where it will run and on the main thread otherwise. */
+async function petFrames(species: string[], files: Record<string, string>): Promise<{ frames: Map<string, string>; complete: boolean }> {
+  const drawn = await (await spriteWorker())?.pets(species, files) ?? await drawPets(species, files, {
+    createCanvas: (width, height) => Object.assign(document.createElement('canvas'), { width, height }),
+    loadSheet: decodeSheet,
+    encode: async canvas => {
       await yieldToBrowser();
-    }
-  } finally {
-    canvas.remove();
-    try { riveFile?.cleanup(); } catch {}
+      return canvasToDataUrl(canvas as HTMLCanvasElement);
+    },
+  });
+  if (drawn.error) {
+    const failed = species.length - drawn.pets.length;
+    warn(`${failed} pet${failed === 1 ? '' : 's'} could not be drawn.`, drawn.error);
   }
-  return frames;
+  return { frames: new Map(drawn.pets.map(([name, image]) => [normaliseKey(`sprite/pet/${name}`), image])), complete: !drawn.error };
 }
 
 /**
@@ -699,14 +437,15 @@ function wasmBytes(): Promise<ArrayBuffer> {
   return vendorBytes(BASIS_WASM_URL, __BASIS_WASM_SHA256__);
 }
 
+type DrawnPets = Awaited<ReturnType<typeof drawPets>>;
+/** What the worker answers a request with; empty when it died first. */
+interface WorkerReply { results?: CropResult[] | null; drawn?: DrawnPets }
+
 interface SpriteWorker {
   /** The sheet's sprites, or null when the sheet itself could not be fetched or decoded. */
   decode(sheetUrl: string, jobs: CropJob[]): Promise<CropResult[] | null>;
-  /**
-   * Each pet drawn from the Rive files, and the index of every file that could not be parsed; null
-   * when the runtime itself failed.
-   */
-  rive(source: string, files: Array<{ file: ArrayBuffer; pets: PetArtboards }>): Promise<{ pets: Array<[string, string]>; failed: number[] } | null>;
+  /** The pets drawn from their rigs; null when the worker died first. */
+  pets(species: string[], files: Record<string, string>): Promise<DrawnPets | null>;
 }
 
 const RGBA8_SHEET = /\.rgba8(?:\.[a-f0-9]+)?\.ktx2(?:\?|$)/;
@@ -723,14 +462,14 @@ async function startSpriteWorker(): Promise<SpriteWorker | null> {
   let worker: Worker;
   const url = URL.createObjectURL(new Blob([__SPRITE_WORKER__], { type: 'text/javascript' }));
   try { worker = new Worker(url); } catch { URL.revokeObjectURL(url); return null; }
-  const pending = new Map<number, (message: { results?: CropResult[] | null; pets?: Array<[string, string]> | null; failed?: number[] }) => void>();
+  const pending = new Map<number, (message: WorkerReply) => void>();
   let nextId = 0;
   // A strict content policy can refuse the worker without throwing, which surfaces only as an error
   // event - or as nothing at all - so readiness is a reply from the worker, with a deadline.
   const ready = await new Promise<boolean>(resolve => {
     const timer = window.setTimeout(() => resolve(false), 10_000);
     worker.onmessage = event => {
-      const message = event.data as { type?: string; id?: number; results?: CropResult[] | null; pets?: Array<[string, string]> | null; failed?: number[] };
+      const message = event.data as WorkerReply & { type?: string; id?: number };
       if (message.type === 'ready' || message.type === 'unsupported') { window.clearTimeout(timer); resolve(message.type === 'ready'); return; }
       if (typeof message.id !== 'number') return;
       pending.get(message.id)?.(message);
@@ -748,11 +487,11 @@ async function startSpriteWorker(): Promise<SpriteWorker | null> {
     pending.clear();
     worker.terminate();
   };
-  const request = (message: Record<string, unknown>, transfer: Transferable[] = []) =>
-    new Promise<{ results?: CropResult[] | null; pets?: Array<[string, string]> | null; failed?: number[] }>(resolve => {
+  const request = (message: Record<string, unknown>) =>
+    new Promise<WorkerReply>(resolve => {
       const id = ++nextId;
       pending.set(id, resolve);
-      worker.postMessage({ ...message, id }, transfer);
+      worker.postMessage({ ...message, id });
     });
   // The transcoder is handed over with the first sheet rather than at start-up, so a load that
   // only needs pets never downloads it.
@@ -768,10 +507,7 @@ async function startSpriteWorker(): Promise<SpriteWorker | null> {
       if (!RGBA8_SHEET.test(sheetUrl) && !await sendBasis()) return null;
       return (await request({ type: 'decode', sheetUrl, jobs })).results ?? null;
     },
-    rive: async (source, files) => {
-      const reply = await request({ type: 'rive', source, files }, files.map(({ file }) => file));
-      return reply.pets ? { pets: reply.pets, failed: reply.failed ?? [] } : null;
-    },
+    pets: async (species, files) => (await request({ type: 'pets', species, files })).drawn ?? null,
   };
 }
 
@@ -971,7 +707,7 @@ export async function initPetSprites(): Promise<void> {
   const problems: string[] = [];
   for (const base of bases) {
     const found = await assetSources(base);
-    if (found.atlasPaths.length || found.petRive.length) { assetsBase = base; sources = found; break; }
+    if (found.atlasPaths.length || Object.keys(found.petFiles).length) { assetsBase = base; sources = found; break; }
     problems.push(`${base}: ${found.problem ?? `${found.manifest} lists no sprite atlases or pet files`}`);
   }
   if (!assetsBase || !sources) {
@@ -982,7 +718,7 @@ export async function initPetSprites(): Promise<void> {
   }
   const version = assetsBase.match(/\/version\/([^/]+)\//)?.[1] ?? 'unknown';
   spriteCheck('Sprites', sources.atlasPaths.length ? 'ok' : 'failed',
-    `build ${version}, ${sources.manifest}: ${sources.atlasPaths.length} atlas${sources.atlasPaths.length === 1 ? '' : 'es'}, ${sources.petRive.length} pet file${sources.petRive.length === 1 ? '' : 's'}`);
+    `build ${version}, ${sources.manifest}: ${sources.atlasPaths.length} atlas${sources.atlasPaths.length === 1 ? '' : 'es'}, ${Object.keys(sources.petFiles).length} pet files`);
   if (!sources.atlasPaths.length) warn(`${sources.manifest} lists no sprite atlases; only pets can be drawn.`);
   const species = Object.keys(__PET_CATALOG__);
   const shopCandidates = Object.fromEntries(Object.entries(SHOP_SPRITE_GROUPS).flatMap(([group, itemIds]) =>
@@ -1032,11 +768,12 @@ export async function initPetSprites(): Promise<void> {
   let fingerprint: Promise<{ key: string; identified: boolean }> | null = null;
   function loadFingerprint(): Promise<{ key: string; identified: boolean }> {
     return fingerprint ??= (async () => {
-      const { atlasPaths, petRive } = await loadSources();
+      const { atlasPaths, petFiles } = await loadSources();
       const atlases = await withTimeout(atlasFingerprint(assetsBase!, atlasPaths, version), version, 2_000);
       // The pet files' names carry a hash of their contents, so new pet art - or pets moving between
       // files, which is what left every pet missing on build 1940 - is a new key without a request.
-      const pets = petRive.length ? `-r${hashText(petRive.map(file => file.url).sort().join('\n'))}` : '';
+      const petUrls = Object.values(petFiles);
+      const pets = petUrls.length ? `-r${hashText(petUrls.sort().join('\n'))}` : '';
       return { key: `${atlases}${pets}`, identified: atlases !== version };
     })();
   }
@@ -1066,7 +803,7 @@ export async function initPetSprites(): Promise<void> {
   }
 
   async function decodeEssential(): Promise<StageResult> {
-    const { atlasPaths, petRive } = await loadSources();
+    const { atlasPaths, petFiles } = await loadSources();
     const { wanted, trimmedWanted } = essentialRequest();
     const { frames, trimmed, complete: atlasComplete, usedWorker } = atlasPaths.length
       ? await loadPetFrames(assetsBase!, atlasPaths, wanted, trimmedWanted)
@@ -1075,28 +812,14 @@ export async function initPetSprites(): Promise<void> {
     // rather than transcoding every sheet again when a panel first opens. Only worth it when the
     // worker is doing the cutting; on the main thread it would put that work back on startup.
     if (usedWorker) void runStage('deferred');
-    let riveComplete = true;
-    const missing = () => species.filter(name => !frames.has(normaliseKey(`sprite/pet/${name}`)));
-    const draw = async (files: PetFileJob[]) => {
-      if (!files.length) return;
-      const drawn = await petFrames(files);
-      for (const [key, image] of drawn.frames) frames.set(key, image);
-      // A file that failed outright, not one pet timing out, leaves its pets missing - not a bundle
-      // worth persisting.
-      if (!drawn.complete) riveComplete = false;
-    };
-    // A file of one pet is only fetched for a pet the atlas did not already have.
-    const atlasLess = new Set(missing());
-    await draw(petRive.flatMap(file => (file.species && atlasLess.has(file.species) ? [{ url: file.url, pets: [[file.species, file.species]] as PetArtboards, own: true }] : [])));
-    // Each combined file is only asked for the pets nothing before it drew.
-    for (const file of petRive) {
-      if (file.species) continue;
-      const left = missing();
-      if (!left.length) break;
-      await draw([{ url: file.url, pets: left.map(name => [name, PET_ARTBOARD_NAMES[name] ?? name]), own: false }]);
-    }
+    // Pets the atlas does not have are drawn from their rigs.
+    const missing = species.filter(name => !frames.has(normaliseKey(`sprite/pet/${name}`)) && petFiles[`mcro/pets/${name}`]);
+    const drawn = await petFrames(missing, petFiles);
+    for (const [key, image] of drawn.frames) frames.set(key, image);
+    // No pet at all means the game moved them again, which must not be cached as a finished load.
+    const anyPet = species.some(name => frames.has(normaliseKey(`sprite/pet/${name}`)));
     return {
-      complete: atlasComplete && riveComplete,
+      complete: atlasComplete && drawn.complete && anyPet,
       usedWorker,
       bundle: {
         pet: Object.fromEntries(species.flatMap(name => {
@@ -1206,9 +929,9 @@ export async function initPetSprites(): Promise<void> {
         // cleanly and so were cached with every lower-half frame (the plants) blank. `s4` retires bundles
         // from before the Halloween pets' Rive file was read, cached complete with those pets missing.
         // `s5` retires bundles from build 1940 on, cached complete with every current pet missing after
-        // the pets moved to a file each. The tag rides on the fingerprint so eviction still matches by
-        // prefix.
-        const fingerprintKey = `s5-${rawFingerprint}`;
+        // the pets moved to a file each. `s6` retires bundles from build 2561, cached the same way after
+        // the pets left Rive. The tag rides on the fingerprint so eviction still matches by prefix.
+        const fingerprintKey = `s6-${rawFingerprint}`;
         const request = requests[stage]();
         const key = `${fingerprintKey}:${stage}:${requestSignature(request.wanted, request.trimmedWanted)}`;
         // A cache hit skips the atlas fetch, the transcode and every PNG encode outright.

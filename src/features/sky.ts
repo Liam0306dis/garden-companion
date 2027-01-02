@@ -5,6 +5,7 @@ import { page } from '../page.js';
 import { retryUntil } from '../retry.js';
 import { createTicker } from '../ticker.js';
 import { guarded, hookDisabled } from '../safe-hook.js';
+import { setSystemMethod, systemMethod } from '../system-hooks.js';
 import { escapeHtml } from '../utils.js';
 
 /**
@@ -105,7 +106,7 @@ export function skyPhase(real: number): number {
 //
 // Build 2151 removed nightGradeSettingsAtom: the dayNight system now reads a hardcoded grade
 // (`{brightness:-71,contrast:-45,color:674293,sunsetColor:14811332,sunriseColor:674293,...}`) and
-// hands its filter the result each frame, as `filter.setToneCurve(gain, lift)` and
+// hands its filter the result each frame, as `filter.setToneCurve(gain, lift, highlight)` and
 // `filter.setColor(color, opacity)`. So the night settings now rewrite those two calls on the
 // captured dayNight system (page.__gardenCompanionFarmSystems.dayNight). check-bundle watches the
 // calls and the colour literal below.
@@ -117,7 +118,7 @@ export const GAME_NIGHT_COLOURS = { color: 674293, sunsetColor: 14811332, sunris
 const NIGHT_GRADE = 'Night lighting';
 const NIGHT_PATCHED = '__gcNightGradePatched';
 
-type NightFilter = { setToneCurve: (gain: number, lift: number) => unknown; setColor: (color: number, opacity: number) => unknown } & Record<string, unknown>;
+type NightFilter = { setToneCurve: (gain: number, lift: number, highlight?: number) => unknown; setColor: (color: number, opacity: number) => unknown } & Record<string, unknown>;
 
 function dayNightSystem(): Record<string, any> | null {
   const system = page.__gardenCompanionFarmSystems?.dayNight as Record<string, any> | null | undefined;
@@ -166,15 +167,15 @@ export function nightStrength(phase: number): number {
 }
 
 /**
- * Night darkness scales the darkening the game asks for, and keeps its shape: the game's gain and
- * lift are each a blend from no change (1 and 0) towards the grade, so scaling that blend is the same
- * as scaling the grade's brightness and contrast, which is what this did through the old atom.
+ * Night darkness scales the darkening the game asks for, and keeps its shape: the game's gain, lift
+ * and highlight lift are each a blend from no change (1, 0 and 0) towards the grade, so scaling that
+ * blend is the same as scaling the grade's brightness and contrast, which is what this did through the old atom.
  * Null when there is nothing to change, so the game's own values go through untouched.
  */
-export function tunedToneCurve(gain: number, lift: number, sky = skySettings()): [number, number] | null {
+export function tunedToneCurve(gain: number, lift: number, highlight: number, sky = skySettings()): [number, number, number] | null {
   const darkness = Math.max(0, sky.night) / 100;
   if (darkness === 1) return null;
-  return [1 + (gain - 1) * darkness, lift * darkness];
+  return [1 + (gain - 1) * darkness, lift * darkness, highlight * darkness];
 }
 
 /**
@@ -212,16 +213,16 @@ export function patchNightGrade(): boolean {
   // which the filter calls are inside, so the phase is read there.
   if (!system.__gcNightDrawPatched) {
     system.__gcNightDrawPatched = true;
-    const draw = system.draw;
-    system.draw = function(this: unknown, ...args: unknown[]) {
+    const draw = systemMethod(system, 'draw')!;
+    setSystemMethod(system, 'draw', function(this: unknown, ...args: unknown[]) {
       system.__gcNightFrame = args[0] && typeof args[0] === 'object' ? args[0] : null;
       return draw.apply(this, args);
-    };
+    });
   }
   const { setToneCurve, setColor } = filter;
-  filter.setToneCurve = function(this: unknown, gain: number, lift: number) {
-    const tuned = guarded(NIGHT_GRADE, () => tunedToneCurve(gain, lift), null);
-    return tuned ? setToneCurve.call(this, tuned[0], tuned[1]) : setToneCurve.call(this, gain, lift);
+  filter.setToneCurve = function(this: unknown, gain: number, lift: number, highlight = 0) {
+    const tuned = guarded(NIGHT_GRADE, () => tunedToneCurve(gain, lift, highlight), null);
+    return setToneCurve.apply(this, tuned ?? [gain, lift, highlight]);
   };
   filter.setColor = function(this: unknown, color: number, opacity: number) {
     const tuned = guarded(NIGHT_GRADE, () => tunedNightColour(color, opacity, system.__gcNightFrame?.dayNightPhase01), null);

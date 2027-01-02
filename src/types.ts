@@ -228,7 +228,7 @@ export interface CompanionPage extends Window {
   __gardenCompanionOnCinematicChange?: (listener: () => void) => void;
   __gardenCompanionPlannerOpen?: () => boolean;
   __gardenCompanionPetSpritesReady?: () => void;
-  __gardenCompanionVendorSource?: (url: string, done: (source: string | null) => void, binary?: boolean) => void;
+  __gardenCompanionVendorSource?: (url: string, done: (source: string | null) => void) => void;
   /** How the sprite loader, a bundle of its own in the page, reports a warning to the diagnostics. */
   __gardenCompanionNoteIssue?: (level: 'warn' | 'error', message: string, error?: unknown) => void;
   /** How the sprite loader sets its checks in the diagnostics. */

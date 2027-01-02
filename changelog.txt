@@ -1,3 +1,7 @@
+1.0.32
+- Pet icons are back after the game update
+- Planner, Lighting, pet pen and pet swap animation work again after the game update
+
 1.0.31
 - The small lunar timer button hides when it should
 - Closed windows no longer jump to the corner when the browser is resized

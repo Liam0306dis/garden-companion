@@ -17,12 +17,10 @@ test('the header matches the package and asks only for what it uses', () => {
   assert.match(header, /@run-at\s+document-start/);
 });
 
-test('nothing third-party is fetched from a CDN except the pinned sprite libraries', () => {
+test('nothing third-party is fetched from a CDN except the pinned sprite transcoder', () => {
   const cdn = [...new Set([...built.matchAll(/https:\/\/unpkg\.com\/[^'"`\s\\]+/g)].map(match => match[0]))].sort();
   assert.deepEqual(cdn, [
     'https://unpkg.com/@h00w/basis-universal-transcoder@2.0.5/dist/basis_capi_transcoder.wasm',
-    'https://unpkg.com/@rive-app/canvas-advanced-single@2.38.5/canvas_advanced_single.mjs',
-    'https://unpkg.com/@rive-app/canvas-single@2.38.5/rive.js',
   ]);
   assert.ok(built.includes('BasisUniversal'), 'the transcoder glue is bundled');
 });

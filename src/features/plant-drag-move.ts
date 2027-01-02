@@ -7,6 +7,7 @@ import { atomMap } from '../atom-cache.js';
 import { watchAtom } from '../game-store.js';
 import { page } from '../page.js';
 import { retryUntil } from '../retry.js';
+import { prepareSystem } from '../system-hooks.js';
 import { NOT_SENT_REASON, trySendQuinoaCommand } from '../game-connection.js';
 import { warn } from '../diagnostics.js';
 import { waitFor } from '../utils.js';
@@ -361,7 +362,10 @@ export function initPlantDragMove(): void {
         function watchedMapSet(this: unknown, key: unknown, value: unknown) {
             const result = originalSet.call(this, key, value);
             const system = (value as GameObject | null)?.system;
-            if (system?.name === key) captureNamedSystem(system);
+            if (system?.name === key) {
+                try { prepareSystem(system); } catch {}
+                captureNamedSystem(system);
+            }
             return result;
         }
 

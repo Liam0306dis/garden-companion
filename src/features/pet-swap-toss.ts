@@ -4,6 +4,7 @@ import { state } from '../state.js';
 import { pixiSurface, type PixiSurface } from '../pixi.js';
 import { sharedValue } from '../storage.js';
 import { quinoaEngine } from '../quinoa-engine.js';
+import { setSystemMethod, systemMethod } from '../system-hooks.js';
 
 /**
  * A ball is thrown at each active pet before a team swap goes through.
@@ -203,8 +204,8 @@ function localCentre(display: Record<string, any>): { x: number; y: number } | n
 function holdPets(targets: TossPet[]): PetHold {
   const system = petSystem();
   const caught = new Map<string, Absorb>();
-  if (!system || typeof system.draw !== 'function') return { catch: () => undefined, release: () => undefined };
-  const original = system.draw;
+  const original = system && systemMethod(system, 'draw');
+  if (!system || !original) return { catch: () => undefined, release: () => undefined };
   const held = new Map(targets.map(target => [target.id, target.hold]));
   const wrapper = function(this: Record<string, any>, ...args: any[]) {
     const result = original.apply(this, args);
@@ -235,11 +236,11 @@ function holdPets(targets: TossPet[]): PetHold {
     }
     return result;
   };
-  system.draw = wrapper;
+  setSystemMethod(system, 'draw', wrapper);
   return {
     catch: id => { if (!caught.has(id)) caught.set(id, { at: performance.now() }); },
     release: () => {
-      if (system.draw === wrapper) system.draw = original;
+      if (systemMethod(system, 'draw') === wrapper) setSystemMethod(system, 'draw', original);
       // Only pets the swap left behind are shown again. The settle ends when our own state says the
       // team changed, which can be a frame or two before the pet system tears the old views down -
       // and showing them in that gap is the reappearance this whole sequence exists to avoid.

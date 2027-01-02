@@ -2,6 +2,7 @@ import { page } from './page.js';
 import { state } from './state.js';
 import { pixiSurface } from './pixi.js';
 import { warn } from './diagnostics.js';
+import { setSystemMethod, systemMethod } from './system-hooks.js';
 import { ownGardenSlot } from './features/plant-drag-move.js';
 
 /**
@@ -49,7 +50,7 @@ export interface WorldSceneConfig {
   hidePets?: boolean;
   /**
    * Farm tiles to fill with the game's own objects while the scene is up, keyed by global tile
-   * index. The game draws these itself - Rive animations, true scale and all - where every other
+   * index. The game draws these itself - its own animations, true scale and all - where every other
    * tile is hidden, and the real tile comes back when the scene closes. Nothing is sent to the server.
    */
   showcase?(geometry: WorldGeometry): Map<number, Record<string, unknown>>;
@@ -403,13 +404,13 @@ export function createWorldScene(config: WorldSceneConfig): WorldScene {
   function installPetConstraint(): void {
     const system = page.__gardenCompanionFarmSystems?.petSystem;
     const flag = `__gardenCompanionPen_${config.owner}`;
-    if (!system || system[flag] || typeof system.draw !== 'function') return;
-    const originalDraw = system.draw;
-    system.draw = function(...args: any[]) {
+    const originalDraw = system && systemMethod(system, 'draw');
+    if (!system || !originalDraw || system[flag]) return;
+    setSystemMethod(system, 'draw', function(this: Record<string, any>, ...args: any[]) {
       const result = originalDraw.apply(this, args);
       penActivePets(this);
       return result;
-    };
+    });
     system[flag] = true;
   }
 

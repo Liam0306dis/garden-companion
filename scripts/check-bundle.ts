@@ -71,6 +71,7 @@ const HOOK_MARKERS: ReadonlyArray<[marker: string, usedBy: string]> = [
   ['edgeViewsBySlot', 'the planner, Fishing and Garden Defence (edge decor)'],
   ['groundPoolHandoffs', "Glow (the lighting system's lights)"],
   ['drawnByDay', "Glow (a light's glow sprites)"],
+  ['mcro/pets/', 'pet icons'],
   ['lateDraw(', 'night lights under a previewed or locked time of day'],
   ['drawGroundPool(', 'Glow (ground illumination)'],
   ['coloredPools', 'Glow (coloured ground pools)'],

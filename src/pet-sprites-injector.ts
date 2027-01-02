@@ -6,8 +6,8 @@ import { warn } from './diagnostics.js';
  * The sprite loader is a sizeable part of this script: the code that fetches every atlas, the
  * sprite worker it starts, and the pet rendering. Injecting it at document-start makes the browser
  * compile all of that synchronously, then start work, while the game is still booting - which is
- * exactly when the page feels slowest. (The transcoder and Rive themselves are not in the script at
- * all; they are downloaded the first time sprites need building.)
+ * exactly when the page feels slowest. (The transcoder's wasm is not in the
+ * script at all; it is downloaded the first time a sheet needs it.)
  *
  * Nothing needs a sprite until the game is up and a panel is opened, so injection waits for the
  * page to finish loading and the main thread to fall quiet. If the player reaches for the UI before
@@ -64,22 +64,21 @@ function whenIdle(run: () => void): void {
 
 /**
  * The loader runs in the page, where GM_xmlhttpRequest does not exist, and a page bound by a strict
- * content policy cannot reach the host its libraries live on. This hands the fetch back to the
+ * content policy cannot reach the host the transcoder lives on. This hands the fetch back to the
  * userscript, which is not bound by that policy, and returns the source through a callback rather
- * than a promise so nothing has to cross the realm boundary but a string - binary files included,
- * which are base64 encoded for the trip.
+ * than a promise so nothing has to cross the realm boundary but a string - the file, base64
+ * encoded for the trip.
  */
 function installVendorBridge(): void {
-  page.__gardenCompanionVendorSource = (url: string, done: (source: string | null) => void, binary = false) => {
+  page.__gardenCompanionVendorSource = (url: string, done: (source: string | null) => void) => {
     try {
       if (typeof GM_xmlhttpRequest !== 'function' || !VENDOR_URLS.has(url)) { done(null); return; }
       GM_xmlhttpRequest({
         method: 'GET',
         url,
-        ...(binary ? { responseType: 'arraybuffer' as const } : {}),
+        responseType: 'arraybuffer',
         onload: response => {
           if (response.status < 200 || response.status >= 300) { done(null); return; }
-          if (!binary) { done(response.responseText); return; }
           const bytes = new Uint8Array(response.response as ArrayBuffer);
           let raw = '';
           for (let index = 0; index < bytes.length; index += 0x8000) raw += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
