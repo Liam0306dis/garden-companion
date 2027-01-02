@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Garden Companion
 // @namespace    https://github.com/Liam0306dis/garden-companion
-// @version      1.0.32
+// @version      1.0.33
 // @description  Manual garden tools, pet teams, alerts, timers, and room browsing
 // @author       Liam
 // @match        https://1227719606223765687.discordsays.com/*
@@ -39,7 +39,7 @@
   var define_ABILITY_DETAILS_default = { CoinFinderI: { name: "Coin Finder I", trigger: "continuous", baseProbability: 35, baseParameters: { baseMaxCoinsFindable: 12e4 } }, CoinFinderII: { name: "Coin Finder II", trigger: "continuous", baseProbability: 13, baseParameters: { baseMaxCoinsFindable: 12e5 } }, CoinFinderIII: { name: "Coin Finder III", trigger: "continuous", baseProbability: 6, baseParameters: { baseMaxCoinsFindable: 1e7 } }, CoinFinderIV: { name: "Coin Finder IV", trigger: "continuous", baseProbability: 3, baseParameters: { baseMaxCoinsFindable: 4e7 } }, SnowyCoinFinder: { name: "Snow Coin Finder I", trigger: "continuous", baseProbability: 25, baseParameters: { baseMaxCoinsFindable: 1e7 } }, SnowyCoinFinderII: { name: "Snow Coin Finder II", trigger: "continuous", baseProbability: 30, baseParameters: { baseMaxCoinsFindable: 3e7 } }, DawnCoinFinder: { name: "Dawn Coin Finder", trigger: "continuous", baseProbability: 45, baseParameters: { baseMaxCoinsFindable: 6e6 } }, ThunderCoinFinder: { name: "Thunder Coin Finder", trigger: "continuous", baseProbability: 35, baseParameters: { baseMaxCoinsFindable: 55e5 } }, SeedFinderI: { name: "Seed Finder I", trigger: "continuous", baseProbability: 40 }, SeedFinderII: { name: "Seed Finder II", trigger: "continuous", baseProbability: 20 }, SeedFinderIII: { name: "Seed Finder III", trigger: "continuous", baseProbability: 10 }, SeedFinderIV: { name: "Seed Finder IV", trigger: "continuous", baseProbability: 0.72 }, DustBoost: { name: "Dust Boost", trigger: "sellPet", baseProbability: 10, baseParameters: { petDustIncreasePercentage: 20 } }, Rebirth: { name: "Rebirth", trigger: "continuous", baseProbability: 20 }, PlantGrowthBoost: { name: "Plant Growth Boost I", trigger: "continuous", baseProbability: 24, baseParameters: { plantGrowthReductionMinutes: 3 } }, PlantGrowthBoostII: { name: "Plant Growth Boost II", trigger: "continuous", baseProbability: 27, baseParameters: { plantGrowthReductionMinutes: 5 } }, PlantGrowthBoostIII: { name: "Plant Growth Boost III", trigger: "continuous", baseProbability: 30, baseParameters: { plantGrowthReductionMinutes: 7 } }, SnowyPlantGrowthBoost: { name: "Snow Plant Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { plantGrowthReductionMinutes: 8 } }, DawnPlantGrowthBoost: { name: "Dawn Plant Growth Boost", trigger: "continuous", baseProbability: 60, baseParameters: { plantGrowthReductionMinutes: 6 } }, AmberPlantGrowthBoost: { name: "Amber Plant Growth Boost", trigger: "continuous", baseProbability: 80, baseParameters: { plantGrowthReductionMinutes: 6 } }, ThunderPlantGrowthBoost: { name: "Thunder Plant Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { plantGrowthReductionMinutes: 6 } }, ProduceEater: { name: "Crop Eater", trigger: "continuous", baseProbability: 60, baseParameters: { cropSellPriceIncreasePercentage: 150 } }, ProduceScaleBoost: { name: "Crop Size Boost I", trigger: "continuous", baseProbability: 0.3, baseParameters: { sizeIncrease: 4 } }, ProduceScaleBoostII: { name: "Crop Size Boost II", trigger: "continuous", baseProbability: 0.4, baseParameters: { sizeIncrease: 7 } }, ProduceScaleBoostIII: { name: "Crop Size Boost III", trigger: "continuous", baseProbability: 0.5, baseParameters: { sizeIncrease: 9 } }, SnowyCropSizeBoost: { name: "Snow Crop Size Boost", trigger: "continuous", baseProbability: 1.2, baseParameters: { sizeIncrease: 8 } }, ProduceMutationBoost: { name: "Weather Mutation Boost I", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 15 } }, ProduceMutationBoostII: { name: "Weather Mutation Boost II", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 20 } }, ProduceMutationBoostIII: { name: "Weather Mutation Boost III", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 25 } }, SnowyCropMutationBoost: { name: "Snow Boost I", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 35 } }, SnowyCropMutationBoostII: { name: "Snow Boost II", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 40 } }, DawnBoost: { name: "Dawn Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 36 } }, AmberMoonBoost: { name: "Amber Moon Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 40 } }, ThunderBoost: { name: "Thunder Boost", trigger: "continuous", baseParameters: { mutationChanceIncreasePercentage: 34 } }, EggGrowthBoost: { name: "Egg Growth Boost I", trigger: "continuous", baseProbability: 21, baseParameters: { eggGrowthTimeReductionMinutes: 7 } }, EggGrowthBoostII_NEW: { name: "Egg Growth Boost II", trigger: "continuous", baseProbability: 24, baseParameters: { eggGrowthTimeReductionMinutes: 9 } }, EggGrowthBoostII: { name: "Egg Growth Boost III", trigger: "continuous", baseProbability: 27, baseParameters: { eggGrowthTimeReductionMinutes: 11 } }, SnowyEggGrowthBoost: { name: "Snow Egg Growth Boost", trigger: "continuous", baseProbability: 60, baseParameters: { eggGrowthTimeReductionMinutes: 20 } }, ThunderEggGrowthBoost: { name: "Thunder Egg Growth Boost", trigger: "continuous", baseProbability: 50, baseParameters: { eggGrowthTimeReductionMinutes: 10 } }, AmberEggGrowthBoost: { name: "Amber Egg Growth Boost", trigger: "continuous", baseProbability: 90, baseParameters: { eggGrowthTimeReductionMinutes: 16 } }, PetXpBoost: { name: "XP Boost I", trigger: "continuous", baseProbability: 30, baseParameters: { bonusXp: 300 } }, PetXpBoostII: { name: "XP Boost II", trigger: "continuous", baseProbability: 35, baseParameters: { bonusXp: 400 } }, PetXpBoostIII: { name: "XP Boost III", trigger: "continuous", baseProbability: 40, baseParameters: { bonusXp: 500 } }, SnowyPetXpBoost: { name: "Snow XP Boost I", trigger: "continuous", baseProbability: 55, baseParameters: { bonusXp: 550 } }, SnowyPetXpBoostII: { name: "Snow XP Boost II", trigger: "continuous", baseProbability: 65, baseParameters: { bonusXp: 700 } }, DawnXpBoost: { name: "Dawn XP Boost", trigger: "continuous", baseProbability: 75, baseParameters: { bonusXp: 850 } }, ThunderXpBoost: { name: "Thunder XP Boost", trigger: "continuous", baseProbability: 65, baseParameters: { bonusXp: 650 } }, AmberXpBoost: { name: "Amber XP Boost", trigger: "continuous", baseProbability: 90, baseParameters: { bonusXp: 1400 } }, HungerBoost: { name: "Hunger Boost I", trigger: "continuous", baseParameters: { hungerRefundPercentage: 12 } }, HungerBoostII: { name: "Hunger Boost II", trigger: "continuous", baseParameters: { hungerRefundPercentage: 16 } }, HungerBoostIII: { name: "Hunger Boost III", trigger: "continuous", baseParameters: { hungerRefundPercentage: 20 } }, SnowyHungerBoost: { name: "Snow Hunger Boost", trigger: "continuous", baseParameters: { hungerRefundPercentage: 45 } }, HungerRestore: { name: "Hunger Restore I", trigger: "continuous", baseProbability: 12, baseParameters: { hungerRestorePercentage: 30 } }, HungerRestoreII: { name: "Hunger Restore II", trigger: "continuous", baseProbability: 14, baseParameters: { hungerRestorePercentage: 35 } }, HungerRestoreIII: { name: "Hunger Restore III", trigger: "continuous", baseProbability: 16, baseParameters: { hungerRestorePercentage: 40 } }, SnowyHungerRestore: { name: "Snow Hunger Restore", trigger: "continuous", baseProbability: 60, baseParameters: { hungerRestorePercentage: 50 } }, PetMutationBoost: { name: "Pet Mutation Boost I", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 7 } }, PetMutationBoostII: { name: "Pet Mutation Boost II", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 10 } }, PetMutationBoostIII: { name: "Pet Mutation Boost III", trigger: "hatchEgg", baseParameters: { mutationChanceIncreasePercentage: 13 } }, SellBoostI: { name: "Sell Boost I", trigger: "sellAllCrops", baseProbability: 10, baseParameters: { cropSellPriceIncreasePercentage: 20 } }, SellBoostII: { name: "Sell Boost II", trigger: "sellAllCrops", baseProbability: 12, baseParameters: { cropSellPriceIncreasePercentage: 30 } }, SellBoostIII: { name: "Sell Boost III", trigger: "sellAllCrops", baseProbability: 14, baseParameters: { cropSellPriceIncreasePercentage: 40 } }, SellBoostIV: { name: "Sell Boost IV", trigger: "sellAllCrops", baseProbability: 16, baseParameters: { cropSellPriceIncreasePercentage: 50 } }, ProduceRefund: { name: "Crop Refund", trigger: "sellAllCrops", baseProbability: 20 }, DoubleHarvest: { name: "Double Harvest", trigger: "harvest", baseProbability: 5 }, PetAgeBoost: { name: "Hatch XP Boost I", trigger: "hatchEgg", baseProbability: 50, baseParameters: { bonusXp: 8e3 } }, PetAgeBoostII: { name: "Hatch XP Boost II", trigger: "hatchEgg", baseProbability: 60, baseParameters: { bonusXp: 12e3 } }, PetAgeBoostIII: { name: "Hatch XP Boost III", trigger: "hatchEgg", baseProbability: 70, baseParameters: { bonusXp: 16e3 } }, PetHatchSizeBoost: { name: "Max Strength Boost I", trigger: "hatchEgg", baseProbability: 12, baseParameters: { maxStrengthIncreasePercentage: 2.4 } }, PetHatchSizeBoostII: { name: "Max Strength Boost II", trigger: "hatchEgg", baseProbability: 14, baseParameters: { maxStrengthIncreasePercentage: 3.5 } }, PetHatchSizeBoostIII: { name: "Max Strength Boost III", trigger: "hatchEgg", baseProbability: 16, baseParameters: { maxStrengthIncreasePercentage: 4.6 } }, DoubleHatch: { name: "Double Hatch I", trigger: "hatchEgg", baseProbability: 3 }, DoubleHatchII: { name: "Double Hatch II", trigger: "hatchEgg", baseProbability: 5 }, PetRefund: { name: "Pet Refund I", trigger: "sellPet", baseProbability: 5 }, PetRefundII: { name: "Pet Refund II", trigger: "sellPet", baseProbability: 7 }, RainDance: { name: "Rain Granter", trigger: "continuous", baseProbability: 10 }, SnowGranter: { name: "Snow Granter", trigger: "continuous", baseProbability: 8 }, FrostGranter: { name: "Frost Granter", trigger: "continuous", baseProbability: 6 }, DawnlitGranter: { name: "Dawnlit Granter", trigger: "continuous", baseProbability: 4 }, AmberlitGranter: { name: "Amberlit Granter", trigger: "continuous", baseProbability: 2 }, GoldGranter: { name: "Gold Granter", trigger: "continuous", baseProbability: 0.72 }, RainbowGranter: { name: "Rainbow Granter", trigger: "continuous", baseProbability: 0.72 }, DawnbinderBoost: { name: "Dawnbinder Boost", trigger: "continuous", baseParameters: { plantAbilityChanceBoostPercentage: 40 } }, Copycat: { name: "Copycat", trigger: "continuous", baseProbability: 1 }, DawnCapture: { name: "Dawn Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, AmberCapture: { name: "Amber Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, ThunderstruckGranter: { name: "Thunderstruck Granter", trigger: "continuous", baseProbability: 5 }, Thundercharger: { name: "Thundercharger", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, FrostCapture: { name: "Frost Capture", trigger: "playerActivated", baseParameters: { cooldownSeconds: 300, tileRadius: 1 } }, MoonKisser: { name: "Amberbinder", baseParameters: { mutationChancePerMinute: 25, tileRadius: 1 } }, DawnKisser: { name: "Dawnbinder", baseParameters: { mutationChancePerMinute: 25, tileRadius: 1 } }, Thunderbloom: { name: "Thunderbloom" } };
 
   // <define:__CHANGELOG__>
-  var define_CHANGELOG_default = [{ version: "1.0.32", notes: ["Pet icons are back after the game update", "Planner, Lighting, pet pen and pet swap animation work again after the game update"] }, { version: "1.0.31", notes: ["The small lunar timer button hides when it should", "Closed windows no longer jump to the corner when the browser is resized", "Keybinds work again after clicking a toggle or slider", "Preserve All finishes if you switch item part way", "Plant swaps no longer say they worked when they did not", "Garden Defence: endless waves send every pest, and Restart asks first", "Nocturnal pets' night strength counts in every estimate", "Calculators count eggs growing in your garden", "Planner: dragging repaints matching tiles, and it asks before losing changes", "Settings changed in two tabs no longer overwrite each other", "Lighting: Back to live keeps your lighting sliders", "Lots of smaller fixes"] }, { version: "1.0.30", notes: ["XP calculator: Snow XP Boost I and II and Thunder XP Boost", "Active pets: time to max STR counts weather XP boosts while their weather runs", "Active pets: Snow abilities say they need Snow, not Frost"] }, { version: "1.0.29", notes: ["Weather alarm countdown keeps ticking", "Typing in a search box no longer moves your character", "Overview alarms no longer fire when tracked crops are removed", "Garden Defence saves your best wave as you play", "Dragging text out of a dialog no longer closes it", "Escape always closes the pumpkin carving window", "Pet team move buttons work again after a failed move", "Clover and other patch crops no longer show through Fishing and Garden Defence"] }, { version: "1.0.28", notes: ["Claim rewards no longer wrongly skips rewards as having no room"] }, { version: "1.0.27", notes: ["Fixed preservation buttons not centred when holding a crop"] }, { version: "1.0.26", notes: ["Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab"] }, { version: "1.0.25", notes: ["Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures", "Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker"] }, { version: "1.0.24", notes: ["Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators", "Bad Luck: Frost Capsule pity (Enoki at 200)", "Shop Alarms: the Snow tab lists the new crops and the Wreath, Winterstar Lamp, Snow Globe and Nutcracker", "Pet hunger: Hedgehog, Puffin and Muskox full-bar times", "Snow ability numbers updated for the new values", "The companion's panels and buttons come back if the game page reloads itself after it starts"] }, { version: "1.0.23", notes: ["Plant drag move works again after the game update"] }];
+  var define_CHANGELOG_default = [{ version: "1.0.33", notes: ["Hopefully ready for the game's netcode update, expected around 4 January"] }, { version: "1.0.32", notes: ["Pet icons are back after the game update", "Planner, Lighting, pet pen and pet swap animation work again after the game update"] }, { version: "1.0.31", notes: ["The small lunar timer button hides when it should", "Closed windows no longer jump to the corner when the browser is resized", "Keybinds work again after clicking a toggle or slider", "Preserve All finishes if you switch item part way", "Plant swaps no longer say they worked when they did not", "Garden Defence: endless waves send every pest, and Restart asks first", "Nocturnal pets' night strength counts in every estimate", "Calculators count eggs growing in your garden", "Planner: dragging repaints matching tiles, and it asks before losing changes", "Settings changed in two tabs no longer overwrite each other", "Lighting: Back to live keeps your lighting sliders", "Lots of smaller fixes"] }, { version: "1.0.30", notes: ["XP calculator: Snow XP Boost I and II and Thunder XP Boost", "Active pets: time to max STR counts weather XP boosts while their weather runs", "Active pets: Snow abilities say they need Snow, not Frost"] }, { version: "1.0.29", notes: ["Weather alarm countdown keeps ticking", "Typing in a search box no longer moves your character", "Overview alarms no longer fire when tracked crops are removed", "Garden Defence saves your best wave as you play", "Dragging text out of a dialog no longer closes it", "Escape always closes the pumpkin carving window", "Pet team move buttons work again after a failed move", "Clover and other patch crops no longer show through Fishing and Garden Defence"] }, { version: "1.0.28", notes: ["Claim rewards no longer wrongly skips rewards as having no room"] }, { version: "1.0.27", notes: ["Fixed preservation buttons not centred when holding a crop"] }, { version: "1.0.26", notes: ["Shop alarms: the Frostlight Egg and the Green, Blue, Yellow, Purple and Pink String Lights are in the Snow tab"] }, { version: "1.0.25", notes: ["Shop alarms and Bad Luck show the new Snow shop crops' and the Frostlight Egg's pictures", "Shop alarms name the winter decor as the game does: Wreath, Winterstar Lamp, Snow Globe and Nutcracker"] }, { version: "1.0.24", notes: ["Winter update: the Hedgehog, Puffin and Muskox, the new Snow shop crops, Frostlight Egg and winter decor show up across the panel, shops and calculators", "Bad Luck: Frost Capsule pity (Enoki at 200)", "Shop Alarms: the Snow tab lists the new crops and the Wreath, Winterstar Lamp, Snow Globe and Nutcracker", "Pet hunger: Hedgehog, Puffin and Muskox full-bar times", "Snow ability numbers updated for the new values", "The companion's panels and buttons come back if the game page reloads itself after it starts"] }];
 
   // <define:__DECOR_CATALOG__>
   var define_DECOR_CATALOG_default = { SmallRock: { name: "Small Garden Rock", rarity: "Common", rotates: false, sprite: "SmallRock" }, MediumRock: { name: "Medium Garden Rock", rarity: "Common", rotates: false, sprite: "MediumRock" }, LargeRock: { name: "Large Garden Rock", rarity: "Common", rotates: false, sprite: "LargeRock" }, HayBale: { name: "Hay Bale", rarity: "Common", rotates: true, sprite: "HayBale" }, StringLights: { name: "String Lights", rarity: "Common", rotates: false, sprite: "StringLights", edge: "line" }, ColoredStringLights: { name: "Colored String Lights", rarity: "Uncommon", rotates: false, sprite: "ColoredStringLights", edge: "line" }, GreenStringLights: { name: "Green String Lights", rarity: "Rare", rotates: false, sprite: "GreenStringLights", edge: "line" }, BlueStringLights: { name: "Blue String Lights", rarity: "Rare", rotates: false, sprite: "BlueStringLights", edge: "line" }, YellowStringLights: { name: "Yellow String Lights", rarity: "Rare", rotates: false, sprite: "YellowStringLights", edge: "line" }, PurpleStringLights: { name: "Purple String Lights", rarity: "Rare", rotates: false, sprite: "PurpleStringLights", edge: "line" }, RedStringLights: { name: "Pink String Lights", rarity: "Rare", rotates: false, sprite: "RedStringLights", edge: "line" }, PaperLantern: { name: "Paper Lantern", rarity: "Common", rotates: false, sprite: "PaperLantern", edge: "hanging" }, FanousLantern: { name: "Fanous Lantern", rarity: "Common", rotates: false, sprite: "FanousLantern", edge: "hanging" }, SmallGravestone: { name: "Small Gravestone", rarity: "Common", rotates: true, sprite: "SmallGravestone" }, WoodCaribou: { name: "Wood Caribou", rarity: "Common", rotates: false, sprite: "WoodCaribou" }, WoodBench: { name: "Wood Bench", rarity: "Common", rotates: true, sprite: "WoodBench" }, WoodStoolShort: { name: "Short Wood Stool", rarity: "Common", rotates: false, sprite: "WoodStoolShort", mountable: true }, WoodStool: { name: "Tall Wood Stool", rarity: "Common", rotates: false, sprite: "WoodStool", mountable: true }, WoodArch: { name: "Wood Arch", rarity: "Common", rotates: true, sprite: "WoodArch" }, WoodPergola: { name: "Wood Pergola", rarity: "Common", rotates: false, sprite: "WoodPergola" }, WoodBridge: { name: "Wood Bridge", rarity: "Common", rotates: true, sprite: "WoodBridge" }, WoodLampPost: { name: "Wood Lamp Post", rarity: "Common", rotates: false, sprite: "WoodLampPost" }, WoodOwl: { name: "Wood Owl", rarity: "Common", rotates: false, sprite: "WoodOwl" }, WoodFrog: { name: "Wood Frog", rarity: "Common", rotates: false, sprite: "WoodFrog" }, WoodBirdhouse: { name: "Wood Birdhouse", rarity: "Common", rotates: false, sprite: "Birdhouse" }, WoodWindmill: { name: "Wood Windmill", rarity: "Common", rotates: false, sprite: "WoodWindmill" }, MediumGravestone: { name: "Medium Gravestone", rarity: "Uncommon", rotates: true, sprite: "MediumGravestone" }, StoneCaribou: { name: "Stone Caribou", rarity: "Uncommon", rotates: false, sprite: "StoneCaribou" }, StoneBench: { name: "Stone Bench", rarity: "Uncommon", rotates: true, sprite: "StoneBench" }, StoneArch: { name: "Stone Arch", rarity: "Uncommon", rotates: true, sprite: "StoneArch" }, StoneBridge: { name: "Stone Bridge", rarity: "Uncommon", rotates: true, sprite: "StoneBridge" }, StoneLampPost: { name: "Stone Lamp Post", rarity: "Uncommon", rotates: false, sprite: "StoneLampPost" }, StoneGnome: { name: "Stone Gnome", rarity: "Uncommon", rotates: false, sprite: "StoneGnome" }, StoneGnomess: { name: "Stone Gnomess", rarity: "Uncommon", rotates: false, sprite: "StoneGnomess" }, StoneBirdbath: { name: "Stone Birdbath", rarity: "Uncommon", rotates: false, sprite: "StoneBirdBath" }, StonePedestal: { name: "Stone Pedestal", rarity: "Uncommon", rotates: false, sprite: "StonePedestal", mountable: true }, LargeGravestone: { name: "Large Gravestone", rarity: "Rare", rotates: true, sprite: "LargeGravestone" }, MarbleCaribou: { name: "Marble Caribou", rarity: "Rare", rotates: false, sprite: "MarbleCaribou" }, MarbleBench: { name: "Marble Bench", rarity: "Rare", rotates: true, sprite: "MarbleBench" }, MarbleArch: { name: "Marble Arch", rarity: "Rare", rotates: true, sprite: "MarbleArch" }, MarbleBridge: { name: "Marble Bridge", rarity: "Rare", rotates: true, sprite: "MarbleBridge" }, MarblePedestal: { name: "Marble Pedestal", rarity: "Rare", rotates: false, sprite: "MarblePedestal", mountable: true }, MarbleLampPost: { name: "Marble Lamp Post", rarity: "Rare", rotates: false, sprite: "MarbleLampPost" }, MarbleBlobling: { name: "Marble Blobling", rarity: "Rare", rotates: false, sprite: "MarbleBlobling" }, MarbleKnight: { name: "Marble Knight", rarity: "Rare", rotates: false, sprite: "MarbleKnight" }, MarbleFountain: { name: "Marble Fountain", rarity: "Rare", rotates: false, sprite: "MarbleFountain" }, StoneMoonGate: { name: "Stone Moon Gate", rarity: "Legendary", rotates: true, sprite: "StoneMoonGate" }, StoneTorch: { name: "Stone Torch", rarity: "Mythic", rotates: false, sprite: "StoneTorch" }, StoneFirepit: { name: "Stone Firepit", rarity: "Divine", rotates: false, sprite: "StoneFirepit" }, MiniFairyCottage: { name: "Mini Fairy Cottage", rarity: "Rare", rotates: false, sprite: "MiniFairyCottage" }, Cauldron: { name: "Cauldron", rarity: "Legendary", rotates: false, sprite: "Cauldron" }, HauntLamp: { name: "Haunt Lamp", rarity: "Uncommon", rotates: false, sprite: "HauntLamp" }, WinterDecor1: { name: "Wreath", rarity: "Legendary", rotates: false, sprite: "WinterDecor1", edge: "hanging" }, WinterDecor2: { name: "Winterstar Lamp", rarity: "Divine", rotates: false, sprite: "WinterDecor2" }, WinterDecor3: { name: "Snow Globe", rarity: "Legendary", rotates: false, sprite: "WinterDecor3" }, WinterDecor4: { name: "Nutcracker", rarity: "Mythic", rotates: false, sprite: "WinterDecor4" }, CroakwardenLamp: { name: "Croakwarden Lamp", rarity: "Mythic", rotates: false, sprite: "CroakwardenLamp" }, HaySheave: { name: "Hay Sheaf", rarity: "Rare", rotates: false, sprite: "HaySheave" }, Spiderweb: { name: "Spiderweb", rarity: "Legendary", rotates: false, sprite: "Spiderweb", edge: "hanging" }, StoneGargoyle: { name: "Stone Gargoyle", rarity: "Mythic", rotates: false, sprite: "StoneGargoyle" }, WindchimeMoon: { name: "Moon Windchime", rarity: "Rare", rotates: false, sprite: "WindchimeMoon", edge: "hanging" }, WindchimeStar: { name: "Star Windchime", rarity: "Rare", rotates: false, sprite: "WindchimeStar", edge: "hanging" }, WindSpinner: { name: "Wind Spinner", rarity: "Mythic", rotates: false, sprite: "WindSpinner" }, WindTurner: { name: "Wind Turner", rarity: "Divine", rotates: false, sprite: "WindTurner" }, StrawScarecrow: { name: "Straw Scarecrow", rarity: "Legendary", rotates: false, sprite: "StrawScarecrow" }, MiniFairyForge: { name: "Mini Fairy Forge", rarity: "Legendary", rotates: false, sprite: "MiniFairyForge" }, MiniFairyKeep: { name: "Mini Fairy Keep", rarity: "Mythic", rotates: false, sprite: "MiniFairyKeep" }, MiniWizardTower: { name: "Mini Wizard Tower", rarity: "Mythic", rotates: false, sprite: "MiniWizardTower" }, MiniFairyCastle: { name: "Mini Fairy Castle", rarity: "Divine", rotates: false, sprite: "MiniFairyCastle" }, FeedingTrough: { name: "Feeding Trough", rarity: "Rare", rotates: false, sprite: "FeedingTrough" }, DecorShed: { name: "Decor Shed", rarity: "Divine", rotates: false, sprite: "DecorShed" }, PetHutch: { name: "Pet Hutch", rarity: "Divine", rotates: false, sprite: "PetHutch" }, SeedSilo: { name: "Seed Silo", rarity: "Divine", rotates: false, sprite: "SeedSilo" }, ToolShack: { name: "Tool Shack", rarity: "Divine", rotates: false, sprite: "ToolShack" } };
@@ -1382,8 +1382,10 @@
   var game_store_exports = {};
   __export(game_store_exports, {
     cachedAtom: () => cachedAtom,
+    gameOf: () => gameOf,
     gameStore: () => gameStore,
     isRealRoomState: () => isRealRoomState,
+    roomOf: () => roomOf,
     watchAtom: () => watchAtom
   });
   function gameStore() {
@@ -1417,8 +1419,14 @@
     atomLookups.set(label, { atom, missedAt: Date.now() });
     return atom;
   }
+  function roomOf(fullState) {
+    return fullState?.data || fullState?.room || null;
+  }
+  function gameOf(fullState) {
+    return fullState?.child?.data || fullState?.quinoa || null;
+  }
   function isRealRoomState(fullState) {
-    return !!fullState?.child && !!fullState.data?.roomId;
+    return !!(fullState?.child || fullState?.quinoa) && !!roomOf(fullState)?.roomId;
   }
 
   // src/game-connection.ts
@@ -1436,7 +1444,31 @@
     lastHeal: null
   };
   function getSequencerDiagnostics() {
-    return { sequence, frontier, ...diagnostics, lastForwardJump: diagnostics.lastForwardJump, lastHeal: diagnostics.lastHeal };
+    return { gameApi: flatRoomConnection() ? "new" : "old", nextCommandNumber, sequence, frontier, ...diagnostics, lastForwardJump: diagnostics.lastForwardJump, lastHeal: diagnostics.lastHeal };
+  }
+  var nextCommandNumber = 1e9;
+  function flatRoomConnection() {
+    const room = page.MagicCircle_RoomConnection;
+    return typeof room?.send === "function" ? room : null;
+  }
+  var FLAT_FIELDS = {
+    slot: "dirtTileIndex",
+    tileObjectIdx: "dirtTileIndex",
+    slotsIndex: "growSlotId",
+    growSlotIdx: "growSlotId"
+  };
+  var FLAT_REMOVE_FIELDS = { slot: "localTileIndex", slotType: "tileType" };
+  function renameFields(fields, names) {
+    return Object.fromEntries(Object.entries(fields).map(([key, value]) => [names[key] ?? key, value]));
+  }
+  function flatCommand(command, number) {
+    const flat = renameFields(command, command.type === "RemoveGardenObject" ? FLAT_REMOVE_FIELDS : FLAT_FIELDS);
+    if (command.type === "LogItem" && command.target && typeof command.target === "object") flat.target = renameFields(command.target, FLAT_FIELDS);
+    return { ...flat, number };
+  }
+  function commandId(frame) {
+    if (typeof frame.requestId === "string") return frame.requestId;
+    return typeof frame.number === "number" ? String(frame.number) : null;
   }
   function seedCommandSequence(executedCommandSequence) {
     const executed = Number(executedCommandSequence);
@@ -1607,6 +1639,7 @@
   var engineSeenAt = 0;
   var RESTAMP_GRACE_MS = 6e4;
   function installPredictionRestamp() {
+    if (flatRoomConnection()) return true;
     if (!atomMap()) return false;
     const missing = [];
     for (const label of NUMBERED_LIST_ATOMS) {
@@ -1635,7 +1668,7 @@
     return true;
   }
   function parseOutgoingFrame(data) {
-    if (typeof data !== "string" || !(data.includes("QuinoaCommand") || data.includes("HarvestCrop"))) return null;
+    if (typeof data !== "string" || !(data.includes("QuinoaCommand") || data.includes("HarvestCrop") || data.includes('"number":'))) return null;
     if (data === lastParsed.data) return lastParsed.frame;
     try {
       const parsed = JSON.parse(data);
@@ -1667,12 +1700,14 @@
     setTimeout(() => ownRequestIds.delete(requestId), 1e4);
   }
   function isOwnCommand(frame) {
-    return typeof frame.requestId === "string" && ownRequestIds.has(frame.requestId);
+    const id = commandId(frame);
+    return id !== null && ownRequestIds.has(id);
   }
   function onOutgoingCommand(listener) {
     commandListeners.add(listener);
   }
   function noteOutgoingCommand(frame) {
+    if (typeof frame.number === "number" && frame.number >= nextCommandNumber) nextCommandNumber = frame.number + 1;
     if (!commandListeners.size) return;
     const command = frame.type === "QuinoaCommand" ? frame.command : frame;
     if (!command || typeof command !== "object") return;
@@ -1685,7 +1720,9 @@
   }
   function sendBareCommand(command) {
     if (!activeSocket || activeSocket.readyState !== WebSocket.OPEN) throw new Error("The game connection is not ready.");
-    activeSocket.send(JSON.stringify({ scopePath: ["Room", "Quinoa"], ...command }));
+    const flatRoom = flatRoomConnection();
+    if (flatRoom) flatRoom.send({ ...command });
+    else activeSocket.send(JSON.stringify({ scopePath: ["Room", "Quinoa"], ...command }));
   }
   function sendQuinoaCommand(command, options = {}) {
     const { requestId, sent } = dispatchCommand(command, options);
@@ -1699,13 +1736,15 @@
   }
   var NOT_SENT_REASON = "the connection is not ready, or another mod refused it";
   function dispatchCommand(command, options = {}) {
-    const requestId = crypto.randomUUID();
-    const frame = { scopePath: ["Room", "Quinoa"], type: "QuinoaCommand", requestId, command };
     if (!activeSocket || activeSocket.readyState !== WebSocket.OPEN) throw new Error("The game connection is not ready.");
+    const flatRoom = flatRoomConnection();
+    const number = flatRoom ? nextCommandNumber++ : 0;
+    const requestId = flatRoom ? String(number) : crypto.randomUUID();
+    const frame = flatRoom ? flatCommand(command, number) : { scopePath: ["Room", "Quinoa"], type: "QuinoaCommand", requestId, command };
     if (options.own) markOwnCommand(requestId);
     const room = roomConnectionForSocket();
-    if (typeof room?.trySendMessageNow === "function") {
-      const sent = room.trySendMessageNow(frame) === true;
+    if (flatRoom || typeof room?.trySendMessageNow === "function") {
+      const sent = (flatRoom ? flatRoom.send(frame) : room.trySendMessageNow(frame)) === true;
       if (!sent) console.info(`[Garden Companion] A command was not sent: ${NOT_SENT_REASON}.`, { type: command.type });
       return { requestId, sent };
     }
@@ -1714,14 +1753,19 @@
   }
   var pendingResults = /* @__PURE__ */ new Map();
   function settlePendingResult(data) {
-    if (typeof data !== "string" || data.length > RESULT_FRAME_MAX || !data.includes("QuinoaCommandResult")) return;
+    if (typeof data !== "string") return;
+    const answered = data.includes('"answers":');
+    if (!answered && (data.length > RESULT_FRAME_MAX || !data.includes("QuinoaCommandResult"))) return;
     try {
       const frame = JSON.parse(data);
-      if (frame?.type !== "QuinoaCommandResult" || typeof frame.requestId !== "string") return;
-      const settle = pendingResults.get(frame.requestId);
-      if (!settle) return;
-      pendingResults.delete(frame.requestId);
-      settle({ ok: frame.ok !== false, code: typeof frame.code === "string" ? frame.code : void 0 });
+      const results = Array.isArray(frame?.answers) ? frame.answers : frame?.type === "QuinoaCommandResult" ? [frame] : [];
+      for (const result of results) {
+        const id = commandId(result);
+        const settle = id !== null && pendingResults.get(id);
+        if (!settle) continue;
+        pendingResults.delete(id);
+        settle({ ok: result.ok !== false, code: typeof result.code === "string" ? result.code : void 0 });
+      }
     } catch {
     }
   }
@@ -4401,9 +4445,11 @@ ${filter}
     if (!message || typeof message !== "object") return null;
     const command = message.type === "QuinoaCommand" ? message.command : message;
     if (!command || command.type !== "HarvestCrop") return null;
-    if (command.slot == null || command.slotsIndex == null) return null;
+    const tile = command.dirtTileIndex ?? command.slot;
+    const slotId = command.growSlotId ?? command.slotsIndex;
+    if (tile == null || slotId == null) return null;
     const requestId = typeof message.requestId === "string" ? message.requestId : null;
-    return { tile: String(command.slot), slotId: String(command.slotsIndex), requestId };
+    return { tile: String(tile), slotId: String(slotId), requestId };
   }
   function refuseCommand(socket, requestId) {
     const result = { type: "QuinoaCommandResult", requestId, ok: false, code: "garden_companion_blocked" };
@@ -13364,10 +13410,11 @@ ${eggs.map(eggCard).join("")}`;
       };
     }
     function guardRoomHarvests(room) {
-      if (!room || room.__gardenCompanionGuarded || typeof room.trySendMessageNow !== "function") return;
+      const method = typeof room?.send === "function" ? "send" : "trySendMessageNow";
+      const original = room?.[method];
+      if (!room || room.__gardenCompanionGuarded || typeof original !== "function") return;
       room.__gardenCompanionGuarded = true;
-      const original = room.trySendMessageNow;
-      room.trySendMessageNow = function(message) {
+      room[method] = function(message) {
         if (message && typeof message === "object" && blockOutgoingHarvest(message)) return false;
         return original.call(this, message);
       };
@@ -13509,8 +13556,8 @@ ${eggs.map(eggCard).join("")}`;
     }
     function applyState(fullState) {
       guardRoomHarvests(page.MagicCircle_RoomConnection);
-      state.room = fullState?.data || null;
-      state.game = fullState?.child?.data || null;
+      state.room = roomOf(fullState);
+      state.game = gameOf(fullState);
       state.playerId = welcomePlayerId || fullState?.selfPlayerId || state.room?.selfPlayerId || state.atomPlayerId || state.playerId || readPlayerId();
       setStorageAccount(state.playerId);
       const picked = pickSlot(state.game, state.room, state.playerId);

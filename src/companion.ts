@@ -32,7 +32,7 @@ import { bindKeybindEvents, cancelKeybindCapture, claimKeybind, initKeybinds, is
 import { bindListSearch } from './list-search.js';
 import { page } from './page.js';
 import { findAtom } from './atom-cache.js';
-import { gameStore, isRealRoomState, watchAtom } from './game-store.js';
+import { gameOf, gameStore, isRealRoomState, roomOf, watchAtom } from './game-store.js';
 import { setPanelActions } from './panel-actions.js';
 import { retryUntil } from './retry.js';
 import { installPixiCapture } from './pixi.js';
@@ -123,6 +123,8 @@ export function initCompanion(): void {
       if (!frame) return send.call(this, data);
       const blocked = blockOutgoingHarvest(frame);
       if (blocked) {
+        // No made-up answer on the January 2027 API: it would have to pose as a whole room frame, and
+        // the game's own harvests are already stopped at the room connection there.
         if (blocked.requestId) refuseCommand(socket, blocked.requestId);
         return;
       }
@@ -133,18 +135,20 @@ export function initCompanion(): void {
   }
 
   /**
-   * The same guard one step earlier, on the room connection's trySendMessageNow, where the game's
-   * commands start. QPM numbers every command at its own entry point below this one, so a harvest
-   * stopped only at the socket had already taken a QPM number that never reached the wire, leaving
-   * QPM's count one ahead each time. Stopped here it takes no number from anyone. Answering false is
-   * the game's own "not sent": it then never draws the harvest at all, so there is nothing to undo.
-   * The socket guard stays for anything that reaches the socket another way.
+   * The same guard one step earlier, on the room connection's trySendMessageNow (`send` on the
+   * January 2027 game API), where the game's commands start. QPM numbers every command at its own
+   * entry point below this one, so a harvest stopped only at the socket had already taken a QPM
+   * number that never reached the wire, leaving QPM's count one ahead each time. Stopped here it
+   * takes no number from anyone. Answering false is the game's own "not sent": it then never draws
+   * the harvest at all, so there is nothing to undo. The socket guard stays for anything that
+   * reaches the socket another way.
    */
   function guardRoomHarvests(room: (RoomConnection & { __gardenCompanionGuarded?: boolean }) | undefined): void {
-    if (!room || room.__gardenCompanionGuarded || typeof room.trySendMessageNow !== 'function') return;
+    const method = typeof room?.send === 'function' ? 'send' : 'trySendMessageNow';
+    const original = room?.[method];
+    if (!room || room.__gardenCompanionGuarded || typeof original !== 'function') return;
     room.__gardenCompanionGuarded = true;
-    const original = room.trySendMessageNow;
-    room.trySendMessageNow = function(this: unknown, message: Record<string, unknown>) {
+    room[method] = function(this: unknown, message: Record<string, unknown>) {
       if (message && typeof message === 'object' && blockOutgoingHarvest(message)) return false;
       return original.call(this, message);
     };
@@ -325,9 +329,10 @@ export function initCompanion(): void {
   /**
    * The room state, followed through the game's roomPublicationAtom (since build 1684, which dropped
    * subscribeToPatches): its `state` is the same { data, child: { data } } a patch subscriber was
-   * handed, and the atom is set once per published frame. If that atom is ever renamed, stateAtom -
-   * which the game derives from it and has held the room state under that name for much longer - is
-   * followed instead. Older builds without the store keep the patch subscription.
+   * handed ({ room, quinoa } on the January 2027 game API), and the atom is set once per published
+   * frame. If that atom is ever renamed, stateAtom - which the game derives from it and has held the
+   * room state under that name for much longer - is followed instead. Older builds without the store
+   * keep the patch subscription.
    */
   function subscribeToState(): boolean {
     if (gameStore()) {
@@ -360,8 +365,8 @@ export function initCompanion(): void {
   function applyState(fullState: FullState): void {
     // The room connection exists by the first state; the guard's own flag makes every later call free.
     guardRoomHarvests(page.MagicCircle_RoomConnection);
-    state.room = fullState?.data || null;
-    state.game = fullState?.child?.data || null;
+    state.room = roomOf(fullState);
+    state.game = gameOf(fullState);
     state.playerId = welcomePlayerId || fullState?.selfPlayerId || state.room?.selfPlayerId || state.atomPlayerId || state.playerId || readPlayerId();
     // Before anything below reads or writes saved data that belongs to an account.
     setStorageAccount(state.playerId);

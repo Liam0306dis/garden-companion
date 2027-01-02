@@ -58,7 +58,48 @@ const diagnostics = {
 
 /** A snapshot for the console: page.__gardenCompanionSequencer(). */
 export function getSequencerDiagnostics(): Record<string, unknown> {
-  return { sequence, frontier, ...diagnostics, lastForwardJump: diagnostics.lastForwardJump, lastHeal: diagnostics.lastHeal };
+  return { gameApi: flatRoomConnection() ? 'new' : 'old', nextCommandNumber, sequence, frontier, ...diagnostics, lastForwardJump: diagnostics.lastForwardJump, lastHeal: diagnostics.lastHeal };
+}
+
+/**
+ * The January 2027 game API. The envelope and its sequence are gone: a command is sent flat through
+ * the room connection's `send`, carrying a `number` of the sender's choosing, and the server answers
+ * it by that number in a RoomFrame's `answers`. With no sequence to keep, nothing above or below
+ * that stamps, resyncs or restamps does anything there: it only ever acts on QuinoaCommand frames.
+ *
+ * Every feature still writes the older field names, and flatCommand renames them on the way out.
+ * Mods are told to number from 1000000000, since the game uses the low numbers.
+ */
+let nextCommandNumber = 1_000_000_000;
+
+type FlatRoomConnection = RoomConnection & Required<Pick<RoomConnection, 'send'>>;
+
+/** The game's room connection when it speaks the January 2027 API, recognised by its `send`. */
+function flatRoomConnection(): FlatRoomConnection | null {
+  const room = page.MagicCircle_RoomConnection;
+  return typeof room?.send === 'function' ? room as FlatRoomConnection : null;
+}
+
+const FLAT_FIELDS: Record<string, string> = {
+  slot: 'dirtTileIndex', tileObjectIdx: 'dirtTileIndex', slotsIndex: 'growSlotId', growSlotIdx: 'growSlotId',
+};
+const FLAT_REMOVE_FIELDS: Record<string, string> = { slot: 'localTileIndex', slotType: 'tileType' };
+
+function renameFields(fields: object, names: Record<string, string>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [names[key] ?? key, value]));
+}
+
+function flatCommand(command: Record<string, unknown>, number: number): Record<string, unknown> {
+  const flat = renameFields(command, command.type === 'RemoveGardenObject' ? FLAT_REMOVE_FIELDS : FLAT_FIELDS);
+  // A journal entry names its crop in a nested target, with the same two fields.
+  if (command.type === 'LogItem' && command.target && typeof command.target === 'object') flat.target = renameFields(command.target, FLAT_FIELDS);
+  return { ...flat, number };
+}
+
+/** What the server answers a command by: its request id, or its number on the January 2027 API. */
+function commandId(frame: Record<string, unknown>): string | null {
+  if (typeof frame.requestId === 'string') return frame.requestId;
+  return typeof frame.number === 'number' ? String(frame.number) : null;
 }
 
 /** Welcome reports what the server has executed; the next command is that plus one. */
@@ -389,6 +430,8 @@ const RESTAMP_GRACE_MS = 60_000;
  * that number, and the game's numbers run in the same order as the wire's, so nothing reads it wrong.
  */
 export function installPredictionRestamp(): boolean {
+  // Nothing is renumbered on the January 2027 API, so there is nothing to put back in step.
+  if (flatRoomConnection()) return true;
   if (!atomMap()) return false;
   const missing: string[] = [];
   for (const label of NUMBERED_LIST_ATOMS) {
@@ -417,9 +460,9 @@ export function installPredictionRestamp(): boolean {
  * at, so they pay one substring scan and nothing more.
  */
 export function parseOutgoingFrame(data: unknown): Record<string, unknown> | null {
-  if (typeof data !== 'string' || !(data.includes('QuinoaCommand') || data.includes('HarvestCrop'))) return null;
+  if (typeof data !== 'string' || !(data.includes('QuinoaCommand') || data.includes('HarvestCrop') || data.includes('"number":'))) return null;
   // The harvest guard and the stamp below it are handed the same string in the same send, so the
-  // second asks for what the first already parsed. Request ids make every command's text unique.
+  // second asks for what the first already parsed. Request ids (or numbers) make every command's text unique.
   if (data === lastParsed.data) return lastParsed.frame;
   try {
     const parsed = JSON.parse(data);
@@ -455,7 +498,7 @@ export function gameConnectionReady(): boolean {
   return typeof room?.isConnected === 'function' ? room.isConnected() !== false : true;
 }
 
-/** The command, and the frame it left in - which carries the requestId the server answers with. */
+/** The command, and the frame it left in - which carries the requestId or number the server answers by. */
 type CommandListener = (command: Record<string, unknown>, frame: Record<string, unknown>) => void;
 
 const commandListeners = new Set<CommandListener>();
@@ -470,7 +513,8 @@ export function markOwnCommand(requestId: string): void {
 }
 
 export function isOwnCommand(frame: Record<string, unknown>): boolean {
-  return typeof frame.requestId === 'string' && ownRequestIds.has(frame.requestId);
+  const id = commandId(frame);
+  return id !== null && ownRequestIds.has(id);
 }
 
 /**
@@ -486,6 +530,8 @@ export function onOutgoingCommand(listener: CommandListener): void {
 }
 
 export function noteOutgoingCommand(frame: Record<string, unknown>): void {
+  // Another mod numbering from the same start: stay ahead of it, so its answers are never taken for ours.
+  if (typeof frame.number === 'number' && frame.number >= nextCommandNumber) nextCommandNumber = frame.number + 1;
   if (!commandListeners.size) return;
   const command = frame.type === 'QuinoaCommand' ? frame.command : frame;
   if (!command || typeof command !== 'object') return;
@@ -503,7 +549,9 @@ export function noteOutgoingCommand(frame: Record<string, unknown>): void {
  */
 export function sendBareCommand(command: Record<string, unknown>): void {
   if (!activeSocket || activeSocket.readyState !== WebSocket.OPEN) throw new Error('The game connection is not ready.');
-  activeSocket.send(JSON.stringify({ scopePath: ['Room', 'Quinoa'], ...command }));
+  const flatRoom = flatRoomConnection();
+  if (flatRoom) flatRoom.send({ ...command });
+  else activeSocket.send(JSON.stringify({ scopePath: ['Room', 'Quinoa'], ...command }));
 }
 
 /**
@@ -547,14 +595,16 @@ export function trySendQuinoaCommand(command: Record<string, unknown>, options: 
 export const NOT_SENT_REASON = 'the connection is not ready, or another mod refused it';
 
 function dispatchCommand(command: Record<string, unknown>, options: { own?: boolean } = {}): { requestId: string; sent: boolean } {
-  const requestId = crypto.randomUUID();
-  const frame = { scopePath: ['Room', 'Quinoa'], type: 'QuinoaCommand', requestId, command };
   if (!activeSocket || activeSocket.readyState !== WebSocket.OPEN) throw new Error('The game connection is not ready.');
+  const flatRoom = flatRoomConnection();
+  const number = flatRoom ? nextCommandNumber++ : 0;
+  const requestId = flatRoom ? String(number) : crypto.randomUUID();
+  const frame = flatRoom ? flatCommand(command, number) : { scopePath: ['Room', 'Quinoa'], type: 'QuinoaCommand', requestId, command };
   // Marked before it leaves: the outgoing watchers run inside the send itself.
   if (options.own) markOwnCommand(requestId);
   const room = roomConnectionForSocket();
-  if (typeof room?.trySendMessageNow === 'function') {
-    const sent = room.trySendMessageNow(frame) === true;
+  if (flatRoom || typeof room?.trySendMessageNow === 'function') {
+    const sent = (flatRoom ? flatRoom.send(frame) : room!.trySendMessageNow!(frame)) === true;
     if (!sent) console.info(`[Garden Companion] A command was not sent: ${NOT_SENT_REASON}.`, { type: command.type });
     return { requestId, sent };
   }
@@ -564,19 +614,27 @@ function dispatchCommand(command: Record<string, unknown>, options: { own?: bool
 
 export interface CommandResult { ok: boolean; code?: string; timedOut?: boolean }
 
-/** Commands sent through sendQuinoaCommandAwaitingResult, keyed by request id, until the server answers. */
+/** Commands sent through sendQuinoaCommandAwaitingResult, keyed by request id (or number), until the server answers. */
 const pendingResults = new Map<string, (result: CommandResult) => void>();
 
-/** Only consulted while something is waiting, and only on frames small enough to be a result. */
+/**
+ * Only consulted while something is waiting, and only on frames small enough to be a result - or, on
+ * the January 2027 API, of any size that carries answers, since those ride along with the state.
+ */
 function settlePendingResult(data: unknown): void {
-  if (typeof data !== 'string' || data.length > RESULT_FRAME_MAX || !data.includes('QuinoaCommandResult')) return;
+  if (typeof data !== 'string') return;
+  const answered = data.includes('"answers":');
+  if (!answered && (data.length > RESULT_FRAME_MAX || !data.includes('QuinoaCommandResult'))) return;
   try {
     const frame = JSON.parse(data) as Record<string, unknown>;
-    if (frame?.type !== 'QuinoaCommandResult' || typeof frame.requestId !== 'string') return;
-    const settle = pendingResults.get(frame.requestId);
-    if (!settle) return;
-    pendingResults.delete(frame.requestId);
-    settle({ ok: frame.ok !== false, code: typeof frame.code === 'string' ? frame.code : undefined });
+    const results = Array.isArray(frame?.answers) ? frame.answers : frame?.type === 'QuinoaCommandResult' ? [frame] : [];
+    for (const result of results as Array<Record<string, unknown>>) {
+      const id = commandId(result);
+      const settle = id !== null && pendingResults.get(id);
+      if (!settle) continue;
+      pendingResults.delete(id);
+      settle({ ok: result.ok !== false, code: typeof result.code === 'string' ? result.code : undefined });
+    }
   } catch { /* not a frame we can read */ }
 }
 

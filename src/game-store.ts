@@ -1,4 +1,4 @@
-import type { FullState, JotaiAtom } from './types.js';
+import type { FullState, GameState, JotaiAtom, RoomState } from './types.js';
 import { page } from './page.js';
 import { findAtom } from './atom-cache.js';
 import { warn } from './diagnostics.js';
@@ -57,11 +57,21 @@ export function cachedAtom(label: string): JotaiAtom | null {
   return atom;
 }
 
+/** The room's part of the state: `data`, or `room` on the January 2027 game API. */
+export function roomOf(fullState: FullState | null | undefined): RoomState | null {
+  return fullState?.data || fullState?.room || null;
+}
+
+/** The game's part of the state: `child.data`, or `quinoa` on the January 2027 game API. */
+export function gameOf(fullState: FullState | null | undefined): GameState | null {
+  return fullState?.child?.data || fullState?.quinoa || null;
+}
+
 /**
  * Whether a room state from roomPublicationAtom or stateAtom is a real one. Both start out holding
  * an empty placeholder with no room id until the first state arrives from the server; the publish
  * time can't tell them apart, since builds before 1684 don't put one on the atom.
  */
 export function isRealRoomState(fullState: FullState | null | undefined): fullState is FullState {
-  return !!fullState?.child && !!fullState.data?.roomId;
+  return !!(fullState?.child || fullState?.quinoa) && !!roomOf(fullState)?.roomId;
 }

@@ -117,14 +117,17 @@ export function protectionReason(slot: PlantSlot | undefined, species: string): 
 
 interface HarvestTarget { tile: string; slotId: string; requestId: string | null }
 
-/** Both shapes a harvest reaches the wire in: the game's RPC envelope, and our own flat command. */
+/** Both shapes a harvest reaches the wire in: the older QuinoaCommand envelope, and a flat command. */
 function harvestTarget(message: Record<string, any> | null): HarvestTarget | null {
   if (!message || typeof message !== 'object') return null;
   const command = message.type === 'QuinoaCommand' ? message.command : message;
   if (!command || command.type !== 'HarvestCrop') return null;
-  if (command.slot == null || command.slotsIndex == null) return null;
+  // The January 2027 game API renamed both fields.
+  const tile = command.dirtTileIndex ?? command.slot;
+  const slotId = command.growSlotId ?? command.slotsIndex;
+  if (tile == null || slotId == null) return null;
   const requestId = typeof message.requestId === 'string' ? message.requestId : null;
-  return { tile: String(command.slot), slotId: String(command.slotsIndex), requestId };
+  return { tile: String(tile), slotId: String(slotId), requestId };
 }
 
 /**

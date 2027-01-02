@@ -184,12 +184,16 @@ export interface FullState {
   selfPlayerId?: string;
   data?: RoomState;
   child?: { data?: GameState };
+  /** The January 2027 game API's names for the two above. Read both through roomOf / gameOf. */
+  room?: RoomState;
+  quinoa?: GameState;
 }
 
 export interface RoomConnection {
   currentWebSocket?: WebSocket;
-  sendMessage(command: Record<string, unknown>): void;
-  /** How the game sends its commands since build 1195: false when nothing was sent. */
+  /** The one way to send on the January 2027 game API: false when not connected. */
+  send?(message: Record<string, unknown>): boolean;
+  /** How the game sends its commands from build 1195 until `send`: false when nothing was sent. */
   trySendMessageNow?(message: Record<string, unknown>): boolean;
   /** The socket is open and the server's Welcome has let it in. */
   isConnected?(): boolean;
